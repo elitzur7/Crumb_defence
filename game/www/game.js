@@ -1004,7 +1004,7 @@ var tuning_default = {
     },
     queen3: {
       hp: 2300,
-      speed: 14,
+      speed: 20,
       armor: 6,
       weight: 0,
       size: "queen",
@@ -1346,7 +1346,7 @@ var tuning_default = {
     {
       world: 1,
       name: "Hungry Morning",
-      map: "zigzag",
+      map: "w1_morning",
       waveCount: 4,
       hpMul: 1.56,
       base: 7,
@@ -1650,7 +1650,7 @@ var tuning_default = {
     {
       world: 1,
       name: "Masked Ball",
-      map: "fork",
+      map: "w1_mask",
       waveCount: 8,
       hpMul: 3.72,
       base: 11,
@@ -1919,7 +1919,7 @@ var tuning_default = {
     {
       world: 2,
       name: "Frosting Rush",
-      map: "frosting",
+      map: "w2_rush",
       waveCount: 7,
       hpMul: 5.056,
       base: 11,
@@ -1953,7 +1953,7 @@ var tuning_default = {
       name: "Heavy Icing",
       map: "snake",
       waveCount: 8,
-      hpMul: 2.856,
+      hpMul: 3.5,
       base: 11,
       growth: 2.2,
       interval: 0.9,
@@ -3903,12 +3903,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 8,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "worker",
             count: 6,
             interval: 1,
@@ -3919,6 +3913,10 @@ var tuning_default = {
             count: 1,
             interval: 1.5,
             delay: 2
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -3942,12 +3940,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 10,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "flyer",
             count: 4,
@@ -3994,12 +3986,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 12,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "flyer",
             count: 6,
@@ -4395,12 +4381,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 8,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "small",
             count: 8,
             interval: 0.45,
@@ -4411,6 +4391,10 @@ var tuning_default = {
             count: 1,
             interval: 1.5,
             delay: 2
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -4434,12 +4418,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 10,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "nurse",
             count: 1,
@@ -5481,6 +5459,10 @@ var tuning_default = {
             count: 5,
             interval: 1,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -5583,12 +5565,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 8,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "glazed",
             count: 2,
             interval: 1.5,
@@ -5599,6 +5575,10 @@ var tuning_default = {
             count: 6,
             interval: 1,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -5622,12 +5602,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 10,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "flyer",
             count: 4,
@@ -5668,12 +5642,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 12,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "flyer",
             count: 6,
@@ -6069,12 +6037,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 8,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "glazed",
             count: 2,
             interval: 1.5,
@@ -6085,6 +6047,10 @@ var tuning_default = {
             count: 8,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -6108,12 +6074,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 10,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "glazed",
             count: 3,
@@ -6923,6 +6883,10 @@ var tuning_default = {
             count: 8,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -7041,6 +7005,10 @@ var tuning_default = {
             count: 5,
             interval: 1,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -7143,12 +7111,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 8,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "drone",
             count: 2,
             interval: 1.5,
@@ -7159,6 +7121,10 @@ var tuning_default = {
             count: 6,
             interval: 1,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -7182,12 +7148,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 10,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "flyer",
             count: 4,
@@ -7228,12 +7188,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 12,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "flyer",
             count: 6,
@@ -7629,12 +7583,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 8,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "drone",
             count: 2,
             interval: 1.5,
@@ -7645,6 +7593,10 @@ var tuning_default = {
             count: 8,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -7668,12 +7620,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 10,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "drone",
             count: 3,
@@ -8709,12 +8655,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 8,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "shieldbearer",
             count: 2,
             interval: 1.5,
@@ -8725,6 +8665,10 @@ var tuning_default = {
             count: 6,
             interval: 1,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -8748,12 +8692,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 10,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "flyer",
             count: 4,
@@ -8794,12 +8732,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 12,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "flyer",
             count: 6,
@@ -8992,9 +8924,9 @@ var tuning_default = {
     {
       world: 7,
       name: "Jelly Alley",
-      map: "w7_jelly_alley",
+      map: "w7_jelly_shelf",
       waveCount: 7,
-      hpMul: 5.42,
+      hpMul: 9.4,
       interval: 1,
       waves: [
         [
@@ -9195,12 +9127,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 8,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "shieldbearer",
             count: 2,
             interval: 1.5,
@@ -9211,6 +9137,10 @@ var tuning_default = {
             count: 8,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -9234,12 +9164,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_fly",
-            count: 10,
-            interval: 0.5,
-            delay: 0
-          },
           {
             type: "shieldbearer",
             count: 3,
@@ -9297,10 +9221,8 @@ var tuning_default = {
             delay: 0
           },
           {
-            type: "small_gasmask",
-            count: 8,
-            interval: 0.45,
-            delay: 1
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -9315,12 +9237,6 @@ var tuning_default = {
             count: 4,
             interval: 1,
             delay: 1
-          },
-          {
-            type: "small_gasmask",
-            count: 6,
-            interval: 0.45,
-            delay: 1
           }
         ],
         [
@@ -9334,12 +9250,6 @@ var tuning_default = {
             type: "shieldbearer",
             count: 4,
             interval: 1,
-            delay: 1
-          },
-          {
-            type: "small_gasmask",
-            count: 8,
-            interval: 0.45,
             delay: 1
           }
         ],
@@ -9364,12 +9274,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_gasmask",
-            count: 12,
-            interval: 0.45,
-            delay: 0
-          },
           {
             type: "glazed",
             count: 3,
@@ -9404,12 +9308,6 @@ var tuning_default = {
           }
         ],
         [
-          {
-            type: "small_gasmask",
-            count: 14,
-            interval: 0.45,
-            delay: 0
-          },
           {
             type: "shieldbearer",
             count: 6,
@@ -10173,6 +10071,10 @@ var tuning_default = {
             count: 5,
             interval: 1,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -10275,12 +10177,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 8,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "sugarcube",
             count: 2,
             interval: 1.5,
@@ -10291,6 +10187,10 @@ var tuning_default = {
             count: 6,
             interval: 1,
             delay: 1
+          },
+          {
+            type: "dropcarrier",
+            count: 1
           }
         ],
         [
@@ -10315,12 +10215,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 10,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "flyer",
             count: 4,
             interval: 0.8,
@@ -10361,12 +10255,6 @@ var tuning_default = {
         ],
         [
           {
-            type: "small_fly",
-            count: 12,
-            interval: 0.5,
-            delay: 0
-          },
-          {
             type: "flyer",
             count: 6,
             interval: 0.75,
@@ -10390,9 +10278,9 @@ var tuning_default = {
     {
       world: 8,
       name: "Whisk Rack",
-      map: "w8_whisk_rack",
+      map: "w8_whisk_rail",
       waveCount: 7,
-      hpMul: 11.4,
+      hpMul: 16,
       interval: 1,
       waves: [
         [
@@ -10726,9 +10614,9 @@ var tuning_default = {
     {
       world: 8,
       name: "Oven Door",
-      map: "w8_oven_door",
+      map: "w8_oven_lip",
       waveCount: 6,
-      hpMul: 9.8,
+      hpMul: 14.6,
       interval: 1,
       waves: [
         [
@@ -12658,18 +12546,18 @@ var tuning_default = {
       name: "Grape Spoon",
       theme: 10,
       grid: [
-        "..N.......",
-        "..#.......",
-        "#####.....",
-        "#C###.....",
-        "#####.....",
-        "..........",
-        "..........",
-        "..........",
-        "..........",
-        "..........",
-        "..........",
-        ".........."
+        "N.........",
+        "#.........",
+        "#..#####..",
+        "#..#......",
+        "#..#......",
+        "####......",
+        "...#......",
+        "...#......",
+        "...#####..",
+        ".......#..",
+        ".......#..",
+        ".......C.."
       ]
     },
     w7_violet_cloth: {
@@ -12748,18 +12636,18 @@ var tuning_default = {
       name: "Cream Hill",
       theme: 10,
       grid: [
-        ".....N###.",
-        "........#N",
-        "........#.",
-        "........#.",
-        "....#####.",
-        "....#...##",
-        "....#...##",
-        "....#...##",
-        "....#...#C",
-        "....#####.",
-        "..........",
-        ".........."
+        "N....N....",
+        "#....#....",
+        "#....#....",
+        "######....",
+        ".....#....",
+        ".....#....",
+        ".....###..",
+        ".......#..",
+        ".......#..",
+        "....####..",
+        "....#.....",
+        "....C....."
       ]
     },
     w7_press_plate: {
@@ -12843,18 +12731,18 @@ var tuning_default = {
       name: "Sugar Sack",
       theme: 11,
       grid: [
-        ".....N.###",
-        ".....#.#C#",
-        ".....#####",
-        "..........",
-        "..........",
-        "..........",
-        "..........",
-        "..........",
-        "..........",
-        "..........",
-        "..........",
-        ".........."
+        ".....N....",
+        ".....#....",
+        ".....#....",
+        ".#######..",
+        ".#........",
+        ".#........",
+        ".########.",
+        "........#.",
+        "........#.",
+        ".########.",
+        ".#........",
+        ".C........"
       ]
     },
     w8_icing_bag: {
@@ -12974,18 +12862,18 @@ var tuning_default = {
       name: "Frosting Cloth",
       theme: 11,
       grid: [
-        ".....N###N",
+        "N.........",
+        "#....N....",
+        "#....#....",
+        "######....",
+        ".....#....",
+        ".....#....",
+        ".#######..",
+        ".#........",
+        ".#........",
+        ".########.",
         "........#.",
-        "........#.",
-        "........#.",
-        "....#####N",
-        "....#...##",
-        "....#...##",
-        "....#...##",
-        "....#...#C",
-        "....#####.",
-        "..........",
-        ".........."
+        "........C."
       ]
     },
     w8_cupcake_falls: {
@@ -13058,6 +12946,114 @@ var tuning_default = {
         "...#......",
         "...####...",
         "......C..."
+      ]
+    },
+    w1_morning: {
+      name: "Morning Counter",
+      theme: 0,
+      grid: [
+        "........N.",
+        "........#.",
+        ".########.",
+        ".#........",
+        ".#........",
+        ".########.",
+        "........#.",
+        "........#.",
+        ".########.",
+        ".#........",
+        ".#........",
+        ".C........"
+      ]
+    },
+    w1_mask: {
+      name: "Mask Lane",
+      theme: 3,
+      grid: [
+        "N..P......",
+        "#.........",
+        "#####.....",
+        "....#.....",
+        "....####..",
+        ".......#..",
+        ".......#..",
+        "....####..",
+        "....#.....",
+        "....#..B..",
+        "#####.....",
+        "....C....."
+      ]
+    },
+    w2_rush: {
+      name: "Rush Lane",
+      theme: 3,
+      grid: [
+        "......C...",
+        "......#...",
+        "...####...",
+        "...#......",
+        "...#......",
+        "...#####..",
+        ".......#..",
+        ".......#..",
+        ".#######..",
+        ".#........",
+        ".#....M...",
+        "N#........"
+      ]
+    },
+    w7_jelly_shelf: {
+      name: "Jelly Shelf",
+      theme: 10,
+      grid: [
+        "N....N....",
+        "#....#....",
+        "#....#....",
+        "######....",
+        ".....#....",
+        ".....#....",
+        "...###....",
+        "...#......",
+        "...#......",
+        "...###....",
+        ".....#....",
+        ".....C...."
+      ]
+    },
+    w8_whisk_rail: {
+      name: "Whisk Rail",
+      theme: 11,
+      grid: [
+        "N.........",
+        "#.........",
+        "########..",
+        ".......#..",
+        ".#######..",
+        ".#........",
+        ".#######..",
+        ".......#..",
+        ".#######..",
+        ".#........",
+        ".#######..",
+        "....C....."
+      ]
+    },
+    w8_oven_lip: {
+      name: "Oven Lip",
+      theme: 11,
+      grid: [
+        "N.........",
+        "#.........",
+        "########..",
+        ".......#..",
+        ".......#..",
+        "....####..",
+        "....#.....",
+        "....#.....",
+        ".######...",
+        ".#........",
+        ".#....J...",
+        ".C........"
       ]
     }
   }
@@ -13375,7 +13371,7 @@ var AIR_COUNTERS = ["laser", "zapper"], TARGET_MODE_TEXT = {
   lizard: { carrier: "Targets ants carrying food first, then fewest HP left; chews after kills.", healer: "Targets healer ants first, then fewest HP left; chews after kills.", strong: "Targets the toughest ant first; chews after kills. For queen levels." },
   laser: { carrier: "Aims at ants carrying food first, then fewest HP. Heat: +12% per hit on the same ant.", healer: "Aims at healer ants first, then fewest HP. Heat: +12% per hit on the same ant.", strong: "Aims at the toughest ant first. Heat: +12% per hit. For queen levels." },
   zapper: { carrier: "First zap: food carriers first, then fewest HP. Chains to the nearest flyers (60% each jump).", healer: "First zap: healer flyers first, then fewest HP. Chains to the nearest flyers (60% each jump).", strong: "First zap: the toughest flyer first. Chains to the nearest flyers. For queen levels." }
-}, HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }, ART81 = !0, VERSION = "0.8.6", TEST_GRANTS = !0, MARBLE_R = 13, ANT_SIZES = { ...tuning_default.antSizes }, ANT_TEXT = {
+}, HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }, ART81 = !0, VERSION = "0.8.7", TEST_GRANTS = !0, MARBLE_R = 13, ANT_SIZES = { ...tuning_default.antSizes }, ANT_TEXT = {
   small: { name: "Scout Ant", desc: "Tiny, fast, comes in swarms.", intro: "Tiny and fast. They come in swarms." },
   worker: { name: "Worker Ant", desc: "The regular. Hard hat included.", intro: "The regular ant. Easy to stop." },
   big: { name: "Big Ant", desc: "Slow, chunky, a bit of armor.", intro: "Slow and chunky, with a bit of armour." },
@@ -13421,7 +13417,8 @@ var AIR_COUNTERS = ["laser", "zapper"], TARGET_MODE_TEXT = {
   shieldbearer: "Shield Bearer \u2014 nearby ants gain +1 armor while it lives. Burn-through strips armor.",
   queen7: "Jam Queen \u2014 she walks, and calls a Worker, then a Drone, every 14 seconds.",
   sugarcube: "Sugar Cube \u2014 heavy sugar armor. Burn-through and a wide hit strip it.",
-  queen8: "Frosting Queen \u2014 she walks, and calls a Drone, then a Sugar Cube, every 13 seconds."
+  queen8: "Frosting Queen \u2014 she walks, and calls a Drone, then a Sugar Cube, every 13 seconds.",
+  dropcarrier: "Drop Carrier \u2014 flies over and drops a crate of workers. Shoot it down before the crate opens."
 }, W6_TIPS = { 50: "Pancakes first. Syrup is next.", 51: "Drones fly. Only air towers hit them.", 52: "A long, winding picnic path.", 53: "Syrup is sticky. So are queens.", 54: "Halfway through the picnic.", 55: "Heavy hitters on this table.", 56: "Fewer ant types, bigger crowds.", 57: "The cookie waits at the end.", 58: "Drones and nurses arrive together.", 59: "The Syrup Queen drips Drones." }, W7_TIPS = { 60: "Jam first. The tart is next.", 61: "A violet ant carries a shield.", 62: "Flyers cross the violet cloth.", 63: "Armor walks the toast rack.", 64: "The alley fills up fast.", 65: "A quiet basket between peaks.", 66: "Shields glow on the hill.", 67: "Heavy steps on the plate.", 68: "The cloth holds a hard mix.", 69: "The Jam Queen calls both." }, W8_TIPS = { 70: "Cream first. The cupcake is next.", 71: "A white cube wears sugar armor.", 72: "Flyers cross the icing bag.", 73: "Armor walks the whisk rack.", 74: "Sprinkles fill the alley.", 75: "A quiet door between peaks.", 76: "Sugar cubes cool on the rack.", 77: "Heavy steps in the tin.", 78: "The cloth holds a hard mix.", 79: "The Frosting Queen calls both." };
 var L42_TIP = "Glaze grows back. Focus fire.", QUEEN_TRAITS = { ...tuning_default.queenTraitMods };
 function queenTake(traits = [], T = QUEEN_TRAITS) {
@@ -13709,13 +13706,31 @@ function coreStatKey(type) {
 function cardPowerQ(cardLevel) {
   return Math.pow(1.08, Math.max(0, (cardLevel || 1) - 1));
 }
+function marbleDrawScale(power) {
+  let base = TOWERS.ball.stats && TOWERS.ball.stats.power || 16, p = Number.isFinite(power) ? power : base;
+  return Math.max(1, Math.min(1.35, Math.pow(Math.max(p, 0) / base, 0.25)));
+}
 function rangeTiles(type, px) {
   return px / TILE;
 }
 var r1 = (v) => Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1);
 function formatStat(type, key, v) {
   let T = TOWERS[type];
-  return v == null ? key === "rate" ? "always on" : "-" : key === "power" ? T.powerFmt === "pct" ? `${Math.round(v * 100)}%` : r1(v) : key === "rate" ? v >= 1 ? `${v.toFixed(1)}/s` : `1 per ${(1 / v).toFixed(1)}s` : key === "range" ? T.place === "path" ? "its tile" : `${rangeTiles(type, v).toFixed(1)} tiles` : key === "liftSize" ? LIFT_NAMES[v] || String(v) : key === "slow" ? `${Math.round(v * 100)}%` : key === "ballRadius" ? `${(2 * v / TILE).toFixed(2)} tiles` : key === "cloudRadius" || key === "chainRange" ? `${(v / TILE).toFixed(1)} tiles` : key === "heatMax" ? `+${Math.round(v * 100)}%` : key === "chain" ? `${v} jumps` : /Time$/.test(key) || key === "stagger" ? `${v.toFixed(1)}s` : r1(v);
+  if (v == null) return key === "rate" ? "always on" : "-";
+  if (key === "power") return T.powerFmt === "pct" ? `${Math.round(v * 100)}%` : r1(v);
+  if (key === "rate") return v >= 1 ? `${v.toFixed(1)}/s` : `1 per ${(1 / v).toFixed(1)}s`;
+  if (key === "range") return T.place === "path" ? "its tile" : `${rangeTiles(type, v).toFixed(1)} tiles`;
+  if (key === "liftSize") return LIFT_NAMES[v] || String(v);
+  if (key === "slow") return `${Math.round(v * 100)}%`;
+  if (key === "ballRadius") return `${(2 * v / TILE).toFixed(2)} tiles`;
+  if (key === "cloudRadius" || key === "chainRange") return `${(v / TILE).toFixed(1)} tiles`;
+  if (key === "heatMax") return `+${Math.round(v * 100)}%`;
+  if (key === "chain") return `${v} jumps`;
+  if (/Time$/.test(key) || key === "stagger") {
+    let one = Number(v.toFixed(1));
+    return `${Math.abs(v - one) > 1e-3 ? v.toFixed(2) : one.toFixed(1)}s`;
+  }
+  return r1(v);
 }
 var DIRS2 = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 function routeTileSeq(wps) {
@@ -14121,7 +14136,7 @@ var NEXT_ID = 1, Battle = class {
     let ti = this.tileInfo(c, r);
     if (!ti.valid) return { ok: !1, why: "tile" };
     if (ti.tower)
-      return ti.tower.type === card && ti.tower.lvl < this.cfg.maxInBattleLevel ? { ok: !0, upgrade: !0, tower: ti.tower } : { ok: !1, why: ti.tower.type === card ? "max" : "occupied" };
+      return ti.tower.type === card && ti.tower.lvl < this.cfg.maxInBattleLevel ? upgradeDiff(card, ti.tower.lvl, ti.tower.cardLevel).length ? { ok: !0, upgrade: !0, tower: ti.tower } : { ok: !1, why: "noeffect" } : { ok: !1, why: ti.tower.type === card ? "max" : "occupied" };
     let T = TOWERS[card];
     return T.place === "path" && !ti.onPath ? { ok: !1, why: "needPath" } : T.place === "side" && ti.onPath ? { ok: !1, why: "needSide" } : T.nearTrail && !this.touchesTrail(c, r) ? { ok: !1, why: "needNearTrail" } : { ok: !0, upgrade: !1 };
   }
@@ -14649,7 +14664,7 @@ var NEXT_ID = 1, Battle = class {
       stuck: 0,
       travel: 0,
       r: MARBLE_R,
-      drawR: MARBLE_R * Math.max(1, Math.min(1.35, Math.pow(tw.stat("power") / TOWERS.ball.power, 0.25))),
+      drawR: MARBLE_R * marbleDrawScale(tw.stat("power")),
       dmg: tw.stat("power"),
       speed: T.rollSpeed,
       hit: /* @__PURE__ */ new Set(),
@@ -14806,10 +14821,6 @@ function lockedCards(save) {
 function unlockPrice(id, E = ECONOMY.shop) {
   return (E.unlockPrice && E.unlockPrice[id]) ?? E.unlockPriceDefault;
 }
-function buyCardUnlock(save, id) {
-  let price = unlockPrice(id);
-  return save.cards[id].unlocked || save.coins < price ? !1 : (save.coins -= price, unlockCard(save, id), save.cards[id].fresh = !0, !0);
-}
 function grantCardPrize(save, level = 1, rng = Math.random) {
   let locked = lockedCards(save), pool = locked.length ? locked : ALL_CARDS, id = pool[Math.floor(rng() * pool.length) % pool.length], got = addCards(save, id, level, 1);
   return save.cards[id].fresh = !0, { kind: "card", id, level, newCard: got.newType, newLevel: got.newLevel, reveal: got.newType || got.newLevel };
@@ -14904,10 +14915,7 @@ function buyBonus(save, type) {
   return (save.diamonds || 0) < price ? !1 : (save.diamonds -= price, save.bonusStock[type] = (save.bonusStock[type] || 0) + 1, !0);
 }
 function cheapestCardPrice(save, E = ECONOMY.shop) {
-  let prices = [];
-  ALL_CARDS.some((id) => save.cards[id].unlocked) && prices.push(E.cardL1);
-  for (let id of ALL_CARDS) save.cards[id].unlocked || prices.push(unlockPrice(id, E));
-  return prices.length ? Math.min(...prices) : 1 / 0;
+  return ALL_CARDS.some((id) => save.cards[id].unlocked) ? E.cardL1 : 1 / 0;
 }
 function canAffordCard(save) {
   return (save.coins || 0) >= cheapestCardPrice(save);
@@ -14969,16 +14977,17 @@ function worldUnlocked(save, w) {
 function levelUnlocked(save, i) {
   if (i === 0) return !0;
   let L = LEVELS[i];
-  return L ? WORLD_START[L.world] === i ? worldUnlocked(save, L.world) : !!(save.levels[i - 1] && save.levels[i - 1].cleared) : !1;
+  return L ? save.levels[i] && save.levels[i].cleared ? !0 : L.world > 1 && !worldUnlocked(save, L.world) ? !1 : WORLD_START[L.world] === i ? !0 : !!(save.levels[i - 1] && save.levels[i - 1].cleared) : !1;
 }
 function cardLevels(save) {
   let o = {};
   for (let id of ALL_CARDS) o[id] = Math.max(1, save.cards[id].level);
   return o;
 }
+var COIN_GROWTH = 1.55;
 function levelFactor(levelIndex) {
   let w = worldOf(levelIndex), j = levelIndex - WORLD_START[w] + 1;
-  return Math.pow(3.2, w - 1) * Math.pow(1.12, j - 1);
+  return Math.pow(COIN_GROWTH, w - 1) * Math.pow(1.12, j - 1);
 }
 var TREF_S = 48, TREF = [87.5, 78.3, 90, 172.3, 186.5, 153.2, 258.7, 187.6, 198.5, 526.6, 129.7, 168.9, 129.8, 182.5, 157.5, 161.3, 262.1, 183.2, 265.2, 371.9, 129.2, 178, 176.4, 192.4, 259.8, 149, 227.7, 433, 305, 422.9, 130.6, 193.7, 179.4, 249.4, 184.6, 158.1, 209, 296.2, 257.3, 351.5, 136.1, 163, 238.8, 257.7, 173.1, 294.1, 197.4, 286.1, 192.2, 302, 140.9, 174.5, 196.4, 273.1, 181, 169.9, 203.4, 286.1, 190.2, 354.3, 131.9, 177, 203.3, 217.6, 168.9, 180.1, 170, 250.9, 192.9, 344, 138.8, 169.4, 216.8, 309.2, 167, 206, 201.5, 309.3, 198.4, 336.9];
 function trefSeconds(levelIndex) {
@@ -15034,7 +15043,7 @@ function applyBattleResult(save, levelIndex, result, stars, info = {}, rng = Mat
     let lvW = WORLDS.find((x) => x.id === worldOf(levelIndex)), c = battleCoins("win", { levelIndex, firstClear: out.firstClear, stars });
     out.coins = c.total, out.parts = c.parts;
     let before = lv.stars || 0, F = levelFactor(levelIndex), inc = [Math.round(20 * F), Math.round(20 * F), Math.round(80 * F)];
-    if (out.starParts = { s1: before < 1 && stars >= 1 ? inc[0] : 0, s2: before < 2 && stars >= 2 ? inc[1] : 0, s3: before < 3 && stars >= 3 ? inc[2] : 0 }, out.starCoins = out.starParts.s1 + out.starParts.s2 + out.starParts.s3, out.starCoins && (out.coins += out.starCoins, out.parts.stars = out.starCoins), info.day && save.dailyWin !== info.day && (save.dailyWin = info.day, out.dailyBonus = Math.round(60 * Math.pow(3.2, highestWorld(save) - 1)), out.coins += out.dailyBonus, out.parts.daily = out.dailyBonus), out.gems = 0, out.firstClear && !lv.diamondTierPaid && (out.gems += stars >= 3 ? 20 : stars >= 2 ? 5 : 1, lv.diamondTierPaid = !0), isBossLevel(levelIndex) && out.firstClear && (out.gems += E.bossGems.firstClear), out.gems && (save.diamonds = (save.diamonds || 0) + out.gems), out.firstClear) {
+    if (out.starParts = { s1: before < 1 && stars >= 1 ? inc[0] : 0, s2: before < 2 && stars >= 2 ? inc[1] : 0, s3: before < 3 && stars >= 3 ? inc[2] : 0 }, out.starCoins = out.starParts.s1 + out.starParts.s2 + out.starParts.s3, out.starCoins && (out.coins += out.starCoins, out.parts.stars = out.starCoins), info.day && save.dailyWin !== info.day && (save.dailyWin = info.day, out.dailyBonus = Math.round(60 * Math.pow(COIN_GROWTH, highestWorld(save) - 1)), out.coins += out.dailyBonus, out.parts.daily = out.dailyBonus), out.gems = 0, out.firstClear && !lv.diamondTierPaid && (out.gems += stars >= 3 ? 20 : stars >= 2 ? 5 : 1, lv.diamondTierPaid = !0), isBossLevel(levelIndex) && out.firstClear && (out.gems += E.bossGems.firstClear), out.gems && (save.diamonds = (save.diamonds || 0) + out.gems), out.firstClear) {
       let fb = (E.firstClearBoosters || {})[levelIndex];
       if (fb && (out.booster = grantBooster(save, fb, 1)), E.bonusRewardOnFirstClear && !out.booster) {
         let b = BONUS_TYPES[Math.floor(rng() * BONUS_TYPES.length)];
@@ -15191,7 +15200,7 @@ function coinBase(c, save, now2, K) {
 }
 var coinAmount = (k, _K = CALENDAR, world = 1) => {
   let base = [36, 72, 108, 144][Math.min(3, Math.max(0, (k || 1) - 1))];
-  return Math.round(base * Math.pow(3.2, (world || 1) - 1));
+  return Math.round(base * Math.pow(COIN_GROWTH, (world || 1) - 1));
 };
 function prizeFor(tile, streak, K = CALENDAR, coinStep = streak, world = 1) {
   let e = K.week[tile], s = Math.max(1, streak);
@@ -16423,9 +16432,7 @@ function levelParts(ctx2, type, lvl, t, fx, aim) {
   ctx2.restore();
 }
 function towerSize(tw) {
-  if (!tw || tw.type !== "ball") return 1;
-  let p = tw.stat ? tw.stat("power") : TOWERS.ball.power;
-  return Math.max(1, Math.min(1.35, Math.pow(p / TOWERS.ball.power, 0.25)));
+  return !tw || tw.type !== "ball" ? 1 : marbleDrawScale(tw.stat ? tw.stat("power") : void 0);
 }
 function stunStars(ctx2, x, y, t, s = 1) {
   for (let i = 0; i < 3; i++) {
@@ -16437,7 +16444,7 @@ function lavaBorder(ctx2, x, y, w, h, r, t) {
   ctx2.save(), rr(ctx2, x, y, w, h, r), ctx2.lineWidth = 6, ctx2.strokeStyle = "#c0281e", ctx2.stroke(), ctx2.setLineDash([10, 8]), ctx2.lineDashOffset = -t * 40, ctx2.lineWidth = 3.5, ctx2.strokeStyle = "#ff9a2e", ctx2.stroke(), ctx2.setLineDash([3, 15]), ctx2.lineDashOffset = t * 25, ctx2.lineWidth = 2, ctx2.strokeStyle = "#ffe36e", ctx2.stroke(), ctx2.restore();
 }
 function marble(ctx2, x, y, r, rot = 0) {
-  shadow(ctx2, x, y + r * 0.9, r * 0.9, r * 0.3, 0.2), blob(ctx2, x, y, r, r, "#7fc4f0", 2), ctx2.save(), ctx2.beginPath(), ctx2.arc(x, y, r - 1, 0, 7), ctx2.clip(), ctx2.strokeStyle = "rgba(255,255,255,0.7)", ctx2.lineWidth = r * 0.35, ctx2.beginPath(), ctx2.ellipse(x, y, r * 0.9, r * 0.35, rot, 0, 7), ctx2.stroke(), ctx2.restore(), ctx2.beginPath(), ctx2.arc(x - r * 0.35, y - r * 0.4, r * 0.22, 0, 7), ctx2.fillStyle = "#fff", ctx2.fill();
+  !Number.isFinite(r) || r <= 0 || (shadow(ctx2, x, y + r * 0.9, r * 0.9, r * 0.3, 0.2), blob(ctx2, x, y, r, r, "#7fc4f0", 2), ctx2.save(), ctx2.beginPath(), ctx2.arc(x, y, r - 1, 0, 7), ctx2.clip(), ctx2.strokeStyle = "rgba(255,255,255,0.7)", ctx2.lineWidth = r * 0.35, ctx2.beginPath(), ctx2.ellipse(x, y, r * 0.9, r * 0.35, rot, 0, 7), ctx2.stroke(), ctx2.restore(), ctx2.beginPath(), ctx2.arc(x - r * 0.35, y - r * 0.4, r * 0.22, 0, 7), ctx2.fillStyle = "#fff", ctx2.fill());
 }
 function heart(ctx2, x, y, s, col) {
   ctx2.beginPath(), ctx2.moveTo(x, y + s), ctx2.bezierCurveTo(x - s * 2, y - s * 0.5, x - s * 0.8, y - s * 2, x, y - s * 0.7), ctx2.bezierCurveTo(x + s * 0.8, y - s * 2, x + s * 2, y - s * 0.5, x, y + s), ctx2.fillStyle = col, ctx2.fill(), ctx2.lineWidth = 1.2, ctx2.strokeStyle = INK, ctx2.stroke();
@@ -17630,6 +17637,17 @@ function stripRect(b, w, y0 = STRIP_Y, h = STRIP_H) {
   return { x: a + (c - a - ww) / 2, y: y0, w: ww, h };
 }
 
+// src/layout.js
+function screenLayout({ cw: cw2, ch: ch2, insetB: insetB2 = 0, insetT: insetT2 = 0, meta = !1, W: W2 = 400, H: H2 = 800, metaH = 660, barH = 56 } = {}) {
+  let barTop = ch2 - barH - insetB2;
+  if (meta) {
+    let availH2 = Math.max(100, ch2 - (barH + insetB2)), scale3 = Math.min(cw2 / W2, availH2 / metaH), offX3 = (cw2 - W2 * scale3) / 2, offY3 = (availH2 - metaH * scale3) / 2;
+    return { scale: scale3, offX: offX3, offY: offY3, barTop, availH: availH2, contentBottom: offY3 + metaH * scale3 };
+  }
+  let availH = Math.max(100, ch2 - insetB2 - insetT2), scale2 = Math.min(cw2 / W2, availH / H2), offX2 = (cw2 - W2 * scale2) / 2, offY2 = insetT2 + (availH - H2 * scale2) / 2;
+  return { scale: scale2, offX: offX2, offY: offY2, barTop, availH, contentBottom: offY2 + H2 * scale2 };
+}
+
 // src/game.js
 var W = 400, H = 800, MAP_Y = 68, MAP_W = GRID_COLS * TILE, MAP_H = GRID_ROWS * TILE, TRAY_Y = MAP_Y + MAP_H + 4, BG = "#fbe9dc", canvas = document.getElementById("game"), ctx = canvas.getContext("2d"), dpr = 1, scale = 1, offX = 0, offY = 0, pxRatio = 1, storage = (() => {
   try {
@@ -17734,18 +17752,24 @@ function isMeta() {
   return META_SCREENS.includes(S.screen);
 }
 function applyLayout() {
-  if (isMeta()) {
-    let availH = Math.max(100, ch - (BAR_H + insetB));
-    scale = Math.min(cw / W, availH / META_H), offX = (cw - W * scale) / 2, offY = (availH - META_H * scale) / 2;
-  } else {
-    let availH = Math.max(100, ch - insetB - insetT);
-    scale = Math.min(cw / W, availH / H), offX = (cw - W * scale) / 2, offY = insetT + (availH - H * scale) / 2;
-  }
+  let L = screenLayout({ cw, ch, insetB, insetT, meta: isMeta(), W, H, metaH: META_H, barH: BAR_H });
+  scale = L.scale, offX = L.offX, offY = L.offY;
   let px = Math.max(1, Math.round(dpr * scale * 2) / 2);
   px !== pxRatio && (pxRatio = px, S.bgCache = {}, clearTowerCache());
 }
+function viewSize() {
+  let vv = window.visualViewport;
+  return { w: vv ? vv.width : window.innerWidth, h: vv ? vv.height : window.innerHeight, x: vv ? vv.offsetLeft : 0, y: vv ? vv.offsetTop : 0 };
+}
 function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 3), cw = window.innerWidth, ch = window.innerHeight, insetB = readInset(), insetT = readInsetTop(), canvas.width = Math.round(cw * dpr), canvas.height = Math.round(ch * dpr), canvas.style.width = cw + "px", canvas.style.height = ch + "px", applyLayout(), S.bgCache = {}, S.bdCache = {}, clearTowerCache();
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  let v = viewSize();
+  cw = v.w, ch = v.h, insetB = readInset(), insetT = readInsetTop(), canvas.width = Math.round(cw * dpr), canvas.height = Math.round(ch * dpr), canvas.style.position = "fixed", canvas.style.left = v.x + "px", canvas.style.top = v.y + "px", canvas.style.width = cw + "px", canvas.style.height = ch + "px";
+  try {
+    window.scrollTo(0, 0);
+  } catch {
+  }
+  applyLayout(), S.bgCache = {}, S.bdCache = {}, clearTowerCache();
 }
 window.addEventListener("resize", resize);
 function refreshInset() {
@@ -17754,7 +17778,7 @@ function refreshInset() {
 window.addEventListener("orientationchange", () => {
   resize(), setTimeout(resize, 350);
 });
-window.visualViewport && window.visualViewport.addEventListener && window.visualViewport.addEventListener("resize", resize);
+window.visualViewport && window.visualViewport.addEventListener && (window.visualViewport.addEventListener("resize", resize), window.visualViewport.addEventListener("scroll", resize));
 resize();
 var buttons = [], prevButtons = [];
 function button(id, x, y, w, h, onTap, opt = {}) {
@@ -17774,8 +17798,12 @@ function drawButton(x, y, w, h, label, col = "#ffb3c1", opt = {}) {
     ps !== 1 && !reducedMotion() && (ctx.translate(cx, cy), ctx.scale(ps, ps), ctx.translate(-cx, -cy));
   }
   if (drawPillButton(ctx, x, y, w, h, opt.disabled ? "dis" : col, { pressed: !!opt.pressed, disabled: !!opt.disabled, r: opt.r ?? Math.min(14, h / 2) }), label) {
+    let size = opt.size || 17;
+    ctx.font = `${size}px ${FONT_DISPLAY}`;
+    let tw = ctx.measureText(label).width, max = Math.max(20, w - 18);
+    tw > max && (size = Math.max(11, size * max / tw));
     let neutral = !opt.disabled && String(col).toLowerCase() === "#fff3e6";
-    opt.disabled ? (ctx.globalAlpha = 0.6, drawChunkyText(ctx, label, x + w / 2, y + h / 2 + press + 1, opt.size || 17, { mode: "btn" })) : neutral ? (ctx.font = `${opt.size || 17}px ${FONT_DISPLAY}`, ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillStyle = INK, ctx.fillText(label, x + w / 2, y + h / 2 + press + 1)) : drawChunkyText(ctx, label, x + w / 2, y + h / 2 + press + 1, opt.size || 17, { mode: "btn" });
+    opt.disabled ? (ctx.globalAlpha = 0.6, drawChunkyText(ctx, label, x + w / 2, y + h / 2 + press + 1, size, { mode: "btn" })) : neutral ? (ctx.font = `${size}px ${FONT_DISPLAY}`, ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillStyle = INK, ctx.fillText(label, x + w / 2, y + h / 2 + press + 1)) : drawChunkyText(ctx, label, x + w / 2, y + h / 2 + press + 1, size, { mode: "btn" });
   }
   ctx.restore();
 }
@@ -17902,6 +17930,7 @@ window.addEventListener("popstate", () => {
   S.battle = null, S.screen = "map", S.sel = null;
 });
 function openPrep(i) {
+  if (!levelUnlocked(S.save, i)) return;
   S.levelIndex = i;
   let unlocked = unlockedCards(S.save), deck = (S.save.lastDeck || []).filter((id) => unlocked.includes(id));
   for (let id of unlocked) deck.length < BATTLE.deckSize && !deck.includes(id) && deck.push(id);
@@ -17984,7 +18013,7 @@ function tryPlay(i, c, r) {
     return S.sel = null, sfx(res.upgrade ? "upgrade" : "place"), !0;
   if (res.why === "crumbs")
     return needCrumbs(b.nextCardCost), !1;
-  let msgs = { needPath: "Place this ON the trail", needSide: "Place this BESIDE the trail", needNearTrail: `${TOWERS[b.picks[i]] ? TOWERS[b.picks[i]].short : "It"} must touch the trail`, occupied: "Spot taken", max: `Already max level (${b.cfg.maxInBattleLevel})`, tile: "" };
+  let msgs = { needPath: "Place this ON the trail", needSide: "Place this BESIDE the trail", needNearTrail: `${TOWERS[b.picks[i]] ? TOWERS[b.picks[i]].short : "It"} must touch the trail`, occupied: "Spot taken", max: `Already max level (${b.cfg.maxInBattleLevel})`, noeffect: "That upgrade cannot apply", tile: "" };
   return msgs[res.why] && toast(msgs[res.why], "#ffd0d0"), !1;
 }
 function tryCollectAt(b, t) {
@@ -18506,15 +18535,16 @@ function render(dt) {
   if (MOTION.reduced = reducedMotion(), prevButtons = buttons, buttons = [], ctx.setTransform(1, 0, 0, 1, 0, 0), ctx.fillStyle = BG, ctx.fillRect(0, 0, canvas.width, canvas.height), applyLayout(), ctx.setTransform(dpr * scale, 0, 0, dpr * scale, offX * dpr, offY * dpr), S.skinSrc !== S.save.skins && (S.skinSrc = S.save.skins, setSkinPads(skinPads(S.save))), drawBackdrop(), renderTabBar(dt), S.screen === "map" ? renderMapScreen() : S.screen === "prep" ? renderPrep() : S.screen === "battle" ? renderBattle(dt) : S.screen === "cards" ? renderCards() : S.screen === "card" ? renderCardView() : S.screen === "shop" ? renderShop() : S.screen === "cabinet" ? renderCabinet() : S.screen === "antbook" && renderAntBook(), renderFireworks(dt), S.reveal.length && S.reveal[0].at <= S.t && renderReveal(dt), S.pack && renderPack(dt), S.toast) {
     if (S.toast.t -= dt, ctx.save(), ctx.globalAlpha = Math.min(1, S.toast.t * 5), S.toast.small) {
       ctx.font = `bold 12px ${FONT}`;
-      let w = Math.min(300, ctx.measureText(S.toast.msg).width + 26), y = TRAY_Y - 30;
-      S.layoutToast = { x: 200 - w / 2, y, w, h: 24 }, rr(ctx, 200 - w / 2, y, w, 24, 12), ctx.fillStyle = "rgba(74,52,66,0.88)", ctx.fill(), text(ctx, S.toast.msg, 200, y + 12.5, 12, S.toast.col, "center", null);
+      let w = Math.min(360, Math.max(80, ctx.measureText(S.toast.msg).width + 26)), y = TRAY_Y - 30;
+      S.layoutToast = { x: 200 - w / 2, y, w, h: 24 }, rr(ctx, 200 - w / 2, y, w, 24, 12), ctx.fillStyle = "rgba(74,52,66,0.88)", ctx.fill(), fitText(S.toast.msg, 200, y + 12.5, w - 16, 12, S.toast.col);
     } else {
       ctx.font = `bold 14px ${FONT}`;
-      let w = Math.min(340, ctx.measureText(S.toast.msg).width + 36);
-      S.layoutToast = { x: 200 - w / 2, y: 600, w, h: 34 }, panel(200 - w / 2, 600, w, 34, "#5a4058", 17), text(ctx, S.toast.msg, 200, 617, 14, S.toast.col, "center", null);
+      let w = Math.min(368, Math.max(80, ctx.measureText(S.toast.msg).width + 36));
+      S.layoutToast = { x: 200 - w / 2, y: 600, w, h: 34 }, panel(200 - w / 2, 600, w, 34, "#5a4058", 17), fitText(S.toast.msg, 200, 617, w - 20, 14, S.toast.col);
     }
     ctx.restore(), S.toast.t <= 0 && (S.toast = null, S.layoutToast = null);
   }
+  barK >= 0.99 && barWanted() && renderTabBar(0, !0);
   {
     let rc = performance.now() - rt0;
     S.renderMs = S.renderMs ? S.renderMs * 0.9 + rc * 0.1 : rc;
@@ -18543,13 +18573,16 @@ function drawTabIcon(kind, x, y, active) {
   let ink = active ? INK : TAB_MUTED;
   ctx.save(), ctx.translate(x, y), ctx.lineJoin = "round", ctx.lineCap = "round", ctx.lineWidth = active ? 2.5 : 2, ctx.strokeStyle = ink, kind === 0 ? (ctx.beginPath(), ctx.moveTo(-10, 9), ctx.bezierCurveTo(-10, 2, 2, 11, 3, 4), ctx.lineWidth = active ? 3.2 : 2.6, ctx.setLineDash([0.1, 5]), ctx.stroke(), ctx.setLineDash([]), ctx.lineWidth = active ? 2.5 : 2, ctx.beginPath(), ctx.arc(4, -4, 5.2, 0, 7), ctx.fillStyle = active ? "#b9e89a" : "#e6e0e4", ctx.fill(), ctx.stroke(), ctx.beginPath(), ctx.arc(4, -4, 1.6, 0, 7), ctx.fillStyle = ink, ctx.fill(), ctx.beginPath(), ctx.moveTo(1.4, 0.2), ctx.lineTo(4, 5.4), ctx.lineTo(6.6, 0.2), ctx.fillStyle = active ? "#b9e89a" : "#e6e0e4", ctx.fill(), ctx.stroke(), ctx.beginPath(), ctx.arc(4, -4, 5.2, 0.9, 2.2), ctx.stroke()) : kind === 1 ? (ctx.save(), ctx.translate(-3.5, -0.5), ctx.rotate(-0.14), rr(ctx, -6.5, -9, 13, 18, 3), ctx.fillStyle = active ? "#b5d8ff" : "#e6e0e4", ctx.fill(), ctx.stroke(), ctx.restore(), ctx.save(), ctx.translate(3.5, 1), ctx.rotate(0.14), rr(ctx, -6.5, -9, 13, 18, 3), ctx.fillStyle = active ? "#ffffff" : "#f6f2f4", ctx.fill(), ctx.stroke(), ctx.beginPath(), ctx.arc(0, 0, 2.2, 0, 7), ctx.fillStyle = active ? "#ff9ec0" : "#cdbcc5", ctx.fill(), ctx.restore()) : (ctx.beginPath(), ctx.arc(0, -4, 5, Math.PI, 0), ctx.stroke(), rr(ctx, -9, -4, 18, 15, 4), ctx.fillStyle = active ? "#ffb3c1" : "#e6e0e4", ctx.fill(), ctx.stroke(), starShape(ctx, 0, 4, 3.6, active ? "#fff27a" : "#f6f2f4", 1.2)), ctx.restore();
 }
-function renderTabBar(dt) {
+function renderTabBar(dt, repaint) {
   if (!isMeta()) {
     barK = 0;
     return;
   }
-  let want = barWanted(), step = reducedMotion() ? 1 : Math.max(0, dt) / (want ? 0.2 : 0.18);
-  if (barK = want ? Math.min(1, barK + step) : Math.max(0, barK - step), barK <= 0) return;
+  if (!repaint) {
+    let want = barWanted(), step = reducedMotion() ? 1 : Math.max(0, dt) / (want ? 0.2 : 0.18);
+    barK = want ? Math.min(1, barK + step) : Math.max(0, barK - step);
+  }
+  if (barK <= 0) return;
   let total = BAR_H + insetB, y0 = ch - total + (1 - barK) * total, tw = cw / 3, act = activeTab();
   ctx.save(), ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   let sg = ctx.createLinearGradient(0, y0 - 7, 0, y0);
@@ -18559,7 +18592,7 @@ function renderTabBar(dt) {
     let on = i === act, pressed = !!(down && down.b && down.b.id === "tab" + i), x = i * tw + 6, w = tw - 12, lift = on ? 2 : 0, py = y0 + 6 - lift + (pressed ? 2 : 0), ph = 44, col = i === 1 && blink ? "#fff07a" : TAB_COL[i];
     i === 1 && blink && (rr(ctx, x - 3, y0 + 2, w + 6, ph + 8, 17), ctx.fillStyle = "rgba(255,240,140,0.85)", ctx.fill()), (on || i === 1 && blink) && (rr(ctx, x, py + 3, w, ph, 14), ctx.fillStyle = shade(col, -0.35), ctx.fill(), rr(ctx, x, py, w, ph, 14), ctx.fillStyle = col, ctx.fill(), ctx.lineWidth = 2.5, ctx.strokeStyle = INK, ctx.stroke());
     let bob = i === 1 && blink ? Math.sin(S.t * 8) * 2 : 0;
-    drawTabIcon(i, x + w / 2, py + 15 + bob, on), plainText(TAB_NAME[i], x + w / 2, py + 35, 13, on ? INK : TAB_MUTED, "center", "800"), i === 1 && fresh && blob(ctx, x + w / 2 + 15, py + 8, 6, 6, "#ff6f91", 1.5), barK >= 0.5 && button("tab" + i, (i * tw - offX) / scale, (y0 - offY) / scale, tw / scale, BAR_H / scale, () => tabTap(i));
+    drawTabIcon(i, x + w / 2, py + 13 + bob, on), plainText(TAB_NAME[i], x + w / 2, py + 31, 13, on ? INK : TAB_MUTED, "center", "800"), i === 1 && fresh && blob(ctx, x + w / 2 + 15, py + 8, 6, 6, "#ff6f91", 1.5), !repaint && barK >= 0.5 && button("tab" + i, (i * tw - offX) / scale, (y0 - offY) / scale, tw / scale, BAR_H / scale, () => tabTap(i));
   }
   ctx.restore();
 }
@@ -18809,7 +18842,7 @@ function renderMapScreen() {
       }
     }
     for (let s2 = 0; s2 < 3; s2++) starShape(ctx, p.x - 18 + s2 * 18, p.y + 32, 7, s2 < L.stars ? "#ffd45e" : "#e8dde4", 1.6);
-    text(ctx, LEVELS[i].name, p.x, p.y + 48, 12, "#7a5a6a", "center", null);
+    fitText(LEVELS[i].name, p.x, p.y + 48, Math.max(48, Math.min(132, 2 * Math.min(p.x - 8, W - 8 - p.x))), 12, "#7a5a6a");
     let sy = p.y + sc;
     S.layoutNodes.push({ i, x: p.x, y: sy }), open && sy > MAPVIEW.top + 10 && sy < MAPVIEW.bottom - 10 && button("lvl" + i, p.x - 30, sy - 30, 60, 60, () => openPrep(i));
   }
@@ -19013,7 +19046,7 @@ function renderPrep() {
   let capW = 0, ownedIds = ALL_CARDS.filter((id) => unlocked.includes(id)), lockedIds = ALL_CARDS.filter((id) => !unlocked.includes(id));
   if (ownedIds.forEach((id, k) => {
     let col = k % 5, row = Math.floor(k / 5), x = 22 + col * 72, y = 196 + row * 98, w = 66, h = 90, isU = !0, di = S.prep.deck.indexOf(id);
-    drawCardPic(x, y, w, h, id, { locked: !isU, lockText: "Shop or prize", selected: di >= 0, selCol: "#111111", badge: di >= 0 ? String(di + 1) : null, tag: !0, level: isU ? S.save.cards[id].level : 0, cap: capW || 0, spStar: !!(ART81 && specialState(id, L, Math.min(S.save.cards[id].level, capW || 99)) === "active"), dim: isU && di < 0 && S.prep.deck.length >= BATTLE.deckSize }), isU && button("deck" + id, x, y, w, h, () => {
+    drawCardPic(x, y, w, h, id, { locked: !isU, lockText: "Pack or prize", selected: di >= 0, selCol: "#111111", badge: di >= 0 ? String(di + 1) : null, tag: !0, level: isU ? S.save.cards[id].level : 0, cap: capW || 0, spStar: !!(ART81 && specialState(id, L, Math.min(S.save.cards[id].level, capW || 99)) === "active"), dim: isU && di < 0 && S.prep.deck.length >= BATTLE.deckSize }), isU && button("deck" + id, x, y, w, h, () => {
       let d = S.prep.deck, j = d.indexOf(id);
       j >= 0 ? d.splice(j, 1) : d.length < BATTLE.deckSize ? d.push(id) : toast(`Deck is full (${BATTLE.deckSize}). Tap a card to remove it.`), S.prep.statId = id, ART81 && TOWERS[id].special && (S.prepTip = { tower: id, until: S.t + 3.4 }), sfx("tap");
     });
@@ -19399,7 +19432,11 @@ function renderTowerInfo(b, info) {
     plainFit(val, x + w / 2, y + 27, w - 12, 14, on ? "#2f8a36" : INFO_INK, "center", "600");
   });
   let extra = (info.changed || []).filter((d) => !keys.includes(d.key)), line;
-  extra.length ? line = "Upgraded: " + extra.map((d) => diffText(tw.type, d)).join(", ") : tw.lvl < b.cfg.maxInBattleLevel ? line = (dmgGainText(tw.type, tw.lvl + 1, tw.cardLevel) ? dmgGainText(tw.type, tw.lvl + 1, tw.cardLevel) + "! " : "") + "Next (drop same card): " + upgradeDiff(tw.type, tw.lvl, tw.cardLevel).map((d) => diffText(tw.type, d)).join(", ") : line = "Max level!";
+  if (extra.length) line = "Upgraded: " + extra.map((d) => diffText(tw.type, d)).join(", ");
+  else if (tw.lvl < b.cfg.maxInBattleLevel) {
+    let nd = upgradeDiff(tw.type, tw.lvl, tw.cardLevel);
+    line = nd.length ? (dmgGainText(tw.type, tw.lvl + 1, tw.cardLevel) ? dmgGainText(tw.type, tw.lvl + 1, tw.cardLevel) + "! " : "") + "Next (drop same card): " + nd.map((d) => diffText(tw.type, d)).join(", ") : "That upgrade cannot apply";
+  } else line = "Max level!";
   {
     let ls = plainWrap(line, 350, 12).slice(0, 2), y0 = py + (modes ? 160 : 122) - (ls.length > 1 ? 8 : 0);
     ls.forEach((l, i) => plainText(l, 200, y0 + i * 15, 12, extra.length ? "#2f8a36" : INFO_INK, "center"));
@@ -19942,7 +19979,7 @@ function renderDialog() {
     for (let k = 0; k < 5; k++) crumbIcon(ctx, -28 + k * 14, Math.sin(S.t * 4 + k) * 2, 1.4);
   else
     ctx.scale(1.4, 1.4), drawBonusIcon(ctx, D.booster, S.t);
-  ctx.restore(), plainText(D.line, 200, 338, 14, "#3d2a36", "center", "600"), diamondIcon(ctx, 178, 364, 1.2), text(ctx, String(D.price), 212, 365, 22, "#7fd3ff", "center", INK, "bold", !0), plainText(afford ? `You have ${have} diamonds.` : `You have ${have} diamonds. Get diamonds from the Reward Calendar.`, 200, 392, 12, afford ? "#5a4652" : "#c0392b", "center"), plainText(D.note, 200, 408, 12, "#7a6a76", "center"), drawButton(64, 420, 128, 46, "Cancel", "#fff3e6"), button("dlgCancel", 60, 418, 136, 52, () => {
+  ctx.restore(), plainText(D.line, 200, 338, 14, "#3d2a36", "center", "600"), diamondIcon(ctx, 178, 364, 1.2), text(ctx, String(D.price), 212, 365, 22, "#7fd3ff", "center", INK, "bold", !0), plainFit(afford ? `You have ${have} diamonds.` : `You have ${have} diamonds. Get diamonds from the Reward Calendar.`, 200, 392, 352, 12, afford ? "#5a4652" : "#c0392b", "center"), plainFit(D.note || "", 200, 408, 352, 12, "#7a6a76", "center"), drawButton(64, 420, 128, 46, "Cancel", "#fff3e6"), button("dlgCancel", 60, 418, 136, 52, () => {
     S.dialog = null;
   }), drawButton(208, 420, 128, 46, "Buy", "#9fe0ff", { disabled: !afford }), button("dlgBuy", 204, 418, 136, 52, () => {
     if (!afford) {
@@ -20104,7 +20141,7 @@ function renderResult(dt) {
   }
   if (R.chip2 && R.t > 0.55) {
     let k = Math.min(1, (R.t - 0.55) * 5), cx2 = 322, cy2 = 270;
-    ctx.save(), ctx.translate(cx2, cy2), ctx.scale(0.6 + 0.4 * easeOutBack(k), 0.6 + 0.4 * easeOutBack(k)), drawBeveledTile(ctx, -32, -14, 64, 28, "#ffe9a8", { lip: 2, r: 14, lw: 2, hi: 0.6 }), coinIcon(ctx, -19, 0, 1.1), drawChunkyText(ctx, `+${R.chip2}`, 9, 0, 16, { mode: "num" });
+    ctx.save(), ctx.translate(cx2, cy2), ctx.scale(0.6 + 0.4 * easeOutBack(k), 0.6 + 0.4 * easeOutBack(k)), drawBeveledTile(ctx, -32, -14, 64, 28, "#ffe9a8", { lip: 2, r: 14, lw: 2, hi: 0.6 }), coinIcon(ctx, -19, 0, 1.1), drawChunkyText(ctx, `+${R.chip2}`, 9, 0, 16, { mode: "num" }), ctx.restore();
   }
   let bodyA = MO && !R.skipped ? Math.max(0, Math.min(1, (rtM - MOMENT_T.hold) / 0.35)) : 1;
   ctx.save(), ctx.globalAlpha = bodyA, text(ctx, `Food left: ${fmtFood(S.battle.foodStored)}/${S.battle.cfg.foodHP}   Ants beaten: ${R.kills}`, 200, 302, 12, "#7a5a6a", "center", null);
@@ -20200,21 +20237,17 @@ function cardInfoPanel(id, x, y, w, h, opt = {}) {
     plainText(opt.hint || "Tap a card to see its stats.", x + w / 2, y + h / 2, 12.5, "#a08090", "center", "600");
     return;
   }
-  let T = TOWERS[id], c = S.save.cards[id], own = c.unlocked, L = Math.max(1, c.level), capCard = highestWorldCap();
-  fitText(T.name, x + 12 + Math.min(170, 9 * T.name.length) / 2, y + 16, 170, 14.5, "#ff8fab"), plainFit(own ? capCard && capCard < c.level ? `Card L${c.level} - fights as L${capCard}` : `Card L${c.level} (used in battle)` : "Not owned yet", x + w - 12, y + 16, 150, 12, INFO_SOFT, "right", "700");
+  let T = TOWERS[id], c = S.save.cards[id], own = c.unlocked, L = Math.max(1, c.level);
+  fitText(T.name, x + 12 + Math.min(170, 9 * T.name.length) / 2, y + 16, 170, 14.5, "#ff8fab"), plainFit(own ? `Card L${c.level} (used in battle)` : "Not owned yet", x + w - 12, y + 16, 150, 12, INFO_SOFT, "right", "700");
   let cmp = h < 108;
   plainFit(T.desc, x + 12, y + (cmp ? 33 : 37), w - 24, 12, INFO_INK, "left", "500");
-  let Le = capCard ? Math.min(L, capCard) : L, atCap = !!(own && capCard && L >= capCard), next = atCap ? [] : cardUpgradeDiff(id, L), nk = new Set(next.map((d) => d.key)), keys = cardStatKeys(id), bw = (w - 24 - 12) / 3;
+  let Le = L, next = L >= MAX_CARD_LEVEL ? [] : cardUpgradeDiff(id, L), nk = new Set(next.map((d) => d.key)), keys = cardStatKeys(id), bw = (w - 24 - 12) / 3;
   keys.forEach((k, i) => {
     let bx = x + 12 + i * (bw + 6), by = y + (cmp ? 44 : 50);
     rr(ctx, bx, by, bw, cmp ? 36 : 38, 9), ctx.fillStyle = nk.has(k) ? "#eefbe9" : "#f7efeb", ctx.fill(), ctx.lineWidth = nk.has(k) ? 2 : 1.2, ctx.strokeStyle = nk.has(k) ? "#8fd18f" : "#e0cfd4", ctx.stroke(), plainFit(k === "scoop" ? "Scoops" : statLabel(id, k), bx + 7, by + (cmp ? 9.5 : 10), bw - 12, 12, INFO_SOFT, "left", "600"), plainFit(k === "scoop" ? "1 trail tile" : formatStat(id, k, towerStat(id, k, 1, Le)), bx + bw / 2, by + (cmp ? 24.5 : 26), bw - 10, 13.5, INFO_INK, "center", "700");
   });
-  let line = atCap ? `At the world cap (L${capCard}): higher cards add nothing yet` : next.length ? `Next card level L${L + 1}: ` + next.map((d) => diffText(id, d)).join(" + ") : "Top card level (L10)!";
-  if (plainFit(line, x + w / 2, y + (cmp ? h - 9 : 102), w - 20, 12, next.length ? "#2f8a36" : "#c9962a", "center", "700"), hasSp) {
-    let capC = highestWorldCap(), Lc = capC ? Math.min(L, capC) : L;
-    specialRow(id, specialState(id, null, own ? Lc : 0), x + 12, y + h + 7, w - 24);
-  }
-  h > 118 && !opt.noFoot && plainFit(opt.foot || (own ? "Merge cards on its own screen to reach the next level." : `Get it in the Shop (${unlockPrice(id)}c) or as a prize.`), x + w / 2, y + h - 13, w - 20, 12, "#a08090", "center", "600");
+  let line = L >= MAX_CARD_LEVEL ? "Top card level (L10)!" : `Next card level L${L + 1}: ` + next.map((d) => diffText(id, d)).join(" + ");
+  plainFit(line, x + w / 2, y + (cmp ? h - 9 : 102), w - 20, 12, next.length ? "#2f8a36" : "#c9962a", "center", "700"), hasSp && specialRow(id, specialState(id, null, own ? L : 0), x + 12, y + h + 7, w - 24), h > 118 && !opt.noFoot && plainFit(opt.foot || (own ? "Merge cards on its own screen to reach the next level." : "Get it from a card pack or a prize."), x + w / 2, y + h - 13, w - 20, 12, "#a08090", "center", "600");
 }
 var CARD_BANDS = [[3, "#d9965f", "#f3c79c"], [6, "#9fb2c8", "#e1e9f2"], [9, "#e8b830", "#ffe9a0"], [10, "#ff7fb8", "#ffd6ec"]];
 function cardBand(L) {
@@ -20280,7 +20313,7 @@ function renderCards() {
     sfx("tap"), S.screen = "antbook", S.antBookSel = null;
   })), coinIcon(ctx, 304, 60, 1), text(ctx, String(S.save.coins), 336, 61, 15, "#ffd45e"), plainText("Tap a card: stats.  Tap again: open.", 28, 60, 12, "#7a5a6a", "left", "600"), S.layoutMerge = [], ALL_CARDS.forEach((id, k) => {
     let col = k % 4, row = Math.floor(k / 4), x = 30 + col * 88, y = 80 + row * 104, w = 76, h = 96, c = S.save.cards[id], ready = c.unlocked && mergeReady(S.save, id);
-    drawCardPic(x, y, w, h, id, { locked: !c.unlocked, lockText: "Shop or prize", level: c.level, selected: S.cardsSel === id, mergeReady: ready, fresh: c.fresh, spStar: !!(ART81 && c.unlocked && specialState(id, null, Math.min(c.level, highestWorldCap() || 99)) === "active") }), button("card" + id, x, y, w, h, () => {
+    drawCardPic(x, y, w, h, id, { locked: !c.unlocked, lockText: "Pack or prize", level: c.level, selected: S.cardsSel === id, mergeReady: ready, fresh: c.fresh, spStar: !!(ART81 && c.unlocked && specialState(id, null, Math.min(c.level, highestWorldCap() || 99)) === "active") }), button("card" + id, x, y, w, h, () => {
       S.cardsSel === id && c.unlocked ? openCardView(id) : S.cardsSel = id, sfx("tap");
     }), ready && S.layoutMerge.push(id);
   }), cardInfoPanel(S.cardsSel, 24, 490, 352, 98, { hint: "Tap a card to see its stats.", noFoot: !0 });
@@ -20309,14 +20342,11 @@ function openCardView(id) {
   c.fresh && (c.fresh = !1, persist()), go("card");
 }
 function highestWorldCap() {
-  let W2 = WORLDS.find((x) => x.id === highestWorld(S.save));
-  return W2 && W2.cardLevelCap || null;
+  return null;
 }
 function renderCardView() {
   let id = S.cardView, T = TOWERS[id], c = S.save.cards[id];
-  panel(12, 12, 376, 636, "#fff6ee"), text(ctx, T.name, 200, 36, 24, "#b5d8ff"), drawButton(22, 18, 66, 28, "Back", "#fff3e6", { size: 13, r: 10 }), button("cvBack", 14, 8, 84, 48, () => go("cards")), drawCardPic(28, 58, 104, 136, id, { level: c.level, locked: !c.unlocked });
-  let capNow = highestWorldCap();
-  plainText(c.unlocked ? `Fights as L${c.level}` : "Not unlocked yet", 146, 76, 15, INFO_INK, "left", "800"), plainText("3 cards of a level \u2192 1 of the next", 146, 98, 12, INFO_SOFT, "left", "600"), plainText("Your highest level fights.", 146, 114, 12, INFO_SOFT, "left", "600"), c.unlocked && plainFit(`Fights at card level ${c.level} in every world`, 146, 130, 236, 12, INFO_SOFT, "left", "700"), plainText(`Cards held: ${totalCards(c)}`, 146, 146, 12, INFO_SOFT, "left", "600"), coinIcon(ctx, 158, 170, 1), text(ctx, String(S.save.coins), 190, 171, 15, "#ffd45e");
+  panel(12, 12, 376, 636, "#fff6ee"), text(ctx, T.name, 200, 36, 24, "#b5d8ff"), drawButton(22, 18, 66, 28, "Back", "#fff3e6", { size: 13, r: 10 }), button("cvBack", 14, 8, 84, 48, () => go("cards")), drawCardPic(28, 58, 104, 136, id, { level: c.level, locked: !c.unlocked }), plainText(c.unlocked ? `Fights as L${c.level}` : "Not unlocked yet", 146, 76, 15, INFO_INK, "left", "800"), plainText("3 cards of a level \u2192 1 of the next", 146, 98, 12, INFO_SOFT, "left", "600"), plainText("Your highest level fights.", 146, 114, 12, INFO_SOFT, "left", "600"), c.unlocked && plainFit(`Fights at card level ${c.level} in every world`, 146, 130, 236, 12, INFO_SOFT, "left", "700"), plainText(`Cards held: ${totalCards(c)}`, 146, 146, 12, INFO_SOFT, "left", "600"), coinIcon(ctx, 158, 170, 1), text(ctx, String(S.save.coins), 190, 171, 15, "#ffd45e");
   let rows = mergeRows(S.save, id);
   plainText("Your cards by level", 28, 212, 12, "#3d2a36", "left", "800"), rows.forEach((r, k) => {
     let col = k % 5, row = Math.floor(k / 5), x = 26 + col * 70, y = 224 + row * 138, w = 62, h = 80;
@@ -20417,10 +20447,10 @@ function renderShop() {
       got ? (persist(), shopBought("pack", "pack", E.cardPack, "coin"), openPackReveal(got, { source: "paid", newTower: got.newTower })) : toast("Not enough coins");
     });
   }
-  plainText(`Tap a card to buy: level-1 card ${E.cardL1}c, new tower 100-400c`, 30, 188, 12, "#7a5a6a", "left", "700"), ALL_CARDS.forEach((id, k) => {
-    let col = k % 5, row = Math.floor(k / 5), x = 24 + col * 71, y = 200 + row * 84, w = 64, h = 62, c = S.save.cards[id], own = c.unlocked, up = unlockPrice(id), pk = shopPulse("card", id), cs = pk == null ? 1 : 1 + SHOP_FX.cardPulse * Math.sin(pk * Math.PI);
-    ctx.save(), ctx.translate(x + w / 2, y + h / 2), ctx.scale(cs, cs), ctx.translate(-(x + w / 2), -(y + h / 2)), drawCardPic(x, y, w, h, id, { level: c.level, locked: !own, lockText: `Unlock ${up}c`, selected: S.shopSel === id, selCol: "#5a9fe0" }), ctx.restore(), own && countBadge(x + w - 17, y + 13, totalCards(c), pk), blob(ctx, x + 10, y + h + 10, 8, 8, S.shopSel === id ? "#5a9fe0" : "#d7e8ff", 1.6), text(ctx, "i", x + 10, y + h + 10.5, 12, "#fff"), plainText(own ? `${E.cardL1}c` : `${up}c`, x + w - 4, y + h + 10, 12, own ? "#c9962a" : "#e0607e", "right", "800"), button("buy" + id, x, y, w, h, () => {
-      S.shopSel = id, own ? buyCard(S.save, id) ? (persist(), sfx("tap"), shopBought("card", id, E.cardL1, "coin")) : toast("Not enough coins") : buyCardUnlock(S.save, id) ? (persist(), sfx("upgrade"), shopBought("card", id, up, "coin"), queueReveal(id, 1, !0, S.t + 0.3)) : toast(`Need ${up} coins`);
+  plainFit(`Owned towers ${E.cardL1}c. New towers come from packs and prizes.`, 200, 188, 348, 12, "#7a5a6a", "center", "700"), ALL_CARDS.forEach((id, k) => {
+    let col = k % 5, row = Math.floor(k / 5), x = 24 + col * 71, y = 200 + row * 84, w = 64, h = 62, c = S.save.cards[id], own = c.unlocked, pk = shopPulse("card", id), cs = pk == null ? 1 : 1 + SHOP_FX.cardPulse * Math.sin(pk * Math.PI);
+    ctx.save(), ctx.translate(x + w / 2, y + h / 2), ctx.scale(cs, cs), ctx.translate(-(x + w / 2), -(y + h / 2)), drawCardPic(x, y, w, h, id, { level: c.level, locked: !own, lockText: "Prize", selected: S.shopSel === id, selCol: "#5a9fe0" }), ctx.restore(), own && countBadge(x + w - 17, y + 13, totalCards(c), pk), blob(ctx, x + 10, y + h + 10, 8, 8, S.shopSel === id ? "#5a9fe0" : "#d7e8ff", 1.6), text(ctx, "i", x + 10, y + h + 10.5, 12, "#fff"), own && plainText(`${E.cardL1}c`, x + w - 4, y + h + 10, 12, "#c9962a", "right", "800"), button("buy" + id, x, y, w, h, () => {
+      S.shopSel = id, own ? buyCard(S.save, id) ? (persist(), sfx("tap"), shopBought("card", id, E.cardL1, "coin")) : toast("Not enough coins") : toast("New towers come from a pack or a prize");
     }), button("info" + id, x - 6, y + h - 22, 48, 44, () => {
       S.shopSel = S.shopSel === id ? null : id, sfx("tap");
     });
@@ -20431,7 +20461,7 @@ function renderShop() {
     plainText(bl, 30, by, 12, "#7a5a6a", "left", "700"), diamondIcon(ctx, 30 + ctx.measureText(bl).width + 12, by, 0.7);
   }
   BONUS_TYPES.forEach((bt, k) => {
-    let x = 26 + k * 88, y = by + 10, w = 80, h = 56, pk = shopPulse("booster", bt), cs = pk == null ? 1 : 1 + SHOP_FX.cardPulse * Math.sin(pk * Math.PI);
+    let nB = BONUS_TYPES.length, gap = 6, w = Math.floor((364 - gap * (nB - 1)) / nB), x = 18 + k * (w + gap), y = by + 10, h = 56, pk = shopPulse("booster", bt), cs = pk == null ? 1 : 1 + SHOP_FX.cardPulse * Math.sin(pk * Math.PI);
     ctx.save(), ctx.translate(x + w / 2, y + h / 2), ctx.scale(cs, cs), ctx.translate(-(x + w / 2), -(y + h / 2)), rr(ctx, x, y, w, h, 14), ctx.fillStyle = shade(BONUSES[bt].color, 0.2), ctx.fill(), ctx.lineWidth = 2.5, ctx.strokeStyle = INK, ctx.stroke(), ctx.save(), ctx.translate(x + w / 2, y + 22), ctx.scale(1.05, 1.05), drawBonusIcon(ctx, bt, S.t), ctx.restore(), fitText(BONUSES[bt].name, x + w / 2, y + 46, w - 8, 12, "#fff"), ctx.restore(), countBadge(x + w - 19, y + 15, S.save.bonusStock[bt] || 0, pk), button("bbuy" + bt, x, y, w, h, () => {
       let shopDia = diamondQuote("shop", highestWorld(S.save));
       buyBonus(S.save, bt) ? (persist(), sfx("tap"), shopBought("booster", bt, shopDia, "diamond")) : toast(`Need ${shopDia} diamonds`);

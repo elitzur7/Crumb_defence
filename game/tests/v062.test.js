@@ -95,24 +95,22 @@ test('item 11: every tower has 5 in-battle upgrades; 1-2 stats per step; side to
   for (const id of Object.keys(TJ.towers)) if (!['sound', 'laser', 'zapper', 'spray'].includes(id)) assert.deepEqual(noPower(TJ.towers[id].battleUpgrades), noPower(OLD.towers[id].battleUpgrades), `${id} unchanged`);
 });
 
-// ---------- item 12: tiered Shop unlock prices + "New" marker ----------
-test('item 12: Shop unlock prices are tiered by base power (100/200/400) and the unlocked card is marked New', () => {
+// ---------- item 12: tier order remains for packs; the shop no longer sells a new tower (v0.8.7) ----------
+test('item 12: tower tiers stay 100/200/400 for packs, and the shop cannot buy a locked tower', () => {
   const tiers = { 100: ['sound', 'pheromone', 'lava'], 200: ['lizard', 'gate', 'zapper'], 400: ['laser', 'tractor'] };
   for (const [p, ids] of Object.entries(tiers)) for (const id of ids) assert.equal(M.unlockPrice(id), Number(p), id);
   const locked = M.lockedCards(M.newSave()).sort(); assert.deepEqual(locked, Object.values(tiers).flat().sort(), 'every lockable tower has a tier');
   assert.equal(C.ECONOMY.shop.cardUnlock, undefined, 'the flat 60c price is gone');
-  for (const [id, p] of [['lava', 100], ['zapper', 200], ['laser', 400]]) {
-    const s = M.newSave(); s.coins = p - 1;
-    assert.equal(M.buyCardUnlock(s, id), false, `${id}: ${p - 1} coins are not enough`);
-    s.coins = p; assert.ok(M.buyCardUnlock(s, id)); assert.equal(s.coins, 0);
-    assert.ok(s.cards[id].unlocked && s.cards[id].level === 1 && s.cards[id].fresh === true, `${id}: unlocked at L1, fresh (New marker)`);
-  }
-  // available any time: not tied to stage progress
-  const s = M.newSave(); s.coins = 400; assert.ok(M.buyCardUnlock(s, 'tractor'), 'a brand-new save can unlock in the Shop');
+  const s = M.newSave(); s.coins = 100000;
+  for (const id of locked) { assert.equal(M.buyCardUnlock(s, id), false); assert.equal(s.cards[id].unlocked, false); }
+  assert.equal(s.coins, 100000, 'refusing an unlock spends nothing');
   assert.equal(M.cheapestCardPrice(M.newSave()), C.ECONOMY.shop.cardL1);
-  const all = M.newSave(); for (const id of C.ALL_CARDS) all.cards[id] = M.newCard(); assert.equal(M.cheapestCardPrice(all), 100, 'cheapest unlock = 100c');
-  const g = src('game.js'); assert.ok(/Unlock \$\{up\}c/.test(g) && /M\.unlockPrice\(id\)/.test(g), 'the shop shows each tower\'s own price');
-  // the prize paths are unchanged
+  const all = M.newSave(); for (const id of C.ALL_CARDS) all.cards[id] = M.newCard(); assert.equal(M.cheapestCardPrice(all), Infinity);
+  const g = src('game.js');
+  assert.doesNotMatch(g, /buyCardUnlock/);
+  assert.doesNotMatch(g, /Unlock \$\{up\}c/);
+  assert.doesNotMatch(g, /100-400c/);
+  assert.match(g, /Pack or prize/);
   assert.ok(/zapperGift/.test(src('meta.js')) && C.ECONOMY.perfectPrizes.length === 6);
 });
 

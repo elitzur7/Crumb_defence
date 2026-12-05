@@ -11,6 +11,7 @@ import { smartBotStep } from './bot.js';
 import { addFloatText } from './fx.js';
 import * as Treat from './treat.js';
 import { previewModel, waveGroups, stripRect, isTank, isFlyer, STRIP_H } from './preview.js';
+import { screenLayout } from './layout.js';
 
 const W = 400, H = 800, MAP_Y = 68, MAP_W = C.GRID_COLS * C.TILE, MAP_H = C.GRID_ROWS * C.TILE, TRAY_Y = MAP_Y + MAP_H + 4; // v0.8.6 LY1: 400x800 so two extra rows fit without shrinking the tray
 const BG = '#fbe9dc';
@@ -68,18 +69,23 @@ function readInsetTop() {
 }
 function isMeta() { return META_SCREENS.includes(S.screen); }
 function applyLayout() {
-  if (isMeta()) {
-    const availH = Math.max(100, ch - (BAR_H + insetB));
-    scale = Math.min(cw / W, availH / META_H); offX = (cw - W * scale) / 2; offY = (availH - META_H * scale) / 2;
-  } else { const availH = Math.max(100, ch - insetB - insetT); scale = Math.min(cw / W, availH / H); offX = (cw - W * scale) / 2; offY = insetT + (availH - H * scale) / 2; } // v0.8.6 LY1: keep the board below the top inset. A 16:9 phone scales 800 into a shorter window, so tiles shrink.
+  const L = screenLayout({ cw, ch, insetB, insetT, meta: isMeta(), W, H, metaH: META_H, barH: BAR_H });
+  scale = L.scale; offX = L.offX; offY = L.offY;
   const px = Math.max(1, Math.round(dpr * scale * 2) / 2);
   if (px !== pxRatio) { pxRatio = px; S.bgCache = {}; A.clearTowerCache(); } // sprites are baked at the device scale
 }
+// The visible viewport, not the layout viewport. A browser chrome or a rotation can make innerHeight taller than what is on screen, which used to park the tab bar below the fold and slide the canvas sideways.
+function viewSize() {
+  const vv = window.visualViewport;
+  return { w: vv ? vv.width : window.innerWidth, h: vv ? vv.height : window.innerHeight, x: vv ? vv.offsetLeft : 0, y: vv ? vv.offsetTop : 0 };
+}
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 3);
-  cw = window.innerWidth; ch = window.innerHeight; insetB = readInset(); insetT = readInsetTop();
+  const v = viewSize(); cw = v.w; ch = v.h; insetB = readInset(); insetT = readInsetTop();
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+  canvas.style.position = 'fixed'; canvas.style.left = v.x + 'px'; canvas.style.top = v.y + 'px';
   canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+  try { window.scrollTo(0, 0); } catch (e) { /* no window scroll */ }
   applyLayout();
   S.bgCache = {}; S.bdCache = {};
   A.clearTowerCache(); // v0.6.1: tower sprites are baked at the device scale -> rebuild after a DPR / size change
@@ -89,7 +95,7 @@ window.addEventListener('resize', resize);
 // inset updates). Re-read it about every 500 ms (frame loop, refreshInset) and on orientationchange / visualViewport resize, not only on window resize.
 function refreshInset() { if (Math.abs(readInset() - insetB) > 0.5) resize(); }
 window.addEventListener('orientationchange', () => { resize(); setTimeout(resize, 350); }); // the size is sometimes stale right at the event
-if (window.visualViewport && window.visualViewport.addEventListener) window.visualViewport.addEventListener('resize', resize);
+if (window.visualViewport && window.visualViewport.addEventListener) { window.visualViewport.addEventListener('resize', resize); window.visualViewport.addEventListener('scroll', resize); }
 resize();
 
 // ---------------- immediate-mode buttons ----------------
@@ -298,7 +304,7 @@ function tryPlay(i, c, r) {
   const res = b.playCard(i, c, r);
   if (res.ok) { S.sel = null; sfx(res.upgrade ? 'upgrade' : 'place'); return true; }
   if (res.why === 'crumbs') { needCrumbs(b.nextCardCost); return false; }
-  const msgs = { needPath: 'Place this ON the trail', needSide: 'Place this BESIDE the trail', needNearTrail: `${C.TOWERS[b.picks[i]] ? C.TOWERS[b.picks[i]].short : 'It'} must touch the trail`, occupied: 'Spot taken', max: `Already max level (${b.cfg.maxInBattleLevel})`, tile: '' };
+  const msgs = { needPath: 'Place this ON the trail', needSide: 'Place this BESIDE the trail', needNearTrail: `${C.TOWERS[b.picks[i]] ? C.TOWERS[b.picks[i]].short : 'It'} must touch the trail`, occupied: 'Spot taken', max: `Already max level (${b.cfg.maxInBattleLevel})`, noeffect: 'That upgrade cannot apply', tile: '' };
   if (msgs[res.why]) toast(msgs[res.why], '#ffd0d0');
   return false;
 }
@@ -718,6 +724,7 @@ function render(dt) {
     ctx.restore();
     if (S.toast.t <= 0) { S.toast = null; S.layoutToast = null; }
   }
+  if (barK >= 0.99 && barWanted()) renderTabBar(0, true); // v0.8.7: paint the settled bar above the map and the cards, so a scrolling label cannot cover it
   { const rc = performance.now() - rt0; S.renderMs = S.renderMs ? S.renderMs * 0.9 + rc * 0.1 : rc; } // v0.8.2 G19: the measured render cost (ms, smoothed)
   drawCapsOverlay();
 }
@@ -757,10 +764,12 @@ function drawTabIcon(kind, x, y, active) {
   }
   ctx.restore();
 }
-function renderTabBar(dt) {
+function renderTabBar(dt, repaint) {
   if (!isMeta()) { barK = 0; return; }
-  const want = barWanted(), step = reducedMotion() ? 1 : Math.max(0, dt) / (want ? 0.2 : 0.18);
-  barK = want ? Math.min(1, barK + step) : Math.max(0, barK - step);
+  if (!repaint) {
+    const want = barWanted(), step = reducedMotion() ? 1 : Math.max(0, dt) / (want ? 0.2 : 0.18);
+    barK = want ? Math.min(1, barK + step) : Math.max(0, barK - step);
+  }
   if (barK <= 0) return;
   const total = BAR_H + insetB, y0 = ch - total + (1 - barK) * total, tw = cw / 3, act = activeTab();
   ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -779,10 +788,10 @@ function renderTabBar(dt) {
       A.rr(ctx, x, py, w, ph, 14); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = A.INK; ctx.stroke();
     }
     const bob = i === 1 && blink ? Math.sin(S.t * 8) * 2 : 0;
-    drawTabIcon(i, x + w / 2, py + 15 + bob, on);
-    plainText(TAB_NAME[i], x + w / 2, py + 35, 13, on ? A.INK : TAB_MUTED, 'center', '800');
+    drawTabIcon(i, x + w / 2, py + 13 + bob, on);
+    plainText(TAB_NAME[i], x + w / 2, py + 31, 13, on ? A.INK : TAB_MUTED, 'center', '800'); // label sits 12 px above the screen edge so a descender is not clipped
     if (i === 1 && fresh) { A.blob(ctx, x + w / 2 + 15, py + 8, 6, 6, '#ff6f91', 1.5); } // v0.5 item 7: a won card waits in Cards (pink dot)
-    if (barK >= 0.5) button('tab' + i, (i * tw - offX) / scale, (y0 - offY) / scale, tw / scale, BAR_H / scale, () => tabTap(i)); // the full 56 dp tab is the hit area
+    if (!repaint && barK >= 0.5) button('tab' + i, (i * tw - offX) / scale, (y0 - offY) / scale, tw / scale, BAR_H / scale, () => tabTap(i)); // the full 56 dp tab is the hit area
   }
   ctx.restore();
 }
@@ -1350,7 +1359,7 @@ function renderPrep() {
     const x = 22 + col * 72, y = 196 + row * 98, w = 66, h = 90;
     const isU = true;
     const di = S.prep.deck.indexOf(id);
-    drawCardPic(x, y, w, h, id, { locked: !isU, lockText: 'Shop or prize', selected: di >= 0, selCol: '#111111', badge: di >= 0 ? String(di + 1) : null, tag: true, level: isU ? S.save.cards[id].level : 0, cap: capW || 0, spStar: !!(C.ART81 && specialState(id, L, Math.min(S.save.cards[id].level, capW || 99)) === 'active'), dim: isU && di < 0 && S.prep.deck.length >= C.BATTLE.deckSize }); // v0.6.1: card picture
+    drawCardPic(x, y, w, h, id, { locked: !isU, lockText: 'Pack or prize', selected: di >= 0, selCol: '#111111', badge: di >= 0 ? String(di + 1) : null, tag: true, level: isU ? S.save.cards[id].level : 0, cap: capW || 0, spStar: !!(C.ART81 && specialState(id, L, Math.min(S.save.cards[id].level, capW || 99)) === 'active'), dim: isU && di < 0 && S.prep.deck.length >= C.BATTLE.deckSize }); // v0.6.1: card picture
     if (isU) button('deck' + id, x, y, w, h, () => {
       const d = S.prep.deck; const j = d.indexOf(id);
       if (j >= 0) d.splice(j, 1); else if (d.length < C.BATTLE.deckSize) d.push(id); else toast(`Deck is full (${C.BATTLE.deckSize}). Tap a card to remove it.`);
@@ -1824,8 +1833,10 @@ function renderTowerInfo(b, info) {
   const extra = (info.changed || []).filter((d) => !keys.includes(d.key));
   let line;
   if (extra.length) line = 'Upgraded: ' + extra.map((d) => diffText(tw.type, d)).join(', ');
-  else if (tw.lvl < b.cfg.maxInBattleLevel) line = (dmgGainText(tw.type, tw.lvl + 1, tw.cardLevel) ? dmgGainText(tw.type, tw.lvl + 1, tw.cardLevel) + '! ' : '') + 'Next (drop same card): ' + upgradeDiff(tw.type, tw.lvl, tw.cardLevel).map((d) => diffText(tw.type, d)).join(', ');
-  else line = 'Max level!';
+  else if (tw.lvl < b.cfg.maxInBattleLevel) {
+    const nd = upgradeDiff(tw.type, tw.lvl, tw.cardLevel);
+    line = nd.length ? (dmgGainText(tw.type, tw.lvl + 1, tw.cardLevel) ? dmgGainText(tw.type, tw.lvl + 1, tw.cardLevel) + '! ' : '') + 'Next (drop same card): ' + nd.map((d) => diffText(tw.type, d)).join(', ') : 'That upgrade cannot apply';
+  } else line = 'Max level!';
   { const ls = plainWrap(line, 350, 12).slice(0, 2), y0 = py + (modes ? 160 : 122) - (ls.length > 1 ? 8 : 0); // v0.7.6 V3: a long line wraps to 2 lines at 12 px instead of shrinking
     ls.forEach((l, i) => plainText(l, 200, y0 + i * 15, 12, extra.length ? '#2f8a36' : INFO_INK, 'center')); }
   button('infoClose', 14, py, 372, H2, () => { S.info = null; }); // registered after 'map' so it is on top (tapping the panel = the player's own close)
@@ -2424,7 +2435,11 @@ function renderResult(dt) {
   if (R.queenKilled) plainFit(tk === 'pancake' ? 'Way to go, you saved the pancakes!' : tk === 'donut' ? 'Way to go, you saved the donut!' : tk === 'cake' ? 'Way to go, you saved the cake!' : tk === 'pie' ? 'Way to go, you saved the pie!' : tk === 'sundae' ? 'Way to go, you saved the sundae!' : 'Way to go, you saved the cookies!', 200, 180, 300, 13, '#e0607e', 'center', '800'); // v0.5 item 16
   for (let s = 0; s < 3; s++) { const gap = 0.35, on = s < R.stars && (reducedMotion() || R.t > 0.3 + s * gap); const sc = !on || reducedMotion() ? 1 : 1 + Math.max(0, 0.2 - (R.t - 0.3 - s * gap)) * 3; if (on && !((R._heard || 0) & (1 << s))) { R._heard = (R._heard || 0) | (1 << s); sfx(['starC', 'starE', 'starG'][s]); } A.starShape(ctx, 140 + s * 60, 270, 18 * sc, on ? '#ffd45e' : '#e8dde4', 2.5); }
   if (R.chip2 && R.t > 0.55) { // the 2-star chip: a small coin pill beside the stars, pops when the second star lands
-    const k = Math.min(1, (R.t - 0.55) * 5), cx2 = 322, cy2 = 270; ctx.save(); ctx.translate(cx2, cy2); ctx.scale(0.6 + 0.4 * A.easeOutBack(k), 0.6 + 0.4 * A.easeOutBack(k)); A.drawBeveledTile(ctx, -32, -14, 64, 28, '#ffe9a8', { lip: 2, r: 14, lw: 2, hi: 0.6 }); A.coinIcon(ctx, -19, 0, 1.1); A.drawChunkyText(ctx, `+${R.chip2}`, 9, 0, 16, { mode: 'num' }); // v0.8.1 F4: 64x28 pill, 16 px number ctx.restore();
+    const k = Math.min(1, (R.t - 0.55) * 5), cx2 = 322, cy2 = 270;
+    ctx.save();
+    ctx.translate(cx2, cy2); ctx.scale(0.6 + 0.4 * A.easeOutBack(k), 0.6 + 0.4 * A.easeOutBack(k));
+    A.drawBeveledTile(ctx, -32, -14, 64, 28, '#ffe9a8', { lip: 2, r: 14, lw: 2, hi: 0.6 }); A.coinIcon(ctx, -19, 0, 1.1); A.drawChunkyText(ctx, `+${R.chip2}`, 9, 0, 16, { mode: 'num' }); // v0.8.1 F4: 64x28 pill, 16 px number
+    ctx.restore(); // must run: translate(322, 270) would shove the coin rows off the right edge
   }
   const bodyA = MO && !R.skipped ? Math.max(0, Math.min(1, (rtM - MOMENT_T.hold) / 0.35)) : 1; // rows / coin total fade in after the card has flown
   ctx.save(); ctx.globalAlpha = bodyA;
@@ -2549,7 +2564,7 @@ function cardInfoPanel(id, x, y, w, h, opt = {}) {
   const line = L >= C.MAX_CARD_LEVEL ? 'Top card level (L10)!' : `Next card level L${L + 1}: ` + next.map((d) => diffText(id, d)).join(' + ');
   plainFit(line, x + w / 2, y + (cmp ? h - 9 : 102), w - 20, 12, next.length ? '#2f8a36' : '#c9962a', 'center', '700');
   if (hasSp) specialRow(id, specialState(id, null, own ? L : 0), x + 12, y + h + 7, w - 24);
-  if (h > 118 && !opt.noFoot) plainFit(opt.foot || (own ? 'Merge cards on its own screen to reach the next level.' : `Get it in the Shop (${M.unlockPrice(id)}c) or as a prize.`), x + w / 2, y + h - 13, w - 20, 12, '#a08090', 'center', '600');
+  if (h > 118 && !opt.noFoot) plainFit(opt.foot || (own ? 'Merge cards on its own screen to reach the next level.' : 'Get it from a card pack or a prize.'), x + w / 2, y + h - 13, w - 20, 12, '#a08090', 'center', '600');
 }
 // ---------------- v0.6 item 7: real card pictures (art window + name banner + level badge) ----------------
 // The frame colour follows the level band (bronze 1-3, silver 4-6, gold 7-9, rainbow-pink 10). Used on the Cards screen, the
@@ -2633,7 +2648,7 @@ function renderCards() {
     const col = k % 4, row = Math.floor(k / 4);
     const x = 30 + col * 88, y = 80 + row * 104, w = 76, h = 96;
     const c = S.save.cards[id]; const ready = c.unlocked && M.mergeReady(S.save, id);
-    drawCardPic(x, y, w, h, id, { locked: !c.unlocked, lockText: 'Shop or prize', level: c.level, selected: S.cardsSel === id, mergeReady: ready, fresh: c.fresh, spStar: !!(C.ART81 && c.unlocked && specialState(id, null, Math.min(c.level, highestWorldCap() || 99)) === 'active') });
+    drawCardPic(x, y, w, h, id, { locked: !c.unlocked, lockText: 'Pack or prize', level: c.level, selected: S.cardsSel === id, mergeReady: ready, fresh: c.fresh, spStar: !!(C.ART81 && c.unlocked && specialState(id, null, Math.min(c.level, highestWorldCap() || 99)) === 'active') });
     button('card' + id, x, y, w, h, () => { if (S.cardsSel === id && c.unlocked) openCardView(id); else S.cardsSel = id; sfx('tap'); });
     if (ready) S.layoutMerge.push(id);
   });
@@ -2776,32 +2791,31 @@ function renderShop() {
     button('pack', 286, 119, 82, 46, () => { const got = M.buyPack(S.save); if (got) { persist(); shopBought('pack', 'pack', E.cardPack, 'coin'); openPackReveal(got, { source: 'paid', newTower: got.newTower }); } else toast('Not enough coins'); });
   }
   // single cards: tap = buy (a copy, or unlock a new tower); (i) = just show its stats below
-  plainText(`Tap a card to buy: level-1 card ${E.cardL1}c, new tower 100-400c`, 30, 188, 12, '#7a5a6a', 'left', '700'); // v0.6.2 item 12: tiered unlock prices
+  plainFit(`Owned towers ${E.cardL1}c. New towers come from packs and prizes.`, 200, 188, 348, 12, '#7a5a6a', 'center', '700');
   C.ALL_CARDS.forEach((id, k) => { // v0.6: 13 cards -> 5 columns
     const col = k % 5, row = Math.floor(k / 5);
     const x = 24 + col * 71, y = 200 + row * 84, w = 64, h = 62;
-    const c = S.save.cards[id], own = c.unlocked, up = M.unlockPrice(id);
+    const c = S.save.cards[id], own = c.unlocked;
     const pk = shopPulse('card', id), cs = pk == null ? 1 : 1 + SHOP_FX.cardPulse * Math.sin(pk * Math.PI);
     ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.scale(cs, cs); ctx.translate(-(x + w / 2), -(y + h / 2));
-    drawCardPic(x, y, w, h, id, { level: c.level, locked: !own, lockText: `Unlock ${up}c`, selected: S.shopSel === id, selCol: '#5a9fe0' }); // v0.6.1: card picture
+    drawCardPic(x, y, w, h, id, { level: c.level, locked: !own, lockText: 'Prize', selected: S.shopSel === id, selCol: '#5a9fe0' });
     ctx.restore();
-    if (own) countBadge(x + w - 17, y + 13, M.totalCards(c), pk); // v0.6: how many cards of this tower you hold (all levels) // inside the card corner (no overlap with the row above)
-    // info + price row under the card
+    if (own) countBadge(x + w - 17, y + 13, M.totalCards(c), pk); // how many cards of this tower you hold
     A.blob(ctx, x + 10, y + h + 10, 8, 8, S.shopSel === id ? '#5a9fe0' : '#d7e8ff', 1.6); A.text(ctx, 'i', x + 10, y + h + 10.5, 12, '#fff');
-    plainText(own ? `${E.cardL1}c` : `${up}c`, x + w - 4, y + h + 10, 12, own ? '#c9962a' : '#e0607e', 'right', '800');
+    if (own) plainText(`${E.cardL1}c`, x + w - 4, y + h + 10, 12, '#c9962a', 'right', '800');
     button('buy' + id, x, y, w, h, () => {
       S.shopSel = id;
       if (own) { if (M.buyCard(S.save, id)) { persist(); sfx('tap'); shopBought('card', id, E.cardL1, 'coin'); } else toast('Not enough coins'); }
-      else if (M.buyCardUnlock(S.save, id)) { persist(); sfx('upgrade'); shopBought('card', id, up, 'coin'); queueReveal(id, 1, true, S.t + 0.3); }
-      else toast(`Need ${up} coins`);
+      else toast('New towers come from a pack or a prize');
     });
     button('info' + id, x - 6, y + h - 22, 48, 44, () => { S.shopSel = S.shopSel === id ? null : id; sfx('tap'); });
   });
   // boosters (v0.4 item 10: fixed price, paid in DIAMONDS)
   const by = 462;
   { const shopDia = M.diamondQuote('shop', M.highestWorld(S.save)); const bl = `Boosters - ${shopDia} diamonds each`; plainText(bl, 30, by, 12, '#7a5a6a', 'left', '700'); A.diamondIcon(ctx, 30 + ctx.measureText(bl).width + 12, by, 0.7); }
-  C.BONUS_TYPES.forEach((bt, k) => {
-    const x = 26 + k * 88, y = by + 10, w = 80, h = 56;
+  C.BONUS_TYPES.forEach((bt, k) => { // five boosters share the row; 88 px tiles pushed Crumb Rush off the right edge
+    const nB = C.BONUS_TYPES.length, gap = 6, w = Math.floor((364 - gap * (nB - 1)) / nB);
+    const x = 18 + k * (w + gap), y = by + 10, h = 56;
     const pk = shopPulse('booster', bt), cs = pk == null ? 1 : 1 + SHOP_FX.cardPulse * Math.sin(pk * Math.PI);
     ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.scale(cs, cs); ctx.translate(-(x + w / 2), -(y + h / 2));
     A.rr(ctx, x, y, w, h, 14); ctx.fillStyle = A.shade(C.BONUSES[bt].color, 0.2); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = A.INK; ctx.stroke();

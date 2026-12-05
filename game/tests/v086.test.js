@@ -106,7 +106,7 @@ test('EX1: card power Q is 1.08 to the level, and a world does not clamp the car
   assert.equal(C.MERGE.coinCost[2], 40);
 });
 
-test('version is 0.8.6', () => { assert.equal(C.VERSION, '0.8.6'); });
+test('version is 0.8.7', () => { assert.equal(C.VERSION, '0.8.7'); });
 
 test('DX1: diamond prices follow the world ladder', () => {
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('battle', w)), [25, 30, 30, 30, 30, 35, 35, 35]);

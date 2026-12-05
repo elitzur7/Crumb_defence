@@ -109,15 +109,10 @@ export function mergeAllOf(save, id) {
 
 // ----- obtaining tower cards (v0.3 item 10: no auto-unlock by level) -----
 export function lockedCards(save) { return C.ALL_CARDS.filter((id) => !save.cards[id].unlocked); }
-// v0.6.2 item 12: tiered unlock price by base power (tuning.json shop.unlockPrice); available any time in the Shop.
+// Tier order for packs and boss gifts (tuning.json shop.unlockPrice): 100, then 200, then 400.
+// v0.8.7: the Shop no longer sells a locked tower. buyCardUnlock always refuses and spends nothing.
 export function unlockPrice(id, E = C.ECONOMY.shop) { return (E.unlockPrice && E.unlockPrice[id]) ?? E.unlockPriceDefault; }
-export function buyCardUnlock(save, id) {
-  const price = unlockPrice(id);
-  if (save.cards[id].unlocked || save.coins < price) return false;
-  save.coins -= price; unlockCard(save, id);
-  save.cards[id].fresh = true; // v0.6.2 item 12: the "NEW" marker on the Cards screen, as for a won card
-  return true;
-}
+export function buyCardUnlock() { return false; }
 // A card prize of level L (v0.5 item 7): goes STRAIGHT into the inventory as one card of level L. Prefers a type you don't own.
 // reveal = true when it is a new type or a level of that type the player never had (-> the big NEW CARD reveal); otherwise the
 // game only says "you won a card" and tags it on the Cards screen.
@@ -254,12 +249,10 @@ export function buyBonus(save, type) {
 }
 
 // ----- v0.4 item 17: Cards button blink -----
-// "Can buy a card" = coins cover the cheapest card on sale in the shop (a level-1 card of an owned tower, or a new tower).
+// "Can buy a card" = coins cover a level-1 copy of a tower you already own. New towers are not for sale.
 export function cheapestCardPrice(save, E = C.ECONOMY.shop) {
-  const prices = [];
-  if (C.ALL_CARDS.some((id) => save.cards[id].unlocked)) prices.push(E.cardL1);
-  for (const id of C.ALL_CARDS) if (!save.cards[id].unlocked) prices.push(unlockPrice(id, E)); // v0.6.2: tiered unlock prices
-  return prices.length ? Math.min(...prices) : Infinity;
+  if (C.ALL_CARDS.some((id) => save.cards[id].unlocked)) return E.cardL1;
+  return Infinity;
 }
 export function canAffordCard(save) { return (save.coins || 0) >= cheapestCardPrice(save); }
 // Called when a battle is lost: arms trigger (2) unless it has already fired.

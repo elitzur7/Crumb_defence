@@ -153,7 +153,11 @@ export function formatStat(type, key, v) {
   if (key === 'cloudRadius' || key === 'chainRange') return `${(v / C.TILE).toFixed(1)} tiles`;
   if (key === 'heatMax') return `+${Math.round(v * 100)}%`;
   if (key === 'chain') return `${v} jumps`;
-  if (/Time$/.test(key) || key === 'stagger') return `${v.toFixed(1)}s`;
+  if (/Time$/.test(key) || key === 'stagger') {
+    // One decimal hides a real step: boombox stagger 0.18s -> 0.23s both used to read "0.2s".
+    const one = Number(v.toFixed(1));
+    return `${(Math.abs(v - one) > 0.001 ? v.toFixed(2) : one.toFixed(1))}s`;
+  }
   return r1(v);
 }
 
@@ -568,7 +572,11 @@ export class Battle {
     const ti = this.tileInfo(c, r);
     if (!ti.valid) return { ok: false, why: 'tile' };
     if (ti.tower) {
-      if (ti.tower.type === card && ti.tower.lvl < this.cfg.maxInBattleLevel) return { ok: true, upgrade: true, tower: ti.tower };
+      if (ti.tower.type === card && ti.tower.lvl < this.cfg.maxInBattleLevel) {
+        // Spend nothing when the step cannot change a stat (a cap ate the whole upgrade).
+        if (!upgradeDiff(card, ti.tower.lvl, ti.tower.cardLevel).length) return { ok: false, why: 'noeffect' };
+        return { ok: true, upgrade: true, tower: ti.tower };
+      }
       return { ok: false, why: ti.tower.type === card ? 'max' : 'occupied' };
     }
     const T = C.TOWERS[card];

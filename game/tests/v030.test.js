@@ -116,9 +116,8 @@ test('cards are obtained by buying (Shop) or as prizes - never by clearing level
   if (locked.length) { assert.ok(p.newCard); assert.ok(s.cards[p.id].level >= 2); }
   else assert.equal(p.newCard, false); // eight boss gifts already unlocked the last card
   const shop = M.newSave(); shop.coins = 100000; const id = M.lockedCards(shop)[0]; const coins = shop.coins;
-  assert.ok(M.buyCardUnlock(shop, id)); assert.ok(shop.cards[id].unlocked); assert.equal(shop.coins, coins - M.unlockPrice(id));
-  assert.equal(M.buyCardUnlock(shop, id), false, 'already owned');
-  const poor = M.newSave(); assert.equal(M.buyCardUnlock(poor, M.lockedCards(poor)[0]), false, 'needs coins'); assert.equal(poor.coins, 0);
+  assert.equal(M.buyCardUnlock(shop, id), false); assert.equal(shop.cards[id].unlocked, false); assert.equal(shop.coins, coins, 'the shop does not sell a new tower');
+  const poor = M.newSave(); assert.equal(M.buyCardUnlock(poor, M.lockedCards(poor)[0]), false); assert.equal(poor.coins, 0);
   // owning everything: copies instead
   for (const c of M.lockedCards(s)) M.grantCardPrize(s, 1, () => 0);
   assert.equal(M.lockedCards(s).length, 0);
