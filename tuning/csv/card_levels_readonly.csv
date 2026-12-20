@@ -1,14 +1,14 @@
 _tower,_cardLevel,_power,_rate,_rangeTiles,_changes
-slingshot,1,6,1.1,1.5,base
-slingshot,2,6,1.1,1.7,range +0.2 tiles
-slingshot,3,6.6,1.1,1.7,power +10%
-slingshot,4,6.6,1.1,1.9,range +0.2 tiles
-slingshot,5,6.6,1.21,1.9,rate +10%
-slingshot,6,7.26,1.21,1.9,power +10%
-slingshot,7,8.1312,1.21,1.9,power +12%
-slingshot,8,8.1312,1.331,1.9,rate +10%
-slingshot,9,8.1312,1.331,2.1,range +0.2 tiles
-slingshot,10,8.9443,1.331,2.3,range +0.2 tiles & power +10%
+slingshot,1,6,1.25,1.5,base
+slingshot,2,6,1.25,1.7,range +0.2 tiles
+slingshot,3,6.6,1.25,1.7,power +10%
+slingshot,4,6.6,1.25,1.9,range +0.2 tiles
+slingshot,5,6.6,1.375,1.9,rate +10%
+slingshot,6,7.26,1.375,1.9,power +10%
+slingshot,7,8.1312,1.375,1.9,power +12%
+slingshot,8,8.1312,1.5125,1.9,rate +10%
+slingshot,9,8.1312,1.5125,2.1,range +0.2 tiles
+slingshot,10,8.9443,1.5125,2.3,range +0.2 tiles & power +10%
 spray,1,6,0.42,1.5,base
 spray,2,6.6,0.42,1.5,power +10%
 spray,3,6.6,0.4536,1.5,rate +8%
@@ -32,29 +32,29 @@ sound,10,5.4208,0.9801,2.25,rate +10% & range +0.2 tiles
 ball,1,16,0.16,null,base
 ball,2,17.6,0.16,null,power +10%
 ball,3,17.6,0.176,null,rate +10%
-ball,4,17.6,0.176,null,ballRadius +10%
-ball,5,19.712,0.176,null,power +12%
-ball,6,19.712,0.1901,null,rate +8%
-ball,7,21.6832,0.1901,null,power +10%
-ball,8,21.6832,0.1901,null,ballRadius +10%
-ball,9,21.6832,0.2091,null,rate +10%
-ball,10,23.8515,0.23,null,power +10% & rate +10%
-fan,1,50,0.36,1.5,base
-fan,2,50,0.36,1.7,range +0.2 tiles
-fan,3,50,0.396,1.7,rate +10%
-fan,4,55,0.396,1.7,power +10%
-fan,5,55,0.396,1.9,range +0.2 tiles
-fan,6,55,0.396,2.05,range +0.15 tiles
-fan,7,60.5,0.396,2.05,power +10%
-fan,8,60.5,0.4356,2.05,rate +10%
-fan,9,67.76,0.4356,2.05,power +12%
-fan,10,67.76,0.4792,2.25,range +0.2 tiles & rate +10%
+ball,4,18.656,0.176,null,power +6%
+ball,5,20.8947,0.176,null,power +12%
+ball,6,20.8947,0.1901,null,rate +8%
+ball,7,22.9842,0.1901,null,power +10%
+ball,8,22.9842,0.2015,null,rate +6%
+ball,9,22.9842,0.2217,null,rate +10%
+ball,10,25.2826,0.2439,null,power +10% & rate +10%
+fan,1,100,0.36,1.8,base
+fan,2,100,0.36,2,range +0.2 tiles
+fan,3,100,0.396,2,rate +10%
+fan,4,110,0.396,2,power +10%
+fan,5,110,0.396,2.2,range +0.2 tiles
+fan,6,110,0.396,2.35,range +0.15 tiles
+fan,7,121,0.396,2.35,power +10%
+fan,8,121,0.4356,2.35,rate +10%
+fan,9,135.52,0.4356,2.35,power +12%
+fan,10,135.52,0.4792,2.55,range +0.2 tiles & rate +10%
 pheromone,1,2.5,null,1,base
 pheromone,2,2.8,null,1,power +12%
-pheromone,3,2.8,null,1,slow +10%
+pheromone,3,2.8,null,1,slow +16%
 pheromone,4,2.8,null,1,charmTime +10%
 pheromone,5,3.08,null,1,power +10%
-pheromone,6,3.08,null,1,slow +8%
+pheromone,6,3.08,null,1,slow +14%
 pheromone,7,3.388,null,1,power +10%
 pheromone,8,3.388,null,1,charmTime +10%
 pheromone,9,3.388,null,1,charmTime +12%
@@ -69,36 +69,36 @@ lizard,7,46.816,0.499,1.9,rate +10%
 lizard,8,51.4976,0.499,1.9,power +10%
 lizard,9,57.6773,0.499,1.9,power +12%
 lizard,10,63.445,0.499,2.1,range +0.2 tiles & power +10%
-laser,1,3,3.2,2.5,base
-laser,2,3,3.456,2.5,rate +8%
-laser,3,3.3,3.456,2.5,power +10%
-laser,4,3.3,3.456,2.7,range +0.2 tiles
-laser,5,3.3,3.8016,2.7,rate +10%
-laser,6,3.63,3.8016,2.7,power +10%
-laser,7,3.63,3.8016,2.9,range +0.2 tiles
-laser,8,4.0656,3.8016,2.9,power +12%
-laser,9,4.0656,4.1818,2.9,rate +10%
-laser,10,4.4722,4.6,2.9,power +10% & rate +10%
-zapper,1,10,1.5,2,base
-zapper,2,10,1.5,2.2,range +0.2 tiles
-zapper,3,11,1.5,2.2,power +10%
-zapper,4,11,1.65,2.2,rate +10%
-zapper,5,11,1.65,2.4,range +0.2 tiles
-zapper,6,12.32,1.65,2.4,power +12%
-zapper,7,12.32,1.782,2.4,rate +8%
-zapper,8,13.552,1.782,2.4,power +10%
-zapper,9,13.552,1.782,2.6,range +0.2 tiles
-zapper,10,14.9072,1.782,2.75,power +10% & range +0.15 tiles
-glue,1,0.55,null,1,base
-glue,2,0.55,null,1,stickTime +12%
-glue,3,0.594,null,1,power +8%
-glue,4,0.594,null,1,stickTime +15%
-glue,5,0.6296,null,1,power +6%
-glue,6,0.68,null,1,power +8%
-glue,7,0.68,null,1,stickTime +10%
-glue,8,0.68,null,1,stickTime +15%
-glue,9,0.7344,null,1,power +8%
-glue,10,0.7711,null,1,stickTime +12% & power +5%
+laser,1,2,3.2,2.5,base
+laser,2,2,3.456,2.5,rate +8%
+laser,3,2.2,3.456,2.5,power +10%
+laser,4,2.2,3.456,2.7,range +0.2 tiles
+laser,5,2.2,3.8016,2.7,rate +10%
+laser,6,2.42,3.8016,2.7,power +10%
+laser,7,2.42,3.8016,2.9,range +0.2 tiles
+laser,8,2.7104,3.8016,2.9,power +12%
+laser,9,2.7104,4.1818,2.9,rate +10%
+laser,10,2.9814,4.6,2.9,power +10% & rate +10%
+zapper,1,5,1.5,2,base
+zapper,2,5,1.5,2.2,range +0.2 tiles
+zapper,3,5.5,1.5,2.2,power +10%
+zapper,4,5.5,1.65,2.2,rate +10%
+zapper,5,5.5,1.65,2.4,range +0.2 tiles
+zapper,6,6.16,1.65,2.4,power +12%
+zapper,7,6.16,1.782,2.4,rate +8%
+zapper,8,6.776,1.782,2.4,power +10%
+zapper,9,6.776,1.782,2.6,range +0.2 tiles
+zapper,10,7.4536,1.782,2.75,power +10% & range +0.15 tiles
+glue,1,0.7,null,1,base
+glue,2,0.7,null,1,stickTime +12%
+glue,3,0.756,null,1,power +8%
+glue,4,0.756,null,1,stickTime +60%
+glue,5,0.8014,null,1,power +6%
+glue,6,0.8655,null,1,power +8%
+glue,7,0.8655,null,1,stickTime +10%
+glue,8,0.8655,null,1,stickTime +15%
+glue,9,0.8655,null,1,stickTime +15%
+glue,10,0.8655,null,1,stickTime +18%
 gate,1,4.5,2.85,1,base
 gate,2,4.5,3.135,1,rate +10%
 gate,3,4.95,3.135,1,power +10%
@@ -119,13 +119,23 @@ lava,7,8.7817,null,1,power +12%
 lava,8,8.7817,null,1,slow +8%
 lava,9,9.6599,null,1,power +10%
 lava,10,10.6259,null,1,slow +10% & power +10%
-tractor,1,null,0.13,null,base
-tractor,2,null,0.1365,null,rate +5%
-tractor,3,null,0.1365,null,liftSize +1 size
-tractor,4,null,0.1447,null,rate +6%
-tractor,5,null,0.1519,null,rate +5%
-tractor,6,null,0.1625,null,rate +7%
-tractor,7,null,0.1706,null,rate +5%
-tractor,8,null,0.1706,null,liftSize +1 size
-tractor,9,null,0.1808,null,rate +6%
-tractor,10,null,0.1935,null,rate +7%
+tractor,1,null,0.15,null,base
+tractor,2,null,0.1575,null,rate +5%
+tractor,3,null,0.1575,null,liftSize +1 size
+tractor,4,null,0.167,null,rate +6%
+tractor,5,null,0.1754,null,rate +5%
+tractor,6,null,0.1877,null,rate +7%
+tractor,7,null,0.1971,null,rate +5%
+tractor,8,null,0.1971,null,liftSize +1 size
+tractor,9,null,0.2089,null,rate +6%
+tractor,10,null,0.2235,null,rate +7%
+moosie,1,22,1.1111,0.5,base
+moosie,2,24.2,1.1111,0.5,power +10%
+moosie,3,24.2,1.2,0.5,rate +8%
+moosie,4,24.2,1.2,0.5,burpDamage +12%
+moosie,5,27.104,1.2,0.5,power +12%
+moosie,6,27.104,1.2,0.5,burpDamage +10%
+moosie,7,27.104,1.296,0.5,rate +8%
+moosie,8,29.8144,1.296,0.5,power +10%
+moosie,9,29.8144,1.296,0.5,burpDamage +12%
+moosie,10,32.7958,1.3997,0.5,power +10% & rate +8%

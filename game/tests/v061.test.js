@@ -21,7 +21,7 @@ test('B1: onboarding dim = one even-odd path (full screen + cut-out), no beginPa
 test('B2: every tower type + on-trail item + Tractor draws its body from baked sprites; levelParts is static-only', () => {
   const a = src('art.js'); const dt = fnBody(a, 'drawTower');
   assert.ok(/export function clearTowerCache\(/.test(a));
-  const prefix = { slingshot: 'sling:', spray: 'spray:', sound: 'sound:', ball: 'ball:', fan: 'fan:', pheromone: 'pher:', glue: 'glue:', lava: 'lava:', gate: 'gate:', lizard: 'liz:', laser: 'laser:', tractor: 'tractor', zapper: 'zap:' };
+  const prefix = { slingshot: 'sling:', spray: 'spray:', sound: 'sound:', ball: 'ball:', fan: 'fan:', pheromone: 'pher:', glue: 'glue:', lava: 'lava:', gate: 'gate:', lizard: 'liz:', laser: 'laser:', tractor: 'tractor', zapper: 'zap:', moosie: 'moo:' };
   assert.deepEqual(Object.keys(prefix).sort(), Object.keys(C.TOWERS).sort(), 'all 13 types covered');
   for (const [type, p] of Object.entries(prefix)) assert.ok(dt.includes(`baked(ctx, '${p}`), `${type} body is baked`);
   for (const k of ["'plinth'", "'trim'", "'crown'", "'pennantPole'"]) assert.ok(dt.includes(k) || a.includes(`baked(ctx, ${k}`), k);

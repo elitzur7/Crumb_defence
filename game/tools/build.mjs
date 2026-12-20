@@ -9,6 +9,8 @@ for (const [dir, hooks] of [['www', false], ['www-test', true]]) {
   copyFileSync('index.html', `${dir}/index.html`);
   mkdirSync(`${dir}/fonts`, { recursive: true }); // v0.8.0: Lilita One (SIL OFL) is bundled locally with its licence; never loaded from the internet
   for (const f of readdirSync('fonts')) copyFileSync(`fonts/${f}`, `${dir}/fonts/${f}`);
+  mkdirSync(`${dir}/img`, { recursive: true }); // v0.8.11: Moosie full art (the reference PNG, packaged locally; never loaded from the internet)
+  for (const f of readdirSync('img')) copyFileSync(`img/${f}`, `${dir}/img/${f}`);
   const js = readFileSync(`${dir}/game.js`, 'utf8');
   if (!hooks && js.includes('__game')) throw new Error('production bundle still contains the __game test hook');
   console.log(`built ${dir}/ (game.js ${(js.length / 1024).toFixed(1)} KB, test hooks: ${hooks})`);
