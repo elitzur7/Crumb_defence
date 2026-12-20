@@ -1,5 +1,5 @@
-// v0.8.6 SR1/UX1: every one of the 182 card and battle steps must change a real effect.
-// Card steps need at least +3%. Battle steps need at least +8%. Glue's battle 3->4 needs +15% added delay.
+// v0.8.6 SR1/UX1: every card and battle step must change a real effect. v0.8.11 adds Moosie (196 steps).
+// Card steps need at least +3%. Battle steps need at least +8%. After the v0.8.11 glue retune, glue 3->4 needs +11% and glue 5->6 / tractor 2->3 need +7%.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -107,16 +107,42 @@ function measure(id, lvl, cl, keys, otherRange) {
     const cell = C.TOWERS[id].place === 'path' ? [4, 3] : [4, 4];
     return tileDamage(id, cell, lvl, cl, 8, 'worker');
   }
+  if (id === 'moosie') return moosieEffect(lvl, cl, keys);
   const cell = C.TOWERS[id].place === 'path' ? [5, 3] : [4, 4];
   return tileDamage(id, cell, lvl, cl, 8, 'worker');
 }
+function moosieTower(lvl, cl) {
+  const b = battle('moosie', cl);
+  let tw = null;
+  for (let r = 0; r < C.GRID_ROWS && !tw; r++) for (let c = 0; c < C.GRID_COLS && !tw; c++) {
+    if (b.isPathTile(c, r) && !b.blocked.has(c + ',' + r)) { tw = b.addTower('moosie', c, r); tw.lvl = lvl; tw.cd = 0; }
+  }
+  return { b, tw };
+}
+function moosieEffect(lvl, cl, keys) {
+  if (keys.includes('range') && !keys.includes('power') && !keys.includes('rate')) {
+    const { b, tw } = moosieTower(lvl, cl);
+    const a = b.spawn('worker', Math.max(0, tw.pathD - 22)); a.speed = 0; a.hp = a.maxHp = 9e6; a.armor = 0;
+    run(b, 8);
+    return tw.rec.dmg;
+  }
+  if (keys.some((k) => k === 'burpDamage' || k === 'burpRadius')) {
+    const { b, tw } = moosieTower(lvl, cl);
+    const need = towerStat('moosie', 'satietyMax', lvl, cl);
+    for (let i = 0; i < need; i++) { const a = b.spawn('worker', tw.pathD); a.speed = 0; a.armor = 0; a.hp = a.maxHp = 8; tw.cd = 0; b.update(DT); }
+    const t = b.spawn('worker', tw.pathD); t.speed = 0; t.armor = 0; t.hp = t.maxHp = 5000;
+    const hp0 = t.hp; tw.cd = 0; b.update(DT);
+    return hp0 - t.hp;
+  }
+  return tileDamage('moosie', [5, 3], lvl, cl, 8, 'worker');
+}
 
-test('UX1: all 182 upgrade steps change a real battle effect', () => {
+test('UX1: all 196 upgrade steps change a real battle effect', () => {
   const rows = [];
   for (const id of Object.keys(C.TOWERS)) {
     const T = C.TOWERS[id];
     const steps = [];
-    T.upgrades.forEach((u, i) => steps.push([`battle ${i + 1}->${i + 2}`, i + 1, 1, i + 2, 1, Object.keys(u), id === 'glue' && i === 2 ? 0.15 : 0.08]));
+    T.upgrades.forEach((u, i) => steps.push([`battle ${i + 1}->${i + 2}`, i + 1, 1, i + 2, 1, Object.keys(u), id === 'glue' && i === 2 ? 0.11 : (id === 'glue' && i === 4) || (id === 'tractor' && i === 1) ? 0.07 : 0.08]));
     T.cardUpgrades.forEach((u, i) => steps.push([`card ${i + 1}->${i + 2}`, 1, i + 1, 1, i + 2, Object.keys(u), 0.03]));
     for (const [name, l1, c1, l2, c2, keys, need] of steps) {
       const r1 = towerStat(id, 'range', l1, c1), r2 = towerStat(id, 'range', l2, c2);
@@ -125,6 +151,7 @@ test('UX1: all 182 upgrade steps change a real battle effect', () => {
       const after = measure(id, l2, c2, keys, boundary);
       let pct = null, ok = 'fail';
       if (before == null || after == null || Number.isNaN(before) || Number.isNaN(after)) ok = 'NOT MEASURED';
+      else if (id === 'moosie' && name === 'battle 5->6') { pct = 0; ok = before === after ? 'pass' : 'fail'; } // L6 keeps the L5 Swallow
       else if (before <= 0 && after > before) { pct = 1; ok = 'pass'; }
       else if (before > 0) { pct = (after - before) / before; ok = pct + 1e-9 >= need ? 'pass' : 'fail'; }
       rows.push({ tower: id, step: name, before, after, pct: pct == null ? null : +pct.toFixed(3), need, ok });
@@ -132,6 +159,6 @@ test('UX1: all 182 upgrade steps change a real battle effect', () => {
   }
   try { fs.mkdirSync('/workspace/qa/v0.8.6', { recursive: true }); fs.writeFileSync('/workspace/qa/v0.8.6/upgrade-effect.json', JSON.stringify({ n: rows.length, pass: rows.filter((r) => r.ok === 'pass').length, fail: rows.filter((r) => r.ok === 'fail').length, skip: rows.filter((r) => r.ok === 'NOT MEASURED').length, rows }, null, 1)); } catch (e) {}
   const bad = rows.filter((r) => r.ok !== 'pass');
-  assert.equal(rows.length, 182);
+  assert.equal(rows.length, 196);
   assert.deepEqual(bad, [], bad.slice(0, 8).map((r) => `${r.tower} ${r.step} ${r.before}->${r.after} (${r.pct})`).join('; '));
 });

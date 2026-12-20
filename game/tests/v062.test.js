@@ -83,7 +83,11 @@ test('item 11: every tower has 5 in-battle upgrades; 1-2 stats per step; side to
       for (const k of ['power', 'rate', 'range']) assert.ok(T.upgrades.some((u) => k in u), `${id}: an upgrade improves ${k}`);
     }
     // every step is an improvement (multiplier > 1, except times that get shorter: chewTime)
-    for (const u of T.upgrades) for (const [k, v] of Object.entries(u)) if (k !== 'liftSize') assert.ok(k === 'chewTime' ? v < 1 : v > 1, `${id} ${k}`);
+    for (const [step, u] of T.upgrades.entries()) for (const [k, v] of Object.entries(u)) if (k !== 'liftSize') {
+      // v0.8.11: Moosie L6 repeats Swallow with multiplier 1 and adds no new ability
+      if (id === 'moosie' && step === 4 && k === 'swallowMul') assert.equal(v, 1, 'moosie L6 swallowMul');
+      else assert.ok(k === 'chewTime' ? v < 1 : v > 1, `${id} ${k}`);
+    }
   }
   if (!OLD) return; // the vc13 backup is not in this checkout; the rest of the file still runs
   const prod = (ups, k) => ups.reduce((p, u) => p * (u[k] ?? 1), 1);

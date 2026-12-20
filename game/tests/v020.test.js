@@ -167,7 +167,10 @@ test('every tower: core stats, per-stat upgrades in one config block, labels and
     assert.ok(T.desc && T.ability && T.powerLabel, id);
     for (let l = 1; l < C.BATTLE.maxInBattleLevel; l++) {
       const diff = upgradeDiff(id, l);
-      assert.deepEqual(diff.map((d) => d.key).sort(), Object.keys(T.upgrades[l - 1]).filter((k) => k !== 'rateIfMaxLift').sort(), `${id} L${l} lists exactly its changes`); // rateIfMaxLift: Tractor, card L8+ only
+      const listed = Object.keys(T.upgrades[l - 1]).filter((k) => k !== 'rateIfMaxLift').sort();
+      // v0.8.11: Moosie L6 lists Swallow with multiplier 1, so the panel correctly shows no change
+      if (id === 'moosie' && l === 5) assert.deepEqual(diff, [], 'moosie L6 keeps the L5 Swallow');
+      else assert.deepEqual(diff.map((d) => d.key).sort(), listed, `${id} L${l} lists exactly its changes`); // rateIfMaxLift: Tractor, card L8+ only
       for (const d of diff) { assert.ok(typeof d.from === 'number' && d.from !== d.to, `${id} ${d.key} changes`); assert.ok(formatStat(id, d.key, d.to)); }
       const untouched = ['power', 'rate', 'range'].filter((k) => !(k in T.upgrades[l - 1]));
       for (const k of untouched) assert.equal(towerStat(id, k, l + 1), towerStat(id, k, l), `${id} ${k} unchanged by L${l + 1}`);
