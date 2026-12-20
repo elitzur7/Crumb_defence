@@ -28,10 +28,8 @@ sound,6,rate,1.15
 sound,6,stagger,1.25
 sound,6,power,1.043
 ball,2,power,2
-ball,2,ballRadius,1.2
 ball,3,rate,1.3
 ball,3,power,1.154
-ball,4,ballRadius,1.1
 ball,4,power,1.333
 ball,5,power,1.25
 ball,6,rate,1.2
@@ -46,7 +44,7 @@ pheromone,3,charmTime,1.4
 pheromone,3,slow,1.25
 pheromone,4,power,1.2
 pheromone,5,charmTime,1.2
-pheromone,6,slow,1.15
+pheromone,6,slow,1.4
 lizard,2,power,2
 lizard,3,chewTime,0.6
 lizard,3,range,1.1
@@ -77,8 +75,8 @@ zapper,6,chain,1.34
 zapper,6,power,1.043
 glue,2,power,1.15
 glue,3,stickTime,2
-glue,4,stickTime,1.25
-glue,5,power,1.1
+glue,4,stickTime,1.5
+glue,5,stickTime,1.25
 glue,6,stickTime,1.2
 gate,2,power,2
 gate,3,rate,1.3
@@ -101,3 +99,11 @@ tractor,4,rate,1.12
 tractor,5,liftSize,1
 tractor,5,rateIfMaxLift,1.15
 tractor,6,rate,1.1
+moosie,2,power,1.363636
+moosie,2,rate,1.058824
+moosie,2,satietyMax,1.2
+moosie,3,range,1.25
+moosie,4,burpDamage,2
+moosie,4,burpRadius,1.25
+moosie,5,swallowMul,1.333333
+moosie,6,swallowMul,1

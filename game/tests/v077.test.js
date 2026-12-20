@@ -182,7 +182,7 @@ test('boss gift: deterministic (consumes no rng) and persists through writeSave/
 });
 test('boss gift: results screen shows a "Boss gift" strip, 30 px strips, buttons at y 540 (>= 8 px below the last strip)', () => {
   const g = src('game.js');
-  assert.match(g, /const by = 540;/); assert.match(g, /cardLabel\(out\.bossGift, 'Boss gift'\)/); assert.match(g, /A\.rr\(ctx, -130, -15, 260, 30, 14\)/);
+  assert.match(g, /const by = RESULT_BTN_Y;/); assert.match(g, /\[out\.bossGift, 'Boss gift'/); assert.match(g, /A\.rr\(ctx, x, top, w, blockH, 16\)/); // v0.8.7 UX2: big prize blocks, buttons at 654
   assert.match(g, /queueReveal\(out\.bossGift\.id/);
 });
 
