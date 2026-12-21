@@ -84,9 +84,7 @@ test('item 11: every tower has 5 in-battle upgrades; 1-2 stats per step; side to
     }
     // every step is an improvement (multiplier > 1, except times that get shorter: chewTime)
     for (const [step, u] of T.upgrades.entries()) for (const [k, v] of Object.entries(u)) if (k !== 'liftSize') {
-      // v0.8.11: Moosie L6 repeats Swallow with multiplier 1 and adds no new ability
-      if (id === 'moosie' && step === 4 && k === 'swallowMul') assert.equal(v, 1, 'moosie L6 swallowMul');
-      else assert.ok(k === 'chewTime' ? v < 1 : v > 1, `${id} ${k}`);
+      assert.ok(k === 'chewTime' ? v < 1 : v > 1, `${id} ${k}`);
     }
   }
   if (!OLD) return; // the vc13 backup is not in this checkout; the rest of the file still runs
@@ -159,13 +157,15 @@ test('item 14: on a queen win the cheer is drawn above the result panel and the 
 });
 
 // ---------- item 15: World 2 gate ----------
-test('item 15: World 2 needs all world-1 levels won and 20 (not 25) of 30 stars (v0.7: 18)', () => {
-  assert.equal(TJ.worlds[1].unlock.minStarsInWorld, 18); assert.equal(TJ.worlds[1].unlock.allLevelsWonInWorld, 1);
+test('item 15: World 2 needs all world-1 levels won and 12 of 30 stars (v0.8.12)', () => {
+  assert.equal(TJ.worlds[1].unlock.minStarsInWorld, 12); assert.equal(TJ.worlds[1].unlock.allLevelsWonInWorld, 1);
   const s = M.newSave(); const W2 = C.WORLD_START[2];
   for (let i = 0; i < 10; i++) s.levels[i] = { stars: 2, cleared: true };
   assert.equal(M.levelUnlocked(s, W2), true, '20 stars');
-  s.levels[3].stars = 1; s.levels[4].stars = 1; assert.equal(M.levelUnlocked(s, W2), true, '18 stars');
-  s.levels[5].stars = 1; assert.equal(M.levelUnlocked(s, W2), false, '17 stars');
+  for (let i = 0; i < 10; i++) s.levels[i].stars = 1; s.levels[0].stars = 3; s.levels[1].stars = 2;
+  assert.equal(M.worldStars(s, 1), 13); assert.equal(M.levelUnlocked(s, W2), true, '13 stars');
+  s.levels[1].stars = 1; assert.equal(M.worldStars(s, 1), 12); assert.equal(M.levelUnlocked(s, W2), true, '12 stars');
+  s.levels[0].stars = 2; assert.equal(M.worldStars(s, 1), 11); assert.equal(M.levelUnlocked(s, W2), false, '11 stars');
   for (let i = 0; i < 10; i++) s.levels[i].stars = 3; s.levels[9].cleared = false;
   assert.equal(M.levelUnlocked(s, W2), false, 'all levels must still be won');
 });

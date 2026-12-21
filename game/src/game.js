@@ -255,13 +255,13 @@ function startBattle(levelIndex = S.levelIndex, deck = S.prep.deck, bonuses = S.
 // v0.8.0 result-screen constants: star confetti <= 36 (spec 6.8), the 3-star moment timeline (ms): 0-200 drop, 200-450 shake, 450-600 burst, 600-1500 count-up, 1500 land, 1500-1900 hold, 1900-2250 fly, 2250+ buttons
 const CONFETTI_MAX = 36, MOMENT_MS = 2250, MOMENT_T = { drop: 0.2, shake: 0.45, burst: 0.6, countDone: 1.0, count: 1.5, hold: 1.9, fly: 2.25 };
 // coin-pile placement on the result screen (recorded in JOB-v0.8.0.md): 78x30 pile (scaled 0.8-1.2), bottom centre (200, 250); the hero treat sits on it at (200, 201) scaled 1.1
-const RESULT_PANEL_H = 608, RESULT_BTN_Y = 654; // v0.8.7 UX2: the dialog is 128 px taller (was 480); the buttons sit at 654 (was 540)
+const RESULT_PANEL_H = 636, RESULT_BTN_Y = 654; // v0.8.7 UX2: the dialog is 128 px taller (was 480); the buttons sit at 654 (was 540). v0.8.12: +28 px so the locked-Next caption fits
 const RESULT_PILE = { x: 200, y: 250 }, RESULT_TREAT = { x: 200, y: 201, k: 1.1 };
 function localDay() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; } // v0.8.2 EC6
 function finishBattle() {
   const b = S.battle; guideDone(); // v0.8.1 U1: the first finished battle always ends the guide
   // bonuses were already deducted from the save at the moment of use
-  const out = M.applyBattleResult(S.save, b.levelIndex, b.result, b.stars, { kills: b.stats.kills, killPower: M.killPowerOf(b.stats.byType), foodLeft: b.foodStored, perfect: b.perfect, time: b.time, progress: b.progress ? b.progress() : 0, day: C.ART81 ? localDay() : undefined });
+  const out = M.applyBattleResult(S.save, b.levelIndex, b.result, b.stars, { kills: b.stats.kills, killPower: M.killPowerOf(b.stats.byType), killHp: b.stats.killHp || 0, foodLeft: b.foodStored, perfect: b.perfect, time: b.time, progress: b.progress ? b.progress() : 0, day: C.ART81 ? localDay() : undefined });
   if (b.levelIndex === 29 && b.result === 'lose') S.save.l30Fails = (S.save.l30Fails || 0) + 1;
   { const rc = b.upgradeReach(); S.save.debug = S.save.debug || { reach: [] }; S.save.debug.reach.push({ li: b.levelIndex, res: b.result, towers: rc.towers, l1: rc.l1, l2: rc.l2, l3p: rc.l3p, placed: rc.placed, upgrades: rc.upgrades, crumbsPlace: rc.crumbsPlace, crumbsUpgrade: rc.crumbsUpgrade }); if (S.save.debug.reach.length > 20) S.save.debug.reach.shift(); } // v0.8.1 M8
   const lossRun = M.noteLossRun(S.save, b.levelIndex, b.result === 'win'); // v0.8.1 U7: consecutive losses on this level
@@ -2482,11 +2482,10 @@ function renderResult(dt) {
   const bodyA = MO && !R.skipped ? Math.max(0, Math.min(1, (rtM - MOMENT_T.hold) / 0.35)) : 1; // rows / coin total fade in after the card has flown
   ctx.save(); ctx.globalAlpha = bodyA;
   A.text(ctx, `Food left: ${fmtFood(S.battle.foodStored)}/${S.battle.cfg.foodHP}   Ants beaten: ${R.kills}`, 200, 302, 12, '#7a5a6a', 'center', null); // v0.8.1 F3: fades in with the rows (was leaking through the dim before the card flew)
-  // coin breakdown: win = food + kills (+ level, first clear) + time; loss = kills + time (capped together)
-  // v0.6 item 1: "Time survived" = floor(battle seconds / 3) - its own line, on a win and on a loss
+  // coin breakdown: v0.8.12 Kill Reward replaces Victory (win) and Progress (loss). Star / first-clear / daily rows stay on a win.
   const P = out.parts || {}; const rows = [];
-  if (R.win) { rows.push(['Victory', P.replay || P.base || 0]); if (P.firstClear) rows.push(['First clear', P.firstClear]); if (P.stars) rows.push(['Star rewards', P.stars]); if (P.daily) rows.push(['Daily first win', P.daily]); }
-  else rows.push(['Progress', P.progress || 0]);
+  if (R.win) { rows.push(['Kill Reward', P.kill ?? P.replay ?? P.base ?? 0]); if (P.firstClear) rows.push(['First clear', P.firstClear]); if (P.stars) rows.push(['Star rewards', P.stars]); if (P.daily) rows.push(['Daily first win', P.daily]); }
+  else rows.push(['Kill Reward', P.kill || 0]);
   const RS = rows.length > 5 ? 14 : 16;
   A.rr(ctx, 70, 316, 260, 14 + rows.length * RS, 10); ctx.fillStyle = '#f6ece8'; ctx.fill();
   rows.forEach(([l, v], i) => { A.text(ctx, l, 84, 330 + i * RS, 12, '#7a5a6a', 'left', null); A.text(ctx, `+${v}`, 316, 330 + i * RS, 12, '#c9962a', 'right', null); });
@@ -2567,13 +2566,24 @@ function renderResult(dt) {
   }
   drawButton(52, by, 92, 50, 'Map', '#fff3e6'); button('rmap', 52, by - 3, 92, 56, () => { S.battle = null; go('map'); });
   drawButton(154, by, 92, 50, 'Retry', '#ffd27a'); button('rretry', 154, by - 3, 92, 56, () => openPrep(S.levelIndex));
-  const hasNext = R.win && S.levelIndex + 1 < C.LEVELS.length;
-  const ow6 = C.ART81 && hasNext && S.levelIndex === 49 && out.firstClear && M.worldUnlocked(S.save, 6);
-  const ow7 = C.ART81 && hasNext && S.levelIndex === 59 && out.firstClear && M.worldUnlocked(S.save, 7);
-  const ow8 = C.ART81 && hasNext && S.levelIndex === 69 && out.firstClear && M.worldUnlocked(S.save, 8);
+  const nextIdx = S.levelIndex + 1;
+  const hasNext = R.win && nextIdx < C.LEVELS.length;
+  const nextOpen = hasNext && M.levelUnlocked(S.save, nextIdx);
+  const nextWorld = hasNext ? C.LEVELS[nextIdx].world : 0;
+  const starLocked = hasNext && nextWorld > C.LEVELS[S.levelIndex].world && !M.worldUnlocked(S.save, nextWorld);
+  const ow6 = C.ART81 && nextOpen && S.levelIndex === 49 && out.firstClear && M.worldUnlocked(S.save, 6);
+  const ow7 = C.ART81 && nextOpen && S.levelIndex === 59 && out.firstClear && M.worldUnlocked(S.save, 7);
+  const ow8 = C.ART81 && nextOpen && S.levelIndex === 69 && out.firstClear && M.worldUnlocked(S.save, 8);
   const openLbl = ow8 ? 'Open World 8' : ow7 ? 'Open World 7' : ow6 ? 'Open World 6' : 'Next';
-  drawButton(256, by, 92, 50, openLbl, '#9fe0b5', (ow6 || ow7 || ow8) ? { disabled: !hasNext, size: 12 } : { disabled: !hasNext });
-  if (hasNext) button('rnext', 256, by - 3, 92, 56, ow8 ? () => { S.battle = null; go('map'); S.worldReveal = { i: 70, t0: S.t }; } : ow7 ? () => { S.battle = null; go('map'); S.worldReveal = { i: 60, t0: S.t }; } : ow6 ? () => { S.battle = null; go('map'); S.worldReveal = { i: 50, t0: S.t }; } : () => openPrep(S.levelIndex + 1));
+  drawButton(256, by, 92, 50, openLbl, '#9fe0b5', (ow6 || ow7 || ow8) ? { disabled: !nextOpen, size: 12 } : { disabled: !nextOpen });
+  if (nextOpen) button('rnext', 256, by - 3, 92, 56, ow8 ? () => { S.battle = null; go('map'); S.worldReveal = { i: 70, t0: S.t }; } : ow7 ? () => { S.battle = null; go('map'); S.worldReveal = { i: 60, t0: S.t }; } : ow6 ? () => { S.battle = null; go('map'); S.worldReveal = { i: 50, t0: S.t }; } : () => openPrep(S.levelIndex + 1));
+  if (starLocked) { // v0.8.12: Next stays visible but inactive until the next world has enough stars
+    const cap = 'for next level get more stars';
+    plainFit('for next level', 302, by + 58, 120, 12, '#a0607e', 'center', '700');
+    plainFit('get more stars', 302, by + 72, 120, 12, '#a0607e', 'center', '700');
+    LR('nextStars', 242, by + 50, 120, 32);
+    R.nextStarsCap = cap;
+  }
 }
 
 // ---------------- CARDS / MERGE ----------------

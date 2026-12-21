@@ -16,12 +16,12 @@ const centreD = (b, a, x, y) => { const rt = b.route(a); let best = null; for (l
 const freeze = (...as) => { for (const a of as) a.stunT = 99; };
 
 // ---------- item 1: coins for time survived ----------
-test('EX1: survival time is not a coin line; loss coins follow progress', () => {
+test('EX1: survival time is not a coin line; loss coins follow Kill Reward', () => {
   assert.equal(M.timeCoins(299.9), 0);
-  const w0 = M.battleCoins('win', { levelIndex: 2, stars: 1 });
-  const w = M.battleCoins('win', { levelIndex: 2, stars: 1, time: 200 });
+  const w0 = M.battleCoins('win', { levelIndex: 2, stars: 1, killHp: 800 });
+  const w = M.battleCoins('win', { levelIndex: 2, stars: 1, time: 200, killHp: 800 });
   assert.equal(w.total, w0.total);
-  assert.equal(M.battleCoins('lose', { levelIndex: 0, progress: 1, kills: 100, time: 300 }).total, Math.round(M.replayBase(0, 0) / 3.5));
+  assert.equal(M.battleCoins('lose', { levelIndex: 0, progress: 1, kills: 100, time: 300, killHp: 800 }).total, 8);
   const s = M.newSave(); const c0 = s.coins;
   const out = M.applyBattleResult(s, 0, 'win', 1, { time: 90 }, () => 0);
   assert.equal(s.coins - c0, out.coins);

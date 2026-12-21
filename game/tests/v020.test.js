@@ -125,14 +125,14 @@ test('the battle is lost the moment the cookie is gone', () => {
 });
 
 // ---------- 4/11. rewards & perfect ----------
-test('EX1: win coins follow the level factor; a loss pays progress and has no cap', () => {
-  const w1 = M.battleCoins('win', { levelIndex: 0, stars: 1 });
-  const w3 = M.battleCoins('win', { levelIndex: 0, stars: 3 });
-  assert.equal(w1.total, Math.round(M.replayBase(0, 0)));
-  assert.equal(w3.total, w1.total, 'stars no longer scale the victory pay (v0.8.7 EC7)');
+test('EX1: win coins include first clear; Kill Reward is floor(killHp / 100) on win and loss', () => {
+  const w1 = M.battleCoins('win', { levelIndex: 0, stars: 1, killHp: 1500 });
+  const w3 = M.battleCoins('win', { levelIndex: 0, stars: 3, killHp: 1500 });
+  assert.equal(w1.total, 15);
+  assert.equal(w3.total, w1.total, 'stars no longer scale the kill pay');
   assert.equal(M.battleCoins('win', { levelIndex: 0, stars: 1, firstClear: true }).parts.firstClear, 100);
-  assert.equal(M.battleCoins('lose', { levelIndex: 0, progress: 1, killPower: 600 }).total, Math.round(M.replayBase(0, 600) / 3.5));
-  assert.ok(M.battleCoins('lose', { levelIndex: 0, progress: 1 }).total > M.battleCoins('lose', { levelIndex: 0, progress: 0.2 }).total);
+  assert.equal(M.battleCoins('lose', { levelIndex: 0, progress: 1, killHp: 600 }).total, 6);
+  assert.equal(M.battleCoins('lose', { levelIndex: 0, progress: 1, killHp: 600 }).total, M.battleCoins('lose', { levelIndex: 0, progress: 0.2, killHp: 600 }).total);
   assert.ok(M.replayBase(10) > M.replayBase(0));
 });
 test('a loss never grants cards, unlocks or prizes; a normal win grants no prize', () => {
@@ -168,9 +168,7 @@ test('every tower: core stats, per-stat upgrades in one config block, labels and
     for (let l = 1; l < C.BATTLE.maxInBattleLevel; l++) {
       const diff = upgradeDiff(id, l);
       const listed = Object.keys(T.upgrades[l - 1]).filter((k) => k !== 'rateIfMaxLift').sort();
-      // v0.8.11: Moosie L6 lists Swallow with multiplier 1, so the panel correctly shows no change
-      if (id === 'moosie' && l === 5) assert.deepEqual(diff, [], 'moosie L6 keeps the L5 Swallow');
-      else assert.deepEqual(diff.map((d) => d.key).sort(), listed, `${id} L${l} lists exactly its changes`); // rateIfMaxLift: Tractor, card L8+ only
+      assert.deepEqual(diff.map((d) => d.key).sort(), listed, `${id} L${l} lists exactly its changes`); // rateIfMaxLift: Tractor, card L8+ only
       for (const d of diff) { assert.ok(typeof d.from === 'number' && d.from !== d.to, `${id} ${d.key} changes`); assert.ok(formatStat(id, d.key, d.to)); }
       const untouched = ['power', 'rate', 'range'].filter((k) => !(k in T.upgrades[l - 1]));
       for (const k of untouched) assert.equal(towerStat(id, k, l + 1), towerStat(id, k, l), `${id} ${k} unchanged by L${l + 1}`);

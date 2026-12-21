@@ -342,7 +342,7 @@ export class Battle {
     this.decoy = null; this.planes = null;
     this.events = [];
     this.pieces = []; this.rescueScale = 1; this.pieceId = 1; // v0.7.4 M2: dropped crumbs; rescueScale = game speed, so a piece lives `window` seconds of WALL time at any speed
-    this.stats = { kills: 0, spawned: 0, byType: {}, stolen: 0, returned: 0, lostOnWay: 0 };
+    this.stats = { kills: 0, spawned: 0, byType: {}, stolen: 0, returned: 0, lostOnWay: 0, killHp: 0 };
     const blank = () => ({ dmg: 0, kills: 0, overkill: 0 });
     this.bySource = { swatter: blank(), bomb: blank(), plane: blank(), other: blank() };
     this.rushT = 0; this.rushFrac = 0;
@@ -487,6 +487,7 @@ export class Battle {
     if (this.rushT > 0 && crumbs > 0) { this.rushFrac = (this.rushFrac || 0) + crumbs * (C.BONUSES.rush.mul || 0.2); const extra = Math.floor(this.rushFrac); this.rushFrac -= extra; if (extra) this.addCrumbs(extra); }
     if (ant.child) this.stats.childKills = (this.stats.childKills || 0) + 1;
     else { this.stats.kills++; this.stats.byType[ant.type] = (this.stats.byType[ant.type] || 0) + 1; }
+    if (!ant.crate) this.stats.killHp = (this.stats.killHp || 0) + (ant.maxHp || 0); // v0.8.12 Kill Reward: max HP of eliminated ants
     if (ant.carrying > 0 && this.cfg.rescue && this.cfg.rescue.on) { // v0.7.4 M2: `auto` of the piece comes back at once, the rest (`tap - auto`) stays on the trail as a piece to tap
       const R = this.cfg.rescue, auto = Math.round(ant.carrying * R.auto * 1000) / 1000, bonus = Math.round(ant.carrying * (R.tap - R.auto) * 1000) / 1000;
       this.stats.lostOnWay += ant.carrying - auto;

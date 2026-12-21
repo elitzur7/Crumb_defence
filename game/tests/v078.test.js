@@ -31,8 +31,8 @@ test('Must 2: World 2 hpMul = [3.665, 4.064, 3.45, 4.32, 6.365, 5.056, 3.5, 4.26
 test('Must 2: World 1 hpMul untouched (L1-L10)', () => {
   assert.deepEqual(TJ.levels.slice(0, 10).map((l) => l.hpMul), [1, 1.56, 3.125, 6.6, 2.803, 4.321, 2.225, 3.72, 4.8, 2.373]); // v0.7.10: L3 3 -> 3.125
 });
-test('Must 4: star gates - W1->W2 18, W2->W3 18 (unchanged); the W3->W4 gate (14, review §1.5) is encoded since v0.7.9 when World 4 arrived', () => {
-  assert.deepEqual(C.WORLDS[1].unlock, { allLevelsWonInWorld: 1, minStarsInWorld: 18 });
+test('Must 4: star gates - W1->W2 12, W2->W3 18 (unchanged); the W3->W4 gate (14, review §1.5) is encoded since v0.7.9 when World 4 arrived', () => {
+  assert.deepEqual(C.WORLDS[1].unlock, { allLevelsWonInWorld: 1, minStarsInWorld: 12 });
   assert.deepEqual(C.WORLDS[2].unlock, { allLevelsWonInWorld: 2, minStarsInWorld: 18 });
   assert.deepEqual(C.WORLDS[3].unlock, { allLevelsWonInWorld: 3, minStarsInWorld: 14 });
   assert.equal(C.WORLDS.length, 8); assert.equal(TJ.worlds.length, 8); // v0.8.5: World 8

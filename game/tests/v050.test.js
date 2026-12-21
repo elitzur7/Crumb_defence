@@ -150,13 +150,13 @@ test('items 13/14: world 2 = 10 levels, Cake, its own queen at level 20; maps va
   assert.ok(C.ANTS.queen2.speed > C.ANTS.queen.speed && C.ANTS.queen2.boss && C.ANTS.queen2.size === C.ANT_SIZES.queen);
   assert.ok(generateWaves(19).at(-1).some((e) => e.type === 'queen2'));
 });
-test('item 14: world 2 unlocks only after all 10 world-1 levels are won AND 18+ of 30 stars (v0.6.2: 20, v0.7 D-S2: 18)', () => {
+test('item 14: world 2 unlocks only after all 10 world-1 levels are won AND 12+ of 30 stars (v0.8.12: 12)', () => {
   const s = M.newSave(); const W2 = C.WORLD_START[2]; assert.equal(W2, 10);
-  for (let i = 0; i < 10; i++) s.levels[i] = { stars: 2, cleared: true };
-  s.levels[0].stars = 1; s.levels[1].stars = 1; s.levels[2].stars = 1;
-  assert.equal(M.worldStars(s, 1), 17); assert.equal(M.levelUnlocked(s, W2), false, '17 stars: locked');
+  for (let i = 0; i < 10; i++) s.levels[i] = { stars: 1, cleared: true };
   s.levels[0].stars = 2;
-  assert.equal(M.worldStars(s, 1), 18); assert.equal(M.levelUnlocked(s, W2), true, '18 stars + all won: open');
+  assert.equal(M.worldStars(s, 1), 11); assert.equal(M.levelUnlocked(s, W2), false, '11 stars: locked');
+  s.levels[1].stars = 2;
+  assert.equal(M.worldStars(s, 1), 12); assert.equal(M.levelUnlocked(s, W2), true, '12 stars + all won: open');
   s.levels[9] = { stars: 0, cleared: false }; for (let i = 0; i < 9; i++) s.levels[i].stars = 3;
   assert.equal(M.worldStars(s, 1), 27); assert.equal(M.levelUnlocked(s, W2), false, 'level 10 not won: locked');
   s.levels[9] = { stars: 3, cleared: true }; assert.equal(M.levelUnlocked(s, W2 + 1), false, 'next level needs level 11 won');

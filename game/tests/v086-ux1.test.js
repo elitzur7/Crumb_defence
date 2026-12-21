@@ -151,7 +151,6 @@ test('UX1: all 196 upgrade steps change a real battle effect', () => {
       const after = measure(id, l2, c2, keys, boundary);
       let pct = null, ok = 'fail';
       if (before == null || after == null || Number.isNaN(before) || Number.isNaN(after)) ok = 'NOT MEASURED';
-      else if (id === 'moosie' && name === 'battle 5->6') { pct = 0; ok = before === after ? 'pass' : 'fail'; } // L6 keeps the L5 Swallow
       else if (before <= 0 && after > before) { pct = 1; ok = 'pass'; }
       else if (before > 0) { pct = (after - before) / before; ok = pct + 1e-9 >= need ? 'pass' : 'fail'; }
       rows.push({ tower: id, step: name, before, after, pct: pct == null ? null : +pct.toFixed(3), need, ok });

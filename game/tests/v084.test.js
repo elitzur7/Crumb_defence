@@ -44,8 +44,8 @@ test('PACE1: rescue window is about 3.0 s of wall time at every speed label', ()
   assert.match(src('game.js'), /setAudioSpeed\(S\.screen === 'battle' \? S\.speed : 1\)/);
 });
 
-test('PACE1: cookiePause stays 0.5 sim-seconds and toasts stay real-time', () => {
-  assert.equal(C.BATTLE.forage.cookiePause, 0.5);
+test('PACE1: cookiePause stays 0.25 sim-seconds and toasts stay real-time', () => {
+  assert.equal(C.BATTLE.forage.cookiePause, 0.25);
   assert.equal(C.UI.toastTime, 0.9);
   assert.equal(C.UI.menuToastTime, 1.3);
   const b = new Battle({ levelIndex: 0, deck: ['slingshot'], seed: 1, cardLevels: { slingshot: 1 }, bonusTypes: [], bonusStock: {} });
@@ -53,10 +53,10 @@ test('PACE1: cookiePause stays 0.5 sim-seconds and toasts stay real-time', () =>
   const a = b.spawn('worker', Math.max(0, b.path.length - 1));
   let guard = 0;
   while (a.waitT <= 0 && !b.result && guard++ < 120) b.update(1 / 60);
-  assert.ok(a.waitT > 0.4 && a.waitT <= 0.5, `waitT ${a.waitT}`);
+  assert.ok(a.waitT > 0.15 && a.waitT <= 0.25, `waitT ${a.waitT}`);
   const before = a.waitT;
-  b.update(0.2);
-  assert.ok(Math.abs(before - 0.2 - a.waitT) < 0.02, 'cookie pause ticks in sim seconds');
+  b.update(0.1);
+  assert.ok(Math.abs(before - 0.1 - a.waitT) < 0.02, 'cookie pause ticks in sim seconds');
 });
 
 test('QA9: every world has the scaffold pieces, and dropping one W7 tip fails the check', () => {

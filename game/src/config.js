@@ -26,9 +26,9 @@ export const BATTLE = {
   // for another piece. It only stops by dying (HP 0). Queens loop too. The level is won when no ant is alive after the last wave,
   // lost when the cookie is empty (so a level can never be endless).
   forage: { on: true, pause: 0.3, queenLoop: true,
-    // v0.7.10 cookie pick-up beat: seconds an ant stands at the treat after taking its piece, before it turns home (every trip). 0 = off (v0.7.9 behaviour). v0.7.10 ships 0.5.
+    // v0.7.10 cookie pick-up beat: seconds an ant stands at the treat after taking its piece, before it turns home (every trip). 0 = off (v0.7.9 behaviour). v0.8.12 ships 0.25.
     // cookiePauseBoss: same for queens (omit = same as cookiePause).
-    cookiePause: 0.5 },
+    cookiePause: 0.25 },
   // v0.7.2 C13 cookie guard (fly swatter): free, automatic, fixed on the cookie. One swat every `interval` s (the timer waits while nothing is in range)
   // of `damage` (armour applies, min 1) at an ant within `range` px of the cookie; carrier nearest the cookie first, else nearest ant; hits flyers.
   swatter: { on: true, damage: 4, interval: 4, range: 72, first: 4, air: true },
@@ -181,7 +181,7 @@ export const TARGET_MODE_TEXT = { // v0.8.1: Front retired (M3); Healer (M1, lev
 // v0.8.2 R4: levels (1-based) where a bot sim measured a >= +5 point gain from the mode named by the hint (M12 regenerates this list). flyer = any level (rule is deck based); drone = the Syrup Queen level.
 export const HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }; // M12 (qa/v0.8.3/mode-evidence.json: v0.8.2 28 levels + L59 and drone L60 re-measured, 540 battles each): gain >= +5 points vs weak mode
 export const ART81 = !(typeof __TEST_HOOKS__ !== 'undefined' && __TEST_HOOKS__ && typeof location !== 'undefined' && /[?&]art81=0/.test(location.search)); // v0.8.1 RG1 kill-switch: every v0.8.1 art/UI/motion item is gated on it (the A13 identity batch runs with it on and off; test builds accept ?art81=0)
-export const VERSION = '0.8.11'; // keep in step with package.json and android versionName
+export const VERSION = '0.8.12'; // keep in step with package.json and android versionName
 export const TEST_GRANTS = true; // v0.8.6 TG1: the battle diamond chip can grant test diamonds. Set this false for a public build.
 export const MARBLE_R = 13; // v0.8.6 MB1: collision radius is fixed. It is not a player-facing stat.
 export const ANT_SIZES = { ...TUNING.antSizes };
@@ -270,8 +270,8 @@ export const rarityOf = (type) => (ANTS[type] && ANTS[type].rarity) || 'common';
 export const rarityRank = (type) => Math.max(0, RARITY_TIERS.indexOf(rarityOf(type)));
 // ---------------- Worlds (v0.5 items 13/14) ----------------
 // tuning.json "worlds": each world = 10 levels ending with its queen, its own treat. World 2 unlocks when every level of
-// world 1 is won AND the player has >= minStarsInWorld (v0.7: 18, was 20) of its 30 stars.
-// Star gates: W1->W2 18, W2->W3 18, W3->W4 14, W4->W5 14 (all encoded in tuning.json worlds[i].unlock {allLevelsWonInWorld, minStarsInWorld}).
+// world 1 is won AND the player has >= minStarsInWorld (v0.8.12: 12, was 18) of its 30 stars.
+// Star gates: W1->W2 12, W2->W3 18, W3->W4 14, W4->W5 14 (all encoded in tuning.json worlds[i].unlock {allLevelsWonInWorld, minStarsInWorld}).
 // v0.8.1 W1 / D7: the W4->W5 gate is 14 stars of W4's 30 (the older plan said 12; the typical bot collects 12.15, so 14 asks for about 2 more stars - a small deliberate replay).
 export const WORLDS = TUNING.worlds.map((w) => ({ coinMul: 1, ...w })); // v0.7.6 E5: coinMul (default 1) multiplies that world's win coins (not the first-clear bonus)
 export const QUEENS = Object.fromEntries(WORLDS.map((w) => [w.id, { type: w.queen, traits: TUNING.ants[w.queen].queenTraits }]));
@@ -311,8 +311,7 @@ export const ECONOMY = {
   bossGems: { firstClear: TUNING.economy.bossGems.firstClear, firstThreeStars: TUNING.economy.bossGems.firstThreeStars },
   // v0.6 item 1: + floor(battle time / secondsPerCoin) for the time survived - its own results line, on a win AND on a loss.
   secondsPerCoin: 3,
-  // LOSS : coins = min(lossCap, floor(kills * coinsPerKillLoss) + floor(time / secondsPerCoin)). The cap covers the whole loss
-  //        payout (kills + time). Never cards or prizes.
+  // LOSS / WIN kill pay (v0.8.12): Kill Reward = floor(sum of max HP of eliminated ants / 100). Replaces the old Victory / Progress coin lines.
   coinsPerKillLoss: 0.1, lossCap: 15,
   startBonusStock: 0,          // v0.3 item 14 (was 3): every booster starts at 0
   firstClearBoosters: { 0: 'bomb' }, // v0.3 item 14: first clear of level 1 (index 0) -> ONE Bomb (count is always 1)
@@ -332,8 +331,8 @@ export const ECONOMY = {
     cardPack: 80,              // v0.8.6 EX1: five cards
     packPity: 0,               // v0.8.6 SH1: pity is gone. packsSinceNew is historical only.
     cardPackSize: 5,
-    // v0.4 item 10: boosters are bought with DIAMONDS at a FIXED price (all 4 boosters): 15 in the Shop, 20 in battle.
-    boosterDiamonds: 15,       // diamonds per booster in the Shop (was 30 coins)
+    // v0.8.12: boosters are bought with DIAMONDS: 20 in the Shop, 30 in battle (World 1; later worlds follow the diamond ladder).
+    boosterDiamonds: 20,       // diamonds per booster in the Shop
     // v0.6.2 item 12: unlocking a tower you don't own yet (any time, not tied to stages) costs a TIERED price by base power
     // (tuning.json shop.unlockPrice: 100 Boombox/Perfume/Lava, 200 Gecko/E-Gate/Zapper, 400 Laser/Tractor). Replaces the flat 60c.
     unlockPrice: { ...TUNING.shop.unlockPrice },
@@ -347,7 +346,7 @@ export const ECONOMY = {
     crumbPack: 50,             // crumbs per in-battle purchase
     crumbPriceStart: 10,       // 10 -> 20 -> 40 -> 80 -> 160 ...
     crumbPriceMul: 2,
-    boosterPriceStart: 20,     // v0.4 item 10: FIXED 20 diamonds per booster in battle, no escalation (all 4 boosters)
+    boosterPriceStart: 30,     // v0.8.12: 30 diamonds per booster in battle at World 1, no escalation
     boosterPriceStep: 0,       // was 10 (20, 30, 40 ...) in v0.3
     perBooster: false,
     moveTower: 1,              // v0.5 item 11: move a placed tower to another cell in battle (swapping two towers is free)

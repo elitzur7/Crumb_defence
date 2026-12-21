@@ -125,12 +125,12 @@ test('typical profile covers L31-L40 (99 trajectories each) and the sim-typical 
   const P = JSON.parse(rd('tools/data/profiles-typical.json'));
   for (let L = 1; L <= 40; L++) { assert.ok(P[L].length >= 99, `L${L}`); assert.ok(P[L][0].owned.length >= 5 && P[L][0].cl); }
 });
-test('EX1: the first-clear payout of L31 is replay plus 100F, through applyBattleResult', () => {
-  const info = { kills: 60, foodLeft: 90, perfect: false, time: 200 };
+test('EX1: the first-clear payout of L31 is Kill Reward plus 100F, through applyBattleResult', () => {
+  const info = { kills: 60, foodLeft: 90, perfect: false, time: 200, killHp: 1700 };
   const F = M.levelFactor(30);
   const s = M.newSave(); const out = M.applyBattleResult(s, 30, 'win', 1, info, () => 0);
   assert.equal(out.firstClear, true);
-  assert.equal(out.parts.replay, Math.round(M.replayBase(30, 0)));
+  assert.equal(out.parts.kill, 17);
   assert.equal(out.parts.firstClear, Math.round(100 * F));
   assert.equal(out.starCoins, M.starIncrements(30)[0]);
 });

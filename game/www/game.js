@@ -863,7 +863,7 @@ var tuning_default = {
           swallowMul: 1.333333
         },
         {
-          swallowMul: 1
+          swallowMul: 1.25
         }
       ],
       cardUpgrades: [
@@ -1313,7 +1313,7 @@ var tuning_default = {
       levels: 10,
       unlock: {
         allLevelsWonInWorld: 1,
-        minStarsInWorld: 18
+        minStarsInWorld: 12
       },
       cardLevelCap: 5,
       coinMul: 1
@@ -13199,9 +13199,9 @@ var TILE = 40, GRID_COLS = 10, GRID_ROWS = 14, BATTLE = {
     on: !0,
     pause: 0.3,
     queenLoop: !0,
-    // v0.7.10 cookie pick-up beat: seconds an ant stands at the treat after taking its piece, before it turns home (every trip). 0 = off (v0.7.9 behaviour). v0.7.10 ships 0.5.
+    // v0.7.10 cookie pick-up beat: seconds an ant stands at the treat after taking its piece, before it turns home (every trip). 0 = off (v0.7.9 behaviour). v0.8.12 ships 0.25.
     // cookiePauseBoss: same for queens (omit = same as cookiePause).
-    cookiePause: 0.5
+    cookiePause: 0.25
   },
   // v0.7.2 C13 cookie guard (fly swatter): free, automatic, fixed on the cookie. One swat every `interval` s (the timer waits while nothing is in range)
   // of `damage` (armour applies, min 1) at an ant within `range` px of the cookie; carrier nearest the cookie first, else nearest ant; hits flyers.
@@ -13462,7 +13462,7 @@ var AIR_COUNTERS = ["laser", "zapper"], TARGET_MODE_TEXT = {
   lizard: { carrier: "Targets ants carrying food first, then fewest HP left; chews after kills.", healer: "Targets healer ants first, then fewest HP left; chews after kills.", strong: "Targets the toughest ant first; chews after kills. For queen levels." },
   laser: { carrier: "Aims at ants carrying food first, then fewest HP. Heat: +12% per hit on the same ant.", healer: "Aims at healer ants first, then fewest HP. Heat: +12% per hit on the same ant.", strong: "Aims at the toughest ant first. Heat: +12% per hit. For queen levels." },
   zapper: { carrier: "First zap: food carriers first, then fewest HP. Chains to the nearest flyers (60% each jump).", healer: "First zap: healer flyers first, then fewest HP. Chains to the nearest flyers (60% each jump).", strong: "First zap: the toughest flyer first. Chains to the nearest flyers. For queen levels." }
-}, HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }, ART81 = !0, VERSION = "0.8.11", TEST_GRANTS = !0, MARBLE_R = 13, ANT_SIZES = { ...tuning_default.antSizes }, ANT_TEXT = {
+}, HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }, ART81 = !0, VERSION = "0.8.12", TEST_GRANTS = !0, MARBLE_R = 13, ANT_SIZES = { ...tuning_default.antSizes }, ANT_TEXT = {
   small: { name: "Scout Ant", desc: "Tiny, fast, comes in swarms.", intro: "Tiny and fast. They come in swarms." },
   worker: { name: "Worker Ant", desc: "The regular. Hard hat included.", intro: "The regular ant. Easy to stop." },
   big: { name: "Big Ant", desc: "Slow, chunky, a bit of armor.", intro: "Slow and chunky, with a bit of armour." },
@@ -13549,8 +13549,7 @@ var BONUSES = {
   bossGems: { firstClear: tuning_default.economy.bossGems.firstClear, firstThreeStars: tuning_default.economy.bossGems.firstThreeStars },
   // v0.6 item 1: + floor(battle time / secondsPerCoin) for the time survived - its own results line, on a win AND on a loss.
   secondsPerCoin: 3,
-  // LOSS : coins = min(lossCap, floor(kills * coinsPerKillLoss) + floor(time / secondsPerCoin)). The cap covers the whole loss
-  //        payout (kills + time). Never cards or prizes.
+  // LOSS / WIN kill pay (v0.8.12): Kill Reward = floor(sum of max HP of eliminated ants / 100). Replaces the old Victory / Progress coin lines.
   coinsPerKillLoss: 0.1,
   lossCap: 15,
   startBonusStock: 0,
@@ -13580,9 +13579,9 @@ var BONUSES = {
     packPity: 0,
     // v0.8.6 SH1: pity is gone. packsSinceNew is historical only.
     cardPackSize: 5,
-    // v0.4 item 10: boosters are bought with DIAMONDS at a FIXED price (all 4 boosters): 15 in the Shop, 20 in battle.
-    boosterDiamonds: 15,
-    // diamonds per booster in the Shop (was 30 coins)
+    // v0.8.12: boosters are bought with DIAMONDS: 20 in the Shop, 30 in battle (World 1; later worlds follow the diamond ladder).
+    boosterDiamonds: 20,
+    // diamonds per booster in the Shop
     // v0.6.2 item 12: unlocking a tower you don't own yet (any time, not tied to stages) costs a TIERED price by base power
     // (tuning.json shop.unlockPrice: 100 Boombox/Perfume/Lava, 200 Gecko/E-Gate/Zapper, 400 Laser/Tractor). Replaces the flat 60c.
     unlockPrice: { ...tuning_default.shop.unlockPrice },
@@ -13599,8 +13598,8 @@ var BONUSES = {
     crumbPriceStart: 10,
     // 10 -> 20 -> 40 -> 80 -> 160 ...
     crumbPriceMul: 2,
-    boosterPriceStart: 20,
-    // v0.4 item 10: FIXED 20 diamonds per booster in battle, no escalation (all 4 boosters)
+    boosterPriceStart: 30,
+    // v0.8.12: 30 diamonds per booster in battle at World 1, no escalation
     boosterPriceStep: 0,
     // was 10 (20, 30, 40 ...) in v0.3
     perBooster: !1,
@@ -13983,7 +13982,7 @@ var NEXT_ID = 1, Battle = class {
       ends.some((e) => Math.hypot(e.x - x, Math.max(e.y, 20) - y) < (e.k ? 36 : 30)) && this.blocked.add(c + "," + r);
     }
     for (let p of this.props) this.blocked.add(p.c + "," + p.r);
-    this.rng = mulberry32(opts.seed ?? 12345), this.deck = opts.deck.slice(0, this.cfg.deckSize), this.cardLevelCap = null, this.cardLevels = { ...opts.cardLevels || {} }, this.bonusTypes = (opts.bonusTypes || []).slice(0, this.cfg.bonusTypesToBring), this.bonusStock = { ...opts.bonusStock || {} }, this.bonusUsesLeft = this.cfg.maxBonusUses, this.dia = { crumbs: 0, boosters: 0, per: {} }, this.waves = generateWaves(opts.levelIndex), this.time = 0, this.crumbs = this.cfg.startCrumbs, this.crumbsEarned = 0, this.cardsPlayed = 0, this.rerolls = 0, this.foodStored = this.cfg.foodHP, this.foodDelivered = 0, this.ants = [], this.towers = [], this.projectiles = [], this.clouds = [], this.balls = [], this.pending = [], this.nextWave = 0, this.nextWaveAt = this.cfg.firstWaveDelay, this.routeCounter = 0, this.freezeUntil = -1, this.decoy = null, this.planes = null, this.events = [], this.pieces = [], this.rescueScale = 1, this.pieceId = 1, this.stats = { kills: 0, spawned: 0, byType: {}, stolen: 0, returned: 0, lostOnWay: 0 };
+    this.rng = mulberry32(opts.seed ?? 12345), this.deck = opts.deck.slice(0, this.cfg.deckSize), this.cardLevelCap = null, this.cardLevels = { ...opts.cardLevels || {} }, this.bonusTypes = (opts.bonusTypes || []).slice(0, this.cfg.bonusTypesToBring), this.bonusStock = { ...opts.bonusStock || {} }, this.bonusUsesLeft = this.cfg.maxBonusUses, this.dia = { crumbs: 0, boosters: 0, per: {} }, this.waves = generateWaves(opts.levelIndex), this.time = 0, this.crumbs = this.cfg.startCrumbs, this.crumbsEarned = 0, this.cardsPlayed = 0, this.rerolls = 0, this.foodStored = this.cfg.foodHP, this.foodDelivered = 0, this.ants = [], this.towers = [], this.projectiles = [], this.clouds = [], this.balls = [], this.pending = [], this.nextWave = 0, this.nextWaveAt = this.cfg.firstWaveDelay, this.routeCounter = 0, this.freezeUntil = -1, this.decoy = null, this.planes = null, this.events = [], this.pieces = [], this.rescueScale = 1, this.pieceId = 1, this.stats = { kills: 0, spawned: 0, byType: {}, stolen: 0, returned: 0, lostOnWay: 0, killHp: 0 };
     let blank = () => ({ dmg: 0, kills: 0, overkill: 0 });
     this.bySource = { swatter: blank(), bomb: blank(), plane: blank(), other: blank() }, this.rushT = 0, this.rushFrac = 0, this.result = null, this.paused = !1, this.onBonusUsed = opts.onBonusUsed || null, this.picks = [], this.dealHand();
   }
@@ -14152,7 +14151,7 @@ var NEXT_ID = 1, Battle = class {
       let extra = Math.floor(this.rushFrac);
       this.rushFrac -= extra, extra && this.addCrumbs(extra);
     }
-    if (ant.child ? this.stats.childKills = (this.stats.childKills || 0) + 1 : (this.stats.kills++, this.stats.byType[ant.type] = (this.stats.byType[ant.type] || 0) + 1), ant.carrying > 0 && this.cfg.rescue && this.cfg.rescue.on) {
+    if (ant.child ? this.stats.childKills = (this.stats.childKills || 0) + 1 : (this.stats.kills++, this.stats.byType[ant.type] = (this.stats.byType[ant.type] || 0) + 1), ant.crate || (this.stats.killHp = (this.stats.killHp || 0) + (ant.maxHp || 0)), ant.carrying > 0 && this.cfg.rescue && this.cfg.rescue.on) {
       let R = this.cfg.rescue, auto = Math.round(ant.carrying * R.auto * 1e3) / 1e3, bonus = Math.round(ant.carrying * (R.tap - R.auto) * 1e3) / 1e3;
       this.stats.lostOnWay += ant.carrying - auto, auto > 0 && (this.foodStored = Math.min(this.cfg.foodHP, this.foodStored + auto), this.stats.returned += auto, this.emit({ type: "foodReturn", x: ant.x, y: ant.y, n: auto, of: ant.carrying })), bonus > 0 && this.dropPiece(ant.x, ant.y, bonus), ant.carrying = 0;
     } else if (ant.carrying > 0) {
@@ -14989,7 +14988,7 @@ function grantBooster(save, id, count = 1) {
 var q5 = (x) => 5 * Math.ceil(x / 5 - 1e-9);
 function diamondQuote(kind, world = 1) {
   let f = Math.pow(1.04, Math.max(1, world) - 1);
-  return kind === "battle" ? q5(25 * f) : kind === "shop" ? q5(20 * f) : kind === "crumbs" ? q5(15 * f) : Math.ceil(2 * f - 1e-9);
+  return kind === "battle" ? q5(30 * f) : kind === "shop" ? q5(20 * f) : kind === "crumbs" ? q5(15 * f) : Math.ceil(2 * f - 1e-9);
 }
 function quoteWorld(battle, save) {
   return save ? highestWorld(save) : battle && battle.priceWorld || 1;
@@ -15141,6 +15140,9 @@ function cardLevels(save) {
   for (let id of ALL_CARDS) o[id] = Math.max(1, save.cards[id].level);
   return o;
 }
+function killRewardCoins(killHp = 0) {
+  return Math.floor(Math.max(0, Number(killHp) || 0) / 100);
+}
 var COIN_GROWTH = 1.55, STEP_IN_WORLD = 1.035, STEP_NEW_WORLD = 1.1, _LF = [1];
 function levelFactor(levelIndex) {
   let i = Math.max(0, Math.min(LEVELS.length - 1, levelIndex | 0));
@@ -15150,28 +15152,23 @@ function levelFactor(levelIndex) {
   }
   return _LF[i];
 }
-var FIRST_CLEAR_COINS = 100, STAR_COINS = [10, 30, 60], WIN_COINS = { min: 10, max: 20, powerLo: 50, powerHi: 600 };
+var FIRST_CLEAR_COINS = 100, STAR_COINS = [10, 30, 60];
 function killPowerOf(byType = {}) {
   let p = 0;
   for (let [t, n] of Object.entries(byType)) ANTS[t] && (p += crumbsFor(t) * n);
   return p;
 }
-function winBase(killPower = 0) {
-  let k = Math.max(0, Math.min(1, (killPower - WIN_COINS.powerLo) / (WIN_COINS.powerHi - WIN_COINS.powerLo)));
-  return WIN_COINS.min + (WIN_COINS.max - WIN_COINS.min) * k;
-}
 function starIncrements(levelIndex) {
   let F = levelFactor(levelIndex);
   return STAR_COINS.map((x) => Math.round(x * F));
 }
-function battleCoins(result, { levelIndex = 0, firstClear = !1, progress = 0, killPower = 0 } = {}) {
-  let F = levelFactor(levelIndex);
+function battleCoins(result, { levelIndex = 0, firstClear = !1, progress = 0, killPower = 0, killHp = 0 } = {}) {
+  let F = levelFactor(levelIndex), kill = killRewardCoins(killHp);
   if (result === "win") {
-    let replay = Math.round(F * winBase(killPower)), clear = firstClear ? Math.round(FIRST_CLEAR_COINS * F) : 0;
-    return { total: replay + clear, parts: { replay, firstClear: clear, base: replay } };
+    let clear = firstClear ? Math.round(FIRST_CLEAR_COINS * F) : 0;
+    return { total: kill + clear, parts: { kill, firstClear: clear, replay: kill, base: kill } };
   }
-  let p = Math.max(0, Math.min(1, progress || 0)), loss = Math.round(F * winBase(killPower) * p / 3.5);
-  return { total: loss, parts: { progress: loss } };
+  return { total: kill, parts: { kill } };
 }
 function grantPerfectPrize(save, rng = Math.random, table = ECONOMY.perfectPrizes, { noBooster = !1 } = {}) {
   noBooster && (table = table.filter((p) => p.kind !== "bonus"));
@@ -15208,7 +15205,7 @@ function applyBattleResult(save, levelIndex, result, stars, info = {}, rng = Mat
   if (result === "win") {
     let lv = save.levels[levelIndex];
     out.firstClear = !lv.cleared;
-    let lvW = WORLDS.find((x) => x.id === worldOf(levelIndex)), c = battleCoins("win", { levelIndex, firstClear: out.firstClear, killPower: info.killPower || 0 });
+    let lvW = WORLDS.find((x) => x.id === worldOf(levelIndex)), c = battleCoins("win", { levelIndex, firstClear: out.firstClear, killPower: info.killPower || 0, killHp: info.killHp || 0 });
     out.coins = c.total, out.parts = c.parts;
     let before = lv.stars || 0, inc = starIncrements(levelIndex);
     if (out.starParts = { s1: before < 1 && stars >= 1 ? inc[0] : 0, s2: before < 2 && stars >= 2 ? inc[1] : 0, s3: before < 3 && stars >= 3 ? inc[2] : 0 }, out.starCoins = out.starParts.s1 + out.starParts.s2 + out.starParts.s3, out.starCoins && (out.coins += out.starCoins, out.parts.stars = out.starCoins), info.day && save.dailyWin !== info.day && (save.dailyWin = info.day, out.dailyBonus = Math.round(60 * Math.pow(COIN_GROWTH, highestWorld(save) - 1)), out.coins += out.dailyBonus, out.parts.daily = out.dailyBonus), out.gems = 0, out.firstClear && !lv.diamondTierPaid && (out.gems += stars >= 3 ? 5 : stars >= 2 ? 2 : 1, lv.diamondTierPaid = !0), isBossLevel(levelIndex) && out.firstClear && (out.gems += E.bossGems.firstClear), out.gems && (save.diamonds = (save.diamonds || 0) + out.gems), out.firstClear) {
@@ -15220,7 +15217,7 @@ function applyBattleResult(save, levelIndex, result, stars, info = {}, rng = Mat
     }
     out.firstClear && isBossLevel(levelIndex) && (out.bossGift = grantBossGift(save, levelIndex)), info.perfect && (out.perfect = !0, out.prize = grantPerfectPrize(save, rng, void 0, { noBooster: !!out.booster })), lv.cleared = !0, lv.stars = Math.max(lv.stars, stars), info.time > 0 && (!lv.bestTime || info.time < lv.bestTime) && (lv.bestTime = Math.round(info.time)), info.perfect && (lv.perfect = !0), save.onboard = save.onboard || newOnboardState(), levelIndex === ZAPPER_STAGE && out.firstClear && save.onboard.zapperGift === "none" && (save.onboard.zapperGift = "pending", out.zapperGift = !0);
   } else {
-    let c = battleCoins("lose", { levelIndex, progress: info.progress || 0, killPower: info.killPower || 0 });
+    let c = battleCoins("lose", { levelIndex, progress: info.progress || 0, killPower: info.killPower || 0, killHp: info.killHp || 0 });
     out.coins = c.total, out.parts = c.parts;
   }
   return save.coins += out.coins, out;
@@ -18266,7 +18263,7 @@ function startBattle(levelIndex = S.levelIndex, deck = S.prep.deck, bonuses = S.
     }), persist(), S.specialBanner = { ids: fresh, t0: S.t, until: S.t + 2.4 });
   }
 }
-var CONFETTI_MAX = 36, MOMENT_MS = 2250, MOMENT_T = { drop: 0.2, shake: 0.45, burst: 0.6, countDone: 1, count: 1.5, hold: 1.9, fly: 2.25 }, RESULT_PANEL_H = 608, RESULT_BTN_Y = 654, RESULT_PILE = { x: 200, y: 250 }, RESULT_TREAT = { x: 200, y: 201, k: 1.1 };
+var CONFETTI_MAX = 36, MOMENT_MS = 2250, MOMENT_T = { drop: 0.2, shake: 0.45, burst: 0.6, countDone: 1, count: 1.5, hold: 1.9, fly: 2.25 }, RESULT_PANEL_H = 636, RESULT_BTN_Y = 654, RESULT_PILE = { x: 200, y: 250 }, RESULT_TREAT = { x: 200, y: 201, k: 1.1 };
 function localDay() {
   let d = /* @__PURE__ */ new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -18274,7 +18271,7 @@ function localDay() {
 function finishBattle() {
   let b = S.battle;
   guideDone();
-  let out = applyBattleResult(S.save, b.levelIndex, b.result, b.stars, { kills: b.stats.kills, killPower: killPowerOf(b.stats.byType), foodLeft: b.foodStored, perfect: b.perfect, time: b.time, progress: b.progress ? b.progress() : 0, day: ART81 ? localDay() : void 0 });
+  let out = applyBattleResult(S.save, b.levelIndex, b.result, b.stars, { kills: b.stats.kills, killPower: killPowerOf(b.stats.byType), killHp: b.stats.killHp || 0, foodLeft: b.foodStored, perfect: b.perfect, time: b.time, progress: b.progress ? b.progress() : 0, day: ART81 ? localDay() : void 0 });
   b.levelIndex === 29 && b.result === "lose" && (S.save.l30Fails = (S.save.l30Fails || 0) + 1);
   {
     let rc = b.upgradeReach();
@@ -20486,7 +20483,7 @@ function renderResult(dt) {
   let bodyA = MO && !R.skipped ? Math.max(0, Math.min(1, (rtM - MOMENT_T.hold) / 0.35)) : 1;
   ctx.save(), ctx.globalAlpha = bodyA, text(ctx, `Food left: ${fmtFood(S.battle.foodStored)}/${S.battle.cfg.foodHP}   Ants beaten: ${R.kills}`, 200, 302, 12, "#7a5a6a", "center", null);
   let P = out.parts || {}, rows = [];
-  R.win ? (rows.push(["Victory", P.replay || P.base || 0]), P.firstClear && rows.push(["First clear", P.firstClear]), P.stars && rows.push(["Star rewards", P.stars]), P.daily && rows.push(["Daily first win", P.daily])) : rows.push(["Progress", P.progress || 0]);
+  R.win ? (rows.push(["Kill Reward", P.kill ?? P.replay ?? P.base ?? 0]), P.firstClear && rows.push(["First clear", P.firstClear]), P.stars && rows.push(["Star rewards", P.stars]), P.daily && rows.push(["Daily first win", P.daily])) : rows.push(["Kill Reward", P.kill || 0]);
   let RS = rows.length > 5 ? 14 : 16;
   rr(ctx, 70, 316, 260, 14 + rows.length * RS, 10), ctx.fillStyle = "#f6ece8", ctx.fill(), rows.forEach(([l, v], i) => {
     text(ctx, l, 84, 330 + i * RS, 12, "#7a5a6a", "left", null), text(ctx, `+${v}`, 316, 330 + i * RS, 12, "#c9962a", "right", null);
@@ -20550,14 +20547,17 @@ function renderResult(dt) {
   drawButton(52, by, 92, 50, "Map", "#fff3e6"), button("rmap", 52, by - 3, 92, 56, () => {
     S.battle = null, go("map");
   }), drawButton(154, by, 92, 50, "Retry", "#ffd27a"), button("rretry", 154, by - 3, 92, 56, () => openPrep(S.levelIndex));
-  let hasNext = R.win && S.levelIndex + 1 < LEVELS.length, ow6 = ART81 && hasNext && S.levelIndex === 49 && out.firstClear && worldUnlocked(S.save, 6), ow7 = ART81 && hasNext && S.levelIndex === 59 && out.firstClear && worldUnlocked(S.save, 7), ow8 = ART81 && hasNext && S.levelIndex === 69 && out.firstClear && worldUnlocked(S.save, 8);
-  drawButton(256, by, 92, 50, ow8 ? "Open World 8" : ow7 ? "Open World 7" : ow6 ? "Open World 6" : "Next", "#9fe0b5", ow6 || ow7 || ow8 ? { disabled: !hasNext, size: 12 } : { disabled: !hasNext }), hasNext && button("rnext", 256, by - 3, 92, 56, ow8 ? () => {
+  let nextIdx = S.levelIndex + 1, hasNext = R.win && nextIdx < LEVELS.length, nextOpen = hasNext && levelUnlocked(S.save, nextIdx), nextWorld = hasNext ? LEVELS[nextIdx].world : 0, starLocked = hasNext && nextWorld > LEVELS[S.levelIndex].world && !worldUnlocked(S.save, nextWorld), ow6 = ART81 && nextOpen && S.levelIndex === 49 && out.firstClear && worldUnlocked(S.save, 6), ow7 = ART81 && nextOpen && S.levelIndex === 59 && out.firstClear && worldUnlocked(S.save, 7), ow8 = ART81 && nextOpen && S.levelIndex === 69 && out.firstClear && worldUnlocked(S.save, 8);
+  if (drawButton(256, by, 92, 50, ow8 ? "Open World 8" : ow7 ? "Open World 7" : ow6 ? "Open World 6" : "Next", "#9fe0b5", ow6 || ow7 || ow8 ? { disabled: !nextOpen, size: 12 } : { disabled: !nextOpen }), nextOpen && button("rnext", 256, by - 3, 92, 56, ow8 ? () => {
     S.battle = null, go("map"), S.worldReveal = { i: 70, t0: S.t };
   } : ow7 ? () => {
     S.battle = null, go("map"), S.worldReveal = { i: 60, t0: S.t };
   } : ow6 ? () => {
     S.battle = null, go("map"), S.worldReveal = { i: 50, t0: S.t };
-  } : () => openPrep(S.levelIndex + 1));
+  } : () => openPrep(S.levelIndex + 1)), starLocked) {
+    let cap = "for next level get more stars";
+    plainFit("for next level", 302, by + 58, 120, 12, "#a0607e", "center", "700"), plainFit("get more stars", 302, by + 72, 120, 12, "#a0607e", "center", "700"), LR("nextStars", 242, by + 50, 120, 32), R.nextStarsCap = cap;
+  }
 }
 function cardStatKeys(id) {
   return id === "ball" ? ["power", "rate"] : id === "glue" ? ["power", "stickTime"] : id === "tractor" ? ["liftSize", "rate", "scoop"] : ["power", "rate", "range"];
