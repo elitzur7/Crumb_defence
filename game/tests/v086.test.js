@@ -106,10 +106,10 @@ test('EX1: card power Q is 1.08 to the level, and a world does not clamp the car
   assert.equal(C.MERGE.coinCost[2], 40);
 });
 
-test('version is 0.8.11 (versionCode 37)', () => { assert.equal(C.VERSION, '0.8.11'); });
+test('version is 0.8.12 (versionCode 38)', () => { assert.equal(C.VERSION, '0.8.12'); });
 
 test('DX1: diamond prices follow the world ladder', () => {
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('battle', w)), [25, 30, 30, 30, 30, 35, 35, 35]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('battle', w)), [30, 35, 35, 35, 40, 40, 40, 40]);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('shop', w)), [20, 25, 25, 25, 25, 25, 30, 30]);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('crumbs', w)), [15, 20, 20, 20, 20, 20, 20, 20]);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('move', w)), [2, 3, 3, 3, 3, 3, 3, 3]);
@@ -133,19 +133,19 @@ test('EC1: World 8 pays the new formula, not coinMul 2.5, and a card level appli
   const s = M.newSave();
   for (const id of C.ALL_CARDS) M.unlockCard(s, id);
   const first = M.applyBattleResult(s, L80, 'win', 3, {}, () => 0);
-  const replayCoins = Math.round(M.replayBase(L80, 0)); // v0.8.7 EC7: victory = level factor x (10..20), no star multiplier
+  const killCoins = M.killRewardCoins(0); // v0.8.12: Kill Reward replaces Victory; this call passes no killHp
   const clear = Math.round(100 * F);
   const stars = M.starIncrements(L80).reduce((a, b) => a + b, 0);
-  assert.equal(first.parts.replay, replayCoins);
+  assert.equal(first.parts.kill, killCoins);
   assert.equal(first.parts.firstClear, clear);
   assert.equal(first.starCoins, stars);
-  assert.equal(first.coins, replayCoins + clear + stars);
+  assert.equal(first.coins, killCoins + clear + stars);
   assert.equal(first.gems, 15); // next dev round: 3-star tier 5 (was 20) plus boss 10
   assert.equal(first.bossGift.level, 6);
   const again = M.applyBattleResult(s, L80, 'win', 3, {}, () => 0);
   assert.equal(again.gems, 0);
   assert.equal(again.starCoins, 0);
-  assert.equal(again.coins, replayCoins);
+  assert.equal(again.coins, killCoins);
   assert.equal(again.bossGift, null);
   const jump = M.newSave();
   const one = M.applyBattleResult(jump, 70, 'win', 1, {}, () => 0);

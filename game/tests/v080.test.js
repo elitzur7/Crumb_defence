@@ -26,20 +26,20 @@ test('no INTERNET permission, no purchase code, CSP still offline', () => {
   for (const f of ['src/game.js', 'src/art.js', 'src/recipes.js']) assert.doesNotMatch(rd(f), /XMLHttpRequest|fetch\(|https?:\/\/fonts\./);
 });
 
-test('cookie pause: the ant stands at the treat for forage.cookiePause (0.5 s), emits one pickup event, then turns home', () => {
-  assert.equal(C.BATTLE.forage.cookiePause, 0.5);
+test('cookie pause: the ant stands at the treat for forage.cookiePause (0.25 s), emits one pickup event, then turns home', () => {
+  assert.equal(C.BATTLE.forage.cookiePause, 0.25);
   const b = new Battle({ levelIndex: 0, deck: DECK, seed: 1 });
   b.nextWaveAt = 1e9; b.pending = []; b.ants.length = 0;
   const a = b.spawn('worker', 0, 0);
   let t = 0, pick = null;
   while (t < 120 && !pick) { b.update(1 / 60); t += 1 / 60; pick = b.events.find((e) => e.type === 'pickup'); }
   assert.ok(pick, 'a pickup event fires when the ant reaches the treat');
-  assert.equal(pick.t, 0.5); assert.equal(pick.ant, 'worker');
-  assert.ok(a.waitT >= 0.45, 'waitT set to the pause: ' + a.waitT);
+  assert.equal(pick.t, 0.25); assert.equal(pick.ant, 'worker');
+  assert.ok(a.waitT >= 0.20, 'waitT set to the pause: ' + a.waitT);
   const x0 = a.x, y0 = a.y;
-  for (let i = 0; i < 25; i++) b.update(1 / 60); // 0.42 s: still standing
+  for (let i = 0; i < 10; i++) b.update(1 / 60); // 0.17 s: still standing
   assert.ok(Math.hypot(a.x - x0, a.y - y0) < 0.5, 'the ant has not moved during the pause');
-  for (let i = 0; i < 20; i++) b.update(1 / 60); // past 0.5 s: walking again
+  for (let i = 0; i < 16; i++) b.update(1 / 60); // past 0.25 s: walking again
   assert.ok(Math.hypot(a.x - x0, a.y - y0) > 0.5, 'the ant leaves after the pause');
   assert.equal(b.events.filter((e) => e.type === 'pickup').length, 1);
 });

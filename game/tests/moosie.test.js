@@ -166,8 +166,8 @@ test('Upgrades L2 Big Appetite, L3 Sticky Tongue, L4 Sugar Rush, L5 Cookie Black
   assert.equal(boss.d, bossD0, 'vortex does NOT pull boss');
   assert.ok(tw5.vortexCd > 15, 'vortex cooldown set to 20s');
 
-  // L6 keeps the L5 Swallow and does not invent a 6th ability
-  assert.equal(towerStat('moosie', 'swallowMul', 6, 1), towerStat('moosie', 'swallowMul', 5, 1));
+  // L6 Swallow 5x (4x * 1.25)
+  assert.ok(Math.abs(towerStat('moosie', 'swallowMul', 6, 1) - 5) < 0.01);
 });
 
 test('Moosie is obtainable via packs/prizes, not coin shop unlock', () => {

@@ -95,7 +95,7 @@ test('SH1: a special card is exactly 5 percent and pity never forces one', () =>
   assert.ok(!/sure in/.test(src('game.js')), 'no pity hint');
 });
 
-test('Must 9: World 2 gate = 18 stars', () => { assert.equal(TJ.worlds[1].unlock.minStarsInWorld, 18); });
+test('Must 9: World 2 gate = 12 stars', () => { assert.equal(TJ.worlds[1].unlock.minStarsInWorld, 12); });
 
 test('Must 6: pack reveal for ALL packs (paid + free), skippable, no toast / NEW CARD queue for packs', () => {
   const g = src('game.js');

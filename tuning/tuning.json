@@ -862,7 +862,7 @@
           "swallowMul": 1.333333
         },
         {
-          "swallowMul": 1
+          "swallowMul": 1.25
         }
       ],
       "cardUpgrades": [
@@ -1312,7 +1312,7 @@
       "levels": 10,
       "unlock": {
         "allLevelsWonInWorld": 1,
-        "minStarsInWorld": 18
+        "minStarsInWorld": 12
       },
       "cardLevelCap": 5,
       "coinMul": 1

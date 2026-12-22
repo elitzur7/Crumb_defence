@@ -135,7 +135,7 @@ export function grantBooster(save, id, count = 1) {
 const q5 = (x) => 5 * Math.ceil(x / 5 - 1e-9);
 export function diamondQuote(kind, world = 1) {
   const f = Math.pow(1.04, Math.max(1, world) - 1);
-  if (kind === 'battle') return q5(25 * f);
+  if (kind === 'battle') return q5(30 * f);
   if (kind === 'shop') return q5(20 * f);
   if (kind === 'crumbs') return q5(15 * f);
   return Math.ceil(2 * f - 1e-9);
@@ -240,7 +240,7 @@ export function claimZapperGift(save, rng = Math.random) {
   save.onboard.zapperGift = 'done';
   return { got, zapper: z, zapperOwned };
 }
-// v0.4 item 9: every booster costs a fixed 15 diamonds in the shop (was 30 coins).
+// v0.8.12: every booster costs 20 diamonds in the shop at World 1 (later worlds follow the diamond ladder).
 export function buyBonus(save, type) {
   const price = diamondQuote('shop', highestWorld(save));
   if ((save.diamonds || 0) < price) return false;
@@ -280,7 +280,7 @@ export function consumeBonus(save, type) {
 }
 
 export function unlockedCards(save) { return C.ALL_CARDS.filter((id) => save.cards[id].unlocked); }
-// v0.5 item 14: the first level of world w > 1 needs EVERY level of world w-1 won AND >= minStarsInWorld stars there (v0.7: 18 of 30, tuning.json worlds[1].unlock).
+// v0.5 item 14: the first level of world w > 1 needs EVERY level of world w-1 won AND >= minStarsInWorld stars there (v0.8.12: World 2 needs 12 of 30, tuning.json worlds[1].unlock).
 export function worldStars(save, w) { let s = 0; C.LEVELS.forEach((L, i) => { if (L.world === w) s += (save.levels[i] && save.levels[i].stars) || 0; }); return s; }
 export function worldCleared(save, w) { return C.LEVELS.every((L, i) => L.world !== w || (save.levels[i] && save.levels[i].cleared)); }
 // v0.7.6 E2: the highest world the player has unlocked (the calendar coin prizes scale with it)
@@ -318,9 +318,10 @@ export function levelUnlocked(save, i) {
 }
 export function cardLevels(save) { const o = {}; for (const id of C.ALL_CARDS) o[id] = Math.max(1, save.cards[id].level); return o; }
 
-// Coins earned for a battle (pure). Win: food left + ants killed (+ level, first clear) + time survived.
-// v0.6 item 1: time = floor(battle seconds / 3), its own line. Loss: ants killed + time survived, capped TOGETHER at lossCap (15).
+// Coins earned for a battle (pure). v0.8.12: Kill Reward = floor(sum of max HP of eliminated ants / 100).
+// Win: Kill Reward + first clear (+ star rewards and daily bonus in applyBattleResult). Loss: Kill Reward only.
 export function timeCoins(time, E = C.ECONOMY) { return 0; } // v0.8.6 EX1: time is not a coin line
+export function killRewardCoins(killHp = 0) { return Math.floor(Math.max(0, Number(killHp) || 0) / 100); }
 // v0.8.6.1: 3.2 made a World 7 clear pay about 300,000 coins (600,000 in two or three battles).
 // 1.55 keeps World 1 the same and brings a World 7 first clear down to a few thousand.
 export const COIN_GROWTH = 1.55;
@@ -344,17 +345,14 @@ export const TREF_S = 48; // fallback seconds when a level has no measured clear
 export const TREF = [87.5,78.3,90,172.3,186.5,153.2,258.7,187.6,198.5,526.6,129.7,168.9,129.8,182.5,157.5,161.3,262.1,183.2,265.2,371.9,129.2,178,176.4,192.4,259.8,149,227.7,433,305,422.9,130.6,193.7,179.4,249.4,184.6,158.1,209,296.2,257.3,351.5,136.1,163,238.8,257.7,173.1,294.1,197.4,286.1,192.2,302,140.9,174.5,196.4,273.1,181,169.9,203.4,286.1,190.2,354.3,131.9,177,203.3,217.6,168.9,180.1,170,250.9,192.9,344,138.8,169.4,216.8,309.2,167,206,201.5,309.3,198.4,336.9];
 export function trefSeconds(levelIndex) { return TREF[levelIndex] || TREF_S; }
 export function replayBase(levelIndex, killPower = WIN_COINS.powerHi) { return levelFactor(levelIndex) * winBase(killPower); } // the victory pay for a given kill strength (default: the top of the 10-20 band)
-export function battleCoins(result, { levelIndex = 0, firstClear = false, progress = 0, killPower = 0 } = {}) {
+export function battleCoins(result, { levelIndex = 0, firstClear = false, progress = 0, killPower = 0, killHp = 0 } = {}) {
   const F = levelFactor(levelIndex);
+  const kill = killRewardCoins(killHp);
   if (result === 'win') {
-    const replay = Math.round(F * winBase(killPower));
     const clear = firstClear ? Math.round(FIRST_CLEAR_COINS * F) : 0;
-    return { total: replay + clear, parts: { replay, firstClear: clear, base: replay } };
+    return { total: kill + clear, parts: { kill, firstClear: clear, replay: kill, base: kill } };
   }
-  // a loss pays about a quarter to a third of a victory, scaled by how far the battle got (no cap)
-  const p = Math.max(0, Math.min(1, progress || 0));
-  const loss = Math.round(F * winBase(killPower) * p / 3.5);
-  return { total: loss, parts: { progress: loss } };
+  return { total: kill, parts: { kill } };
 }
 // Pick and grant a Perfect-level prize (cards or a booster). Only called for perfect wins.
 export function grantPerfectPrize(save, rng = Math.random, table = C.ECONOMY.perfectPrizes, { noBooster = false } = {}) {
@@ -396,7 +394,7 @@ export function applyBattleResult(save, levelIndex, result, stars, info = {}, rn
     const lv = save.levels[levelIndex];
     out.firstClear = !lv.cleared;
     const lvW = C.WORLDS.find((x) => x.id === C.worldOf(levelIndex));
-    const c = battleCoins('win', { levelIndex, firstClear: out.firstClear, killPower: info.killPower || 0 });
+    const c = battleCoins('win', { levelIndex, firstClear: out.firstClear, killPower: info.killPower || 0, killHp: info.killHp || 0 });
     out.coins = c.total; out.parts = c.parts;
     // v0.7.6 E1: first-time star coins. The stored `stars` of an existing save count as already paid (no retroactive grant, nothing is paid on load).
     // A jump 1 -> 3 stars pays both steps; a repeat pays nothing.
@@ -428,7 +426,7 @@ export function applyBattleResult(save, levelIndex, result, stars, info = {}, rn
     save.onboard = save.onboard || newOnboardState();
     if (levelIndex === ZAPPER_STAGE && out.firstClear && save.onboard.zapperGift === 'none') { save.onboard.zapperGift = 'pending'; out.zapperGift = true; }
   } else {
-    const c = battleCoins('lose', { levelIndex, progress: info.progress || 0, killPower: info.killPower || 0 });
+    const c = battleCoins('lose', { levelIndex, progress: info.progress || 0, killPower: info.killPower || 0, killHp: info.killHp || 0 });
     out.coins = c.total; out.parts = c.parts;
   }
   save.coins += out.coins;

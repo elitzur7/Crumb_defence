@@ -107,14 +107,14 @@ test('UC1: the prep screen no longer tells the player a card acts as a lower lev
   const g = src('game.js');
   assert.doesNotMatch(g, /acts as L\$\{capW\} in this world/);
 });
-test('EX1: win coins come from the level factor, not coinMul', () => {
-  const one = M.battleCoins('win', { levelIndex: 4, stars: 1, firstClear: true });
-  assert.equal(one.parts.replay, Math.round(M.replayBase(4, 0)));
+test('EX1: win coins come from Kill Reward plus first clear, not coinMul', () => {
+  const one = M.battleCoins('win', { levelIndex: 4, stars: 1, firstClear: true, killHp: 900 });
+  assert.equal(one.parts.kill, 9);
   assert.equal(one.parts.firstClear, Math.round(100 * M.levelFactor(4)));
-  assert.equal(M.battleCoins('win', { levelIndex: 4, stars: 3 }).total, Math.round(M.replayBase(4, 0)), 'stars do not change the victory pay');
+  assert.equal(M.battleCoins('win', { levelIndex: 4, stars: 3, killHp: 900 }).total, 9, 'stars do not change the Kill Reward');
 });
-test('unchanged: unlock prices (100 / 200 / 400 tiers) and the W2 gate (18 stars)', () => {
+test('unchanged: unlock prices (100 / 200 / 400 tiers) and the W2 gate (12 stars)', () => {
   const p = Object.fromEntries(C.ALL_CARDS.map((id) => [id, M.unlockPrice(id)]));
   assert.deepEqual(p, { slingshot: 200, spray: 200, sound: 100, ball: 200, fan: 200, pheromone: 100, lizard: 200, laser: 400, zapper: 200, glue: 200, gate: 200, lava: 100, tractor: 400, moosie: 200 });
-  assert.equal(C.WORLDS[1].unlock.minStarsInWorld, 18);
+  assert.equal(C.WORLDS[1].unlock.minStarsInWorld, 12);
 });
