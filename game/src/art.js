@@ -189,7 +189,8 @@ export function starShape(ctx, x, y, r, fill, lw = 2) { candyStar(ctx, x, y, r, 
 
 // ---------------- ANTS (chibi, side/3-4 view, facing right) ----------------
 // Warm caramel palette, big heads, glossy eyes, thick clean outlines.
-export const ANT_COL = { small: '#f8b05b', worker: '#f58f36', big: '#de6f2a', gasmask: '#f58f36', armored: '#e98031', flyer: '#f9a655', queen: '#fa7171', queen2: '#b17cfa', sprinter: '#f58f36', heavy: '#be5022', greasy: '#f3972e', mama: '#de6b36', queen3: '#eeaa46', nurse: '#f79872', queen4: '#f990ab', glazed: '#f6c271', queen5: '#ed5a89', drone: '#ed9f2b', queen6: '#ce7625', shieldbearer: '#7b52dc', queen7: '#d046df', sugarcube: '#efe6ff', queen8: '#7ec8e8', dropcarrier: '#f0c36a', crate: '#e0a060' }; // v0.8.5 ANT5a vivid hexes
+export const ANT_COL = { small: '#f8b05b', worker: '#f58f36', big: '#de6f2a', gasmask: '#f58f36', armored: '#e98031', flyer: '#f9a655', queen: '#fa7171', queen2: '#b17cfa', sprinter: '#f58f36', heavy: '#be5022', greasy: '#f3972e', mama: '#de6b36', queen3: '#eeaa46', nurse: '#f79872', queen4: '#f990ab', glazed: '#f6c271', queen5: '#ed5a89', drone: '#ed9f2b', queen6: '#ce7625', shieldbearer: '#7b52dc', queen7: '#d046df', sugarcube: '#efe6ff', queen8: '#7ec8e8', dropcarrier: '#f0c36a', crate: '#e0a060', black_small: '#3a3544', black_worker: '#2a2632', black_flyer: '#322e3c' }; // v0.8.5 ANT5a vivid hexes; v0.8.13 charcoal black variants
+const BLACK_RIM = '#f4efe4'; // cream rim so charcoal bodies stay readable on every trail
 const ALW = 2.4; // ant outline width (v0.3: thinner = softer)
 export const PLAY_ANT_SCALE = 0.72; // v0.8.5 ANT4: play-field draw scale only. Book, prep and result stay full size.
 let _play = null;
@@ -206,6 +207,7 @@ function playSegment(ctx, x, y, rx, ry, col) {
   ctx.restore();
   ctx.beginPath(); ctx.ellipse(x, y, rx * 0.92, ry * 0.92, 0, Math.PI * 0.02, Math.PI * 0.52);
   ctx.save(); ctx.lineWidth = 1.2; ctx.strokeStyle = shade(col, -0.32); ctx.globalAlpha = 0.35; ctx.stroke(); ctx.restore();
+  if (_play && _play.rim) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.lineWidth = 1.7; ctx.strokeStyle = _play.rim; ctx.stroke(); }
 }
 function playEye(ctx, x, y, rx, ry) {
   ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fillStyle = '#fffdf8'; ctx.fill();
@@ -214,7 +216,7 @@ function playEye(ctx, x, y, rx, ry) {
 }
 function softBlob(ctx, x, y, rx, ry, col, lw = ALW, gloss = 1) {
   if (_play) { playSegment(ctx, x, y, rx, ry, col); return; }
-  drawGlossyBlob(ctx, x, y, rx, ry, col, { lw, gloss });
+  drawGlossyBlob(ctx, x, y, rx, ry, col, { lw, gloss, line: _rim || undefined });
 }
 // v0.8.0 bead eye: a tall dark oval, a big upper-left highlight + a small lower-right one. mood: '' | 'hurt' (> <) | 'dizzy' (spiral) | 'cheer' (^ ^)
 function glossyEye(ctx, x, y, rx, ry, blink, mood = '', side = 1) {
@@ -254,7 +256,8 @@ function sneaker(ctx, x, y, far) {
   ctx.beginPath(); ctx.moveTo(x - 0.8, y + 0.4); ctx.lineTo(x + 2.4, y + 0.1); ctx.lineWidth = 1.1; ctx.strokeStyle = '#ff5a6e'; ctx.stroke();
 }
 // v0.7: the small variants wear their parent's look (gas mask / knight armour / wings) on the small body
-const ANT_LOOK = { small_gasmask: 'gasmask', small_armed: 'armored', small_fly: 'flyer' };
+const ANT_LOOK = { small_gasmask: 'gasmask', small_armed: 'armored', small_fly: 'flyer', black_small: 'small', black_worker: 'worker', black_flyer: 'flyer' };
+let _rim = null;
 // v0.7.9: a medical plus (a SHAPE, never a colour-only cue): 12-point cross, half-length s, arm width s*0.62
 export function plusShape(ctx, x, y, s, fill, lw = 1.5) {
   const a = s * 0.31, t = s;
@@ -265,11 +268,13 @@ export function plusShape(ctx, x, y, s, fill, lw = 1.5) {
 export function drawAnt(ctx, type, phase = 0, opt = {}) {
   const S = C.ANTS[type].size;
   const LW = Math.min(3, Math.max(1.8, 2.2 * S)) / S; // v0.8.1 F6: the ant outline is 1.8-3 px on screen at every ant size (was a fixed 2.4 in ant space)
+  const orig = type, black = orig === 'black_small' || orig === 'black_worker' || orig === 'black_flyer';
   type = ANT_LOOK[type] || type;
-  const hue = opt.hue || 0;
-  const col0 = ANT_COL[type];
+  const hue = black ? 0 : (opt.hue || 0);
+  const col0 = ANT_COL[orig] || ANT_COL[type];
   const col = hue ? mixHex(col0, hue > 0 ? '#ffe0b0' : '#ffc0cc', Math.min(0.22, Math.abs(hue) / 28)) : col0;
-  const legCol = shade(col, -0.18), farCol = shade(col, -0.32);
+  const legCol = black ? '#6d6878' : shade(col, -0.18), farCol = black ? '#524e5c' : shade(col, -0.32);
+  _rim = black ? BLACK_RIM : null;
   const P = phase * Math.PI * 2;
   const step = Math.sin(P) * (opt.play ? 0.85 * 0.9 : 1); // play walk is 0.9 of the v0.8.4 play step
   const hop = Math.abs(Math.sin(P)) * (opt.play ? 0.75 : 1);
@@ -287,16 +292,16 @@ export function drawAnt(ctx, type, phase = 0, opt = {}) {
   if (opt.play) ctx.scale(PLAY_ANT_SCALE, PLAY_ANT_SCALE);
   if (type === 'dropcarrier') ctx.scale(1.6, 1.6);
   if (drone) ctx.scale(1.15, 1.15); // v0.8.2 PP2: 1.15x the flyer's body scale
-  _play = opt.play ? { col } : null;
+  _play = opt.play ? { col, rim: black ? BLACK_RIM : null } : null;
   const _stroke = ctx.stroke;
   if (opt.play) ctx.stroke = function () {
     const ss = ctx.strokeStyle;
     if (ss !== INK && ss !== '#523c4b') { _stroke.call(ctx); return; }
     const lw = ctx.lineWidth, al = ctx.globalAlpha;
-    ctx.strokeStyle = shade(col, -0.22); ctx.globalAlpha = al * 0.5; ctx.lineWidth = 1; _stroke.call(ctx);
+    ctx.strokeStyle = black ? BLACK_RIM : shade(col, -0.22); ctx.globalAlpha = black ? al * 0.9 : al * 0.5; ctx.lineWidth = black ? 1.4 : 1; _stroke.call(ctx);
     ctx.strokeStyle = ss; ctx.globalAlpha = al; ctx.lineWidth = lw;
   };
-  const endAnt = () => { ctx.stroke = _stroke; _play = null; ctx.restore(); };
+  const endAnt = () => { ctx.stroke = _stroke; _play = null; _rim = null; ctx.restore(); };
   if (opt.play) { const bodyLen = queen ? 46 : big ? 42 : 36; if (!flying) shadow(ctx, 0, 8.5, 0.55 * bodyLen, 2.6, 0.20); else shadow(ctx, 0, 16, 0.42 * bodyLen, 2.4, 0.16); }
   else if (C.ART81) { if (!flying) shadow(ctx, 0, 10.5, 15 - hop * 2, 4, 0.22); else shadow(ctx, 0, 24, 11 * (1 - 0.1 * hop), 3.3 * (1 - 0.1 * hop), 0.15); }
   else if (!flying) shadow(ctx, 0, 10.5, 15 - hop * 2, 4, 0.2); else shadow(ctx, 0, 21, 10, 3, 0.13);
@@ -429,6 +434,10 @@ export function drawAnt(ctx, type, phase = 0, opt = {}) {
   }
   softBlob(ctx, hx, hy, hr, hr * 0.92, col, LW);
   if (flying && C.ART81) { ctx.beginPath(); ctx.ellipse(hx - 2, hy - 2, hr * 0.72, hr * 0.5, -0.4, Math.PI * 1.05, Math.PI * 1.7); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke(); }
+  if (black) { // crisp highlight so the charcoal body stays distinct from the trail
+    ctx.beginPath(); ctx.ellipse(hx - 3.2, hy - 4.4, 3.4, 1.6, -0.5, 0, 7); ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-12.5, -3.2, 3.6, 1.5, -0.4, 0, 7); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+  }
 
   // ---- face
   const e1x = hx + 0.2, e2x = hx + 8.6, ey = hy + 1.6;

@@ -31,8 +31,8 @@ test('items 12+13: every stage has 30-50% fewer waves; stage count unchanged', (
 // v0.7.4 P2: the loosened 0.42-0.65 ratio bound is replaced by a GOLDEN table (ants per level from generateWaves; the tuning mixes are unchanged since v0.7.3).
 // Any change to a level's wave mix or count now has to update this table on purpose. Ratios to v0.3 for levels 1-10 stay in the message (about half, 0.46-0.62).
 const GOLDEN_ANTS = [53, 58, 100, 105, 102, 161, 151, 209, 290, 244, 126, 105, 128, 114, 179, 151, 181, 258, 302, 245,
-  85, 111, 138, 123, 125, 103, 146, 149, 173, 191, // v0.7.7: world 3 (L21-L30)
-  89, 121, 99, 112, 110, 89, 155, 132, 192, 172]; // v0.8.6: L33 and L36 trade a flying-scout group for one drop carrier
+  85, 111, 139, 123, 127, 104, 146, 149, 173, 191, // v0.8.13: L23 +1 black worker, L25 +2 black scouts, L26 +1 black flyer
+  92, 124, 99, 112, 110, 89, 155, 132, 192, 172]; // v0.8.13: L31 +3 black ants, L32 +3 black workers
 test('item 12 (golden table, v0.7.4 P2): the number of ants in each of the 40 levels is exactly the golden table', () => {
   assert.equal(C.LEVELS.length, 80); // v0.8.5: + World 8 (ant counts stay out of the v0.7.4 golden table)
   C.LEVELS.slice(0, 40).forEach((L, i) => {
@@ -63,9 +63,9 @@ test('items 14/20: four body sizes - small, regular, large, queen (largest); arm
   const Z = C.ANT_SIZES; const sizes = new Set(Object.values(C.ANTS).map((a) => a.size));
   assert.deepEqual([...sizes].sort(), Object.values(Z).sort());
   assert.ok(Z.small < Z.regular && Z.regular < Z.large && Z.large < Z.queen);
-  for (const t of ['worker', 'armored', 'gasmask', 'flyer', 'sprinter']) assert.equal(C.ANTS[t].size, Z.regular, t);
+  for (const t of ['worker', 'armored', 'gasmask', 'flyer', 'sprinter', 'black_worker', 'black_flyer']) assert.equal(C.ANTS[t].size, Z.regular, t);
   for (const t of ['big', 'heavy']) assert.equal(C.ANTS[t].size, Z.large, t);
-  assert.equal(C.ANTS.small.size, Z.small); assert.equal(C.ANTS.queen.size, Z.queen);
+  assert.equal(C.ANTS.small.size, Z.small); assert.equal(C.ANTS.black_small.size, Z.small); assert.equal(C.ANTS.queen.size, Z.queen);
   assert.ok(Z.large <= 1.2, 'large shrunk (was 1.35)');
   assert.equal(Z.queen, 2.1, 'queen size kept');
 });

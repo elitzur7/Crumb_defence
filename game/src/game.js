@@ -2023,15 +2023,15 @@ function drawAntObj(a, ghost = false) {
   const p = b.route(a).at(a.d);
   if (Math.abs(p.dx) > 0.3) a._face = (p.dx * (a.dir || 1)) >= 0 ? 1 : -1;
   const face = a._face ?? 1;
-  const speedK = a.type === 'small' ? 2.2 : a.type === 'sprinter' ? 2.4 : a.type === 'queen' ? 0.6 : a.type === 'big' ? 1 : a.type === 'heavy' ? 0.9 : 1.5;
+  const speedK = a.type === 'small' || a.type === 'black_small' ? 2.2 : a.type === 'sprinter' ? 2.4 : a.type === 'queen' ? 0.6 : a.type === 'big' ? 1 : a.type === 'heavy' ? 0.9 : 1.5;
   // walk cycle while moving; idle breathing (frame 0 + gentle squash) while stuck, staggered or frozen
   const still = frozen || a.stunT > 0;
   const fr = still ? 0 : Math.floor(((b.time + a.id * 0.37) * speedK * A.ANT_FRAMES)) % A.ANT_FRAMES;
   const H = C.ANTS[a.type].heal, spent = !!H && (frozen || a.healCd > 0); // v0.7.9: a recharging / frozen nurse wears the grey cap
   const mood = spent ? 'g' : (a.hitFlash > 0.02 && !reducedMotion()) ? 'h' : a.stunT > 0 ? 'd' : ''; // v0.8.0: hurt face (> <) on a hit, dizzy face while stunned (baked lazily per type/frame)
   const droneFx = C.ART81 && a.type === 'drone' && !reducedMotion() && !still; // v0.8.3 PP3: a Drone's wings flutter between two poses at 14 Hz and it hovers +-2 px at 1.6 Hz (reduced motion: still pose)
-  const vary = a.type === 'worker' || a.type === 'small' || a.type === 'flyer'; // v0.8.4 G14: hue and size only on these three. Queens, the shield bearer, and status types stay fixed.
-  const hue = vary ? ((a.id * 17) % 11) - 5 : 0; // v0.8.5 G14b: hue ±5 after the vivid colours
+  const vary = a.type === 'worker' || a.type === 'small' || a.type === 'flyer' || a.type === 'black_worker' || a.type === 'black_small' || a.type === 'black_flyer'; // v0.8.4 G14: hue and size only on the basic ants and their black variants.
+  const hue = vary && !String(a.type).startsWith('black_') ? ((a.id * 17) % 11) - 5 : 0; // v0.8.5 G14b: hue ±5 after the vivid colours. Black variants stay charcoal.
   const jit = vary ? 0.97 + ((a.id * 13) % 5) * 0.02 : 1; // 0.97–1.05 on top of PLAY_ANT_SCALE
   const spr = A.antSprite(a.type, droneFx ? (Math.floor((b.time + a.id * 0.037) * 14) % 2 ? 3 : 9) : fr, a.carrying > 0, pxRatio, mood, { play: true, hue });
   const breathe = still ? 1 + Math.sin(S.t * 5 + a.id) * 0.035 : 1;
@@ -2905,12 +2905,13 @@ function renderAntBook() {
   const sel = S.antBookSel && met.has(S.antBookSel) ? S.antBookSel : null;
   if (!sel) {
     plainText(`Met ${keys.filter((k) => met.has(k)).length}/${keys.length}. Tap an ant for details.`, 200, 70, 12, '#7a5a6a', 'center', '700');
+    const colsN = 4, rowsN = Math.ceil(keys.length / colsN), rowH = Math.min(92, Math.floor((648 - 82) / rowsN)), cardH = rowH - 6;
     keys.forEach((t, k) => {
-      const col = k % 4, row = Math.floor(k / 4), x = 24 + col * 88, y = 86 + row * 92, w = 80, h = 84, D = C.ANTS[t], m = met.has(t);
+      const col = k % colsN, row = Math.floor(k / colsN), x = 24 + col * 88, y = 82 + row * rowH, w = 80, h = cardH, D = C.ANTS[t], m = met.has(t);
       A.rr(ctx, x, y, w, h, 12); ctx.fillStyle = m ? '#fff' : '#efe3de'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = A.INK; ctx.stroke();
       const nm = m ? antLabelLines(D.name.replace(' Ant', ''), w) : null, two = !!nm && nm.length > 1; // v0.8.3 F8: a long name wraps at the space, the label block rises 12 px, never an ellipsis
-      ctx.save(); A.rr(ctx, x + 2, y + 2, w - 4, h - 26 - (two ? 12 : 0), 10); ctx.clip(); ctx.translate(x + w / 2, y + 40 - (two ? 6 : 0)); const sz = Math.min(1, 1.3 / D.size); ctx.scale(0.82 * sz, 0.82 * sz); if (m) A.drawAnt(ctx, t, (S.t * 1.3) % 1); else { ctx.globalAlpha = 0.35; A.drawAnt(ctx, t, 0); ctx.globalAlpha = 0.78; ctx.fillStyle = '#efe3de'; ctx.fillRect(-26, -26, 52, 52); } ctx.restore();
-      if (m) { nm.forEach((ln, i) => fitText(ln, x + w / 2, y + 70 - (two ? 12 : 0) + (two ? i * 12 : 0), w - 8, 12, '#7a4a5e')); if (__TEST_HOOKS__) { (window.__abLabels ||= {})[t] = nm.map((ln) => { ctx.font = `bold ${fitSize(ln, w - 8, 12, 'bold')}px ${A.FONT}`; return [ln, +ctx.measureText(ln).width.toFixed(1), w]; }); } } else plainText('???', x + w / 2, y + 70, 13, '#b9a6b2', 'center', '800');
+      ctx.save(); A.rr(ctx, x + 2, y + 2, w - 4, h - 26 - (two ? 12 : 0), 10); ctx.clip(); ctx.translate(x + w / 2, y + Math.min(40, h * 0.48) - (two ? 6 : 0)); const sz = Math.min(1, 1.3 / D.size); ctx.scale(0.82 * sz, 0.82 * sz); if (m) A.drawAnt(ctx, t, (S.t * 1.3) % 1); else { ctx.globalAlpha = 0.35; A.drawAnt(ctx, t, 0); ctx.globalAlpha = 0.78; ctx.fillStyle = '#efe3de'; ctx.fillRect(-26, -26, 52, 52); } ctx.restore();
+      if (m) { nm.forEach((ln, i) => fitText(ln, x + w / 2, y + h - 14 - (two ? 12 : 0) + (two ? i * 12 : 0), w - 8, 12, '#7a4a5e')); if (__TEST_HOOKS__) { (window.__abLabels ||= {})[t] = nm.map((ln) => { ctx.font = `bold ${fitSize(ln, w - 8, 12, 'bold')}px ${A.FONT}`; return [ln, +ctx.measureText(ln).width.toFixed(1), w]; }); } } else plainText('???', x + w / 2, y + h - 14, 13, '#b9a6b2', 'center', '800');
       if (m) button('ab' + t, x, y, w, h, () => { S.antBookSel = t; sfx('tap'); });
     });
   } else {
