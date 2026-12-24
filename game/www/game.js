@@ -1292,6 +1292,37 @@ var tuning_default = {
       crumbs: 0,
       rarity: "common",
       flying: !1
+    },
+    black_small: {
+      hp: 6,
+      speed: 90,
+      armor: 0,
+      steal: 0.9,
+      weight: 1.2,
+      size: "small",
+      crumbs: 1,
+      rarity: "uncommon"
+    },
+    black_worker: {
+      hp: 30,
+      speed: 60,
+      armor: 0,
+      steal: 0.9,
+      weight: 1,
+      size: "regular",
+      crumbs: 1,
+      rarity: "uncommon"
+    },
+    black_flyer: {
+      hp: 18,
+      speed: 93,
+      armor: 0,
+      steal: 0.9,
+      weight: 1.3,
+      size: "regular",
+      crumbs: 2,
+      rarity: "uncommon",
+      flying: !0
     }
   },
   worlds: [
@@ -2537,6 +2568,12 @@ var tuning_default = {
             count: 8,
             interval: 0.9,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 1,
+            interval: 1,
+            delay: 1.4
           }
         ]
       ]
@@ -2805,6 +2842,12 @@ var tuning_default = {
             count: 12,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 1,
+            interval: 0.4,
+            delay: 1.3
           }
         ],
         [
@@ -2825,6 +2868,12 @@ var tuning_default = {
             count: 8,
             interval: 0.9,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 1,
+            interval: 0.4,
+            delay: 1.3
           }
         ]
       ]
@@ -2937,6 +2986,12 @@ var tuning_default = {
             count: 6,
             interval: 0.9,
             delay: 1
+          },
+          {
+            type: "black_flyer",
+            count: 1,
+            interval: 0.7,
+            delay: 1.2
           }
         ]
       ]
@@ -3793,6 +3848,18 @@ var tuning_default = {
             count: 4,
             interval: 0.8,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 2,
+            interval: 0.4,
+            delay: 1.2
+          },
+          {
+            type: "black_worker",
+            count: 1,
+            interval: 1,
+            delay: 0.8
           }
         ]
       ]
@@ -3937,6 +4004,12 @@ var tuning_default = {
             count: 8,
             interval: 0.9,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 3,
+            interval: 0.9,
+            delay: 1.2
           }
         ]
       ]
@@ -5471,6 +5544,12 @@ var tuning_default = {
             count: 4,
             interval: 0.8,
             delay: 1
+          },
+          {
+            type: "black_flyer",
+            count: 4,
+            interval: 0.7,
+            delay: 1.1
           }
         ]
       ]
@@ -5599,6 +5678,12 @@ var tuning_default = {
             count: 10,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 4,
+            interval: 0.85,
+            delay: 1.1
           }
         ]
       ]
@@ -7017,6 +7102,12 @@ var tuning_default = {
             count: 4,
             interval: 0.8,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 5,
+            interval: 0.38,
+            delay: 1.1
           }
         ]
       ]
@@ -7145,6 +7236,12 @@ var tuning_default = {
             count: 10,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 5,
+            interval: 0.85,
+            delay: 1.1
           }
         ]
       ]
@@ -8559,6 +8656,18 @@ var tuning_default = {
             count: 4,
             interval: 0.8,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 3,
+            interval: 0.38,
+            delay: 1
+          },
+          {
+            type: "black_flyer",
+            count: 3,
+            interval: 0.7,
+            delay: 0.8
           }
         ]
       ]
@@ -8689,6 +8798,12 @@ var tuning_default = {
             count: 10,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 5,
+            interval: 0.85,
+            delay: 1.1
           }
         ]
       ]
@@ -8993,6 +9108,12 @@ var tuning_default = {
             count: 10,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 5,
+            interval: 0.38,
+            delay: 1.1
           }
         ]
       ]
@@ -9161,6 +9282,12 @@ var tuning_default = {
             count: 12,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 5,
+            interval: 0.85,
+            delay: 1.1
           }
         ]
       ]
@@ -10083,6 +10210,12 @@ var tuning_default = {
             count: 4,
             interval: 0.8,
             delay: 1
+          },
+          {
+            type: "black_flyer",
+            count: 6,
+            interval: 0.65,
+            delay: 1
           }
         ]
       ]
@@ -10210,6 +10343,12 @@ var tuning_default = {
             type: "small",
             count: 10,
             interval: 0.45,
+            delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 6,
+            interval: 0.8,
             delay: 1
           }
         ]
@@ -10515,6 +10654,12 @@ var tuning_default = {
             count: 10,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 6,
+            interval: 0.36,
+            delay: 1
           }
         ]
       ]
@@ -10682,6 +10827,12 @@ var tuning_default = {
             type: "small",
             count: 12,
             interval: 0.45,
+            delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 6,
+            interval: 0.8,
             delay: 1
           }
         ]
@@ -13462,7 +13613,7 @@ var AIR_COUNTERS = ["laser", "zapper"], TARGET_MODE_TEXT = {
   lizard: { carrier: "Targets ants carrying food first, then fewest HP left; chews after kills.", healer: "Targets healer ants first, then fewest HP left; chews after kills.", strong: "Targets the toughest ant first; chews after kills. For queen levels." },
   laser: { carrier: "Aims at ants carrying food first, then fewest HP. Heat: +12% per hit on the same ant.", healer: "Aims at healer ants first, then fewest HP. Heat: +12% per hit on the same ant.", strong: "Aims at the toughest ant first. Heat: +12% per hit. For queen levels." },
   zapper: { carrier: "First zap: food carriers first, then fewest HP. Chains to the nearest flyers (60% each jump).", healer: "First zap: healer flyers first, then fewest HP. Chains to the nearest flyers (60% each jump).", strong: "First zap: the toughest flyer first. Chains to the nearest flyers. For queen levels." }
-}, HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }, ART81 = !0, VERSION = "0.8.12", TEST_GRANTS = !0, MARBLE_R = 13, ANT_SIZES = { ...tuning_default.antSizes }, ANT_TEXT = {
+}, HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }, ART81 = !0, VERSION = "0.8.13", TEST_GRANTS = !0, MARBLE_R = 13, ANT_SIZES = { ...tuning_default.antSizes }, ANT_TEXT = {
   small: { name: "Scout Ant", desc: "Tiny, fast, comes in swarms.", intro: "Tiny and fast. They come in swarms." },
   worker: { name: "Worker Ant", desc: "The regular. Hard hat included.", intro: "The regular ant. Easy to stop." },
   big: { name: "Big Ant", desc: "Slow, chunky, a bit of armor.", intro: "Slow and chunky, with a bit of armour." },
@@ -13496,7 +13647,11 @@ var AIR_COUNTERS = ["laser", "zapper"], TARGET_MODE_TEXT = {
   queen8: { name: "Frosting Queen", desc: "BOSS of world 8. Walks and calls a Drone, then a Sugar Cube, every 13 seconds. Takes 50 of the cupcake.", intro: "Frosting Queen: Drone, then Sugar Cube, every 13 seconds." },
   dropcarrier: { name: "Drop Carrier", desc: "Flies over the trail and drops a crate of workers. Laser or Zapper can stop it first.", intro: "Drop Carrier: shoot it down before the crate opens." },
   crate: { name: "Supply Crate", desc: "A dropped crate. Break it before the workers climb out.", intro: "Supply Crate: break it before the workers climb out." },
-  queen4: { name: "Sundae Queen", desc: "BOSS of world 4. Calls a nurse every 9 seconds, and the nurses heal her. Takes 50 of the sundae.", intro: "BOSS. Calls nurses that heal her." }
+  queen4: { name: "Sundae Queen", desc: "BOSS of world 4. Calls a nurse every 9 seconds, and the nurses heal her. Takes 50 of the sundae.", intro: "BOSS. Calls nurses that heal her." },
+  // v0.8.13: black variants of the three basic ants. Same size / steal / fly rules, 1.5x HP and 1.5x speed.
+  black_small: { name: "Black Scout", desc: "A black scout. Faster and tougher than a Scout.", intro: "A black scout. Faster and tougher than a Scout." },
+  black_worker: { name: "Black Worker", desc: "A black worker. Faster and tougher than a Worker.", intro: "A black worker. Faster and tougher than a Worker." },
+  black_flyer: { name: "Black Flyer", desc: "A black flyer. Faster and tougher. Laser or Zapper!", intro: "A black flyer. Faster and tougher. Laser or Zapper!" }
 }, ANT_CARD = {
   glazed: "Glazed Ant \u2014 sweet armor. Its glaze soaks up damage, then grows back. Hit it hard and fast, or use Spray and Bombs.",
   queen5: "Glaze Queen \u2014 shielded, and she keeps sending Glazed Ants. Break her glaze, then finish her.",
@@ -13907,7 +14062,10 @@ var Path = class {
   shieldbearer: 1.2,
   queen7: 1,
   sugarcube: 1.25,
-  queen8: 1
+  queen8: 1,
+  black_small: 0.4,
+  black_worker: 0.85,
+  black_flyer: 0.7
 };
 function generateWaves(levelIndex, levels = LEVELS) {
   let L = levels[levelIndex];
@@ -13922,7 +14080,7 @@ function generateWaves(levelIndex, levels = LEVELS) {
           type = m.type;
           break;
         }
-      let reps = type === "small" || type === "small_gasmask" || type === "small_fly" ? 2 : 1;
+      let reps = type === "small" || type === "small_gasmask" || type === "small_fly" || type === "black_small" ? 2 : 1;
       for (let j = 0; j < reps; j++)
         list.push({ t, type }), t += L.interval * SPACING[type] * (j < reps - 1 ? 0.5 : 1);
     }
@@ -15788,10 +15946,10 @@ function mapNode(ctx2, x, y, i, st, t = 0) {
 function starShape(ctx2, x, y, r, fill, lw = 2) {
   candyStar(ctx2, x, y, r, fill, lw);
 }
-var ANT_COL = { small: "#f8b05b", worker: "#f58f36", big: "#de6f2a", gasmask: "#f58f36", armored: "#e98031", flyer: "#f9a655", queen: "#fa7171", queen2: "#b17cfa", sprinter: "#f58f36", heavy: "#be5022", greasy: "#f3972e", mama: "#de6b36", queen3: "#eeaa46", nurse: "#f79872", queen4: "#f990ab", glazed: "#f6c271", queen5: "#ed5a89", drone: "#ed9f2b", queen6: "#ce7625", shieldbearer: "#7b52dc", queen7: "#d046df", sugarcube: "#efe6ff", queen8: "#7ec8e8", dropcarrier: "#f0c36a", crate: "#e0a060" }, ALW = 2.4, PLAY_ANT_SCALE = 0.72, _play = null;
+var ANT_COL = { small: "#f8b05b", worker: "#f58f36", big: "#de6f2a", gasmask: "#f58f36", armored: "#e98031", flyer: "#f9a655", queen: "#fa7171", queen2: "#b17cfa", sprinter: "#f58f36", heavy: "#be5022", greasy: "#f3972e", mama: "#de6b36", queen3: "#eeaa46", nurse: "#f79872", queen4: "#f990ab", glazed: "#f6c271", queen5: "#ed5a89", drone: "#ed9f2b", queen6: "#ce7625", shieldbearer: "#7b52dc", queen7: "#d046df", sugarcube: "#efe6ff", queen8: "#7ec8e8", dropcarrier: "#f0c36a", crate: "#e0a060", black_small: "#3a3544", black_worker: "#2a2632", black_flyer: "#322e3c" }, BLACK_RIM = "#f4efe4", ALW = 2.4, PLAY_ANT_SCALE = 0.72, _play = null;
 function playSegment(ctx2, x, y, rx, ry, col) {
   let g = ctx2.createRadialGradient(x - rx * 0.35, y - ry * 0.45, Math.max(0.4, Math.min(rx, ry) * 0.05), x, y, Math.max(rx, ry));
-  g.addColorStop(0, shade(col, 0.22)), g.addColorStop(0.45, col), g.addColorStop(0.78, shade(col, -0.14)), g.addColorStop(1, shade(col, -0.28)), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.fillStyle = g, ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.save(), ctx2.globalAlpha *= 0.22, ctx2.lineWidth = 1, ctx2.strokeStyle = shade(col, -0.22), ctx2.stroke(), ctx2.restore(), ctx2.save(), ctx2.translate(x, y), ctx2.beginPath(), ctx2.ellipse(-rx * 0.32, -ry * 0.4, Math.max(1.1, rx * 0.38), Math.max(0.7, ry * 0.22), -0.45, 0, Math.PI * 2), ctx2.fillStyle = "#ffffff", ctx2.globalAlpha = 0.55, ctx2.fill(), ctx2.restore(), ctx2.beginPath(), ctx2.ellipse(x, y, rx * 0.92, ry * 0.92, 0, Math.PI * 0.02, Math.PI * 0.52), ctx2.save(), ctx2.lineWidth = 1.2, ctx2.strokeStyle = shade(col, -0.32), ctx2.globalAlpha = 0.35, ctx2.stroke(), ctx2.restore();
+  g.addColorStop(0, shade(col, 0.22)), g.addColorStop(0.45, col), g.addColorStop(0.78, shade(col, -0.14)), g.addColorStop(1, shade(col, -0.28)), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.fillStyle = g, ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.save(), ctx2.globalAlpha *= 0.22, ctx2.lineWidth = 1, ctx2.strokeStyle = shade(col, -0.22), ctx2.stroke(), ctx2.restore(), ctx2.save(), ctx2.translate(x, y), ctx2.beginPath(), ctx2.ellipse(-rx * 0.32, -ry * 0.4, Math.max(1.1, rx * 0.38), Math.max(0.7, ry * 0.22), -0.45, 0, Math.PI * 2), ctx2.fillStyle = "#ffffff", ctx2.globalAlpha = 0.55, ctx2.fill(), ctx2.restore(), ctx2.beginPath(), ctx2.ellipse(x, y, rx * 0.92, ry * 0.92, 0, Math.PI * 0.02, Math.PI * 0.52), ctx2.save(), ctx2.lineWidth = 1.2, ctx2.strokeStyle = shade(col, -0.32), ctx2.globalAlpha = 0.35, ctx2.stroke(), ctx2.restore(), _play && _play.rim && (ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.lineWidth = 1.7, ctx2.strokeStyle = _play.rim, ctx2.stroke());
 }
 function playEye(ctx2, x, y, rx, ry) {
   ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, 7), ctx2.fillStyle = "#fffdf8", ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(x + rx * 0.12, y + ry * 0.08, rx * 0.55, ry * 0.55, 0, 0, 7), ctx2.fillStyle = "#1a1218", ctx2.fill(), ctx2.beginPath(), ctx2.arc(x - rx * 0.22, y - ry * 0.28, Math.max(0.55, rx * 0.18), 0, 7), ctx2.fillStyle = "#ffffff", ctx2.fill();
@@ -15801,7 +15959,7 @@ function softBlob(ctx2, x, y, rx, ry, col, lw = ALW, gloss = 1) {
     playSegment(ctx2, x, y, rx, ry, col);
     return;
   }
-  drawGlossyBlob(ctx2, x, y, rx, ry, col, { lw, gloss });
+  drawGlossyBlob(ctx2, x, y, rx, ry, col, { lw, gloss, line: _rim || void 0 });
 }
 function glossyEye(ctx2, x, y, rx, ry, blink, mood = "", side = 1) {
   if (mood === "hurt") {
@@ -15843,16 +16001,18 @@ function leg(ctx2, x0, y0, x1, y1, col, knee) {
 function sneaker(ctx2, x, y, far) {
   ctx2.beginPath(), ctx2.ellipse(x + 1, y + 0.6, 2.8, 1.7, 0, 0, 7), ctx2.fillStyle = far ? "#e6e6ee" : "#ffffff", ctx2.fill(), ctx2.lineWidth = 1.3, ctx2.strokeStyle = INK, ctx2.stroke(), ctx2.beginPath(), ctx2.moveTo(x - 0.8, y + 0.4), ctx2.lineTo(x + 2.4, y + 0.1), ctx2.lineWidth = 1.1, ctx2.strokeStyle = "#ff5a6e", ctx2.stroke();
 }
-var ANT_LOOK = { small_gasmask: "gasmask", small_armed: "armored", small_fly: "flyer" };
+var ANT_LOOK = { small_gasmask: "gasmask", small_armed: "armored", small_fly: "flyer", black_small: "small", black_worker: "worker", black_flyer: "flyer" }, _rim = null;
 function plusShape(ctx2, x, y, s, fill, lw = 1.5) {
   let a = s * 0.31, t = s;
   ctx2.beginPath(), ctx2.moveTo(x - a, y - t), ctx2.lineTo(x + a, y - t), ctx2.lineTo(x + a, y - a), ctx2.lineTo(x + t, y - a), ctx2.lineTo(x + t, y + a), ctx2.lineTo(x + a, y + a), ctx2.lineTo(x + a, y + t), ctx2.lineTo(x - a, y + t), ctx2.lineTo(x - a, y + a), ctx2.lineTo(x - t, y + a), ctx2.lineTo(x - t, y - a), ctx2.lineTo(x - a, y - a), ctx2.closePath(), ctx2.fillStyle = fill, ctx2.fill(), lw > 0 && (ctx2.lineWidth = lw, ctx2.strokeStyle = INK, ctx2.stroke());
 }
 function drawAnt(ctx2, type, phase = 0, opt = {}) {
-  let S2 = ANTS[type].size, LW = Math.min(3, Math.max(1.8, 2.2 * S2)) / S2;
+  let S2 = ANTS[type].size, LW = Math.min(3, Math.max(1.8, 2.2 * S2)) / S2, orig = type, black = orig === "black_small" || orig === "black_worker" || orig === "black_flyer";
   type = ANT_LOOK[type] || type;
-  let hue = opt.hue || 0, col0 = ANT_COL[type], col = hue ? mixHex(col0, hue > 0 ? "#ffe0b0" : "#ffc0cc", Math.min(0.22, Math.abs(hue) / 28)) : col0, legCol = shade(col, -0.18), farCol = shade(col, -0.32), P = phase * Math.PI * 2, step = Math.sin(P) * (opt.play ? 0.85 * 0.9 : 1), hop = Math.abs(Math.sin(P)) * (opt.play ? 0.75 : 1), drone = type === "drone", syrupQueen = type === "queen6", jamQueen = type === "queen7", frostQueen = type === "queen8", flying = type === "flyer" || drone || type === "dropcarrier", queen = type === "queen" || type === "queen2" || type === "queen3" || type === "queen4" || type === "queen5" || syrupQueen || jamQueen || frostQueen, swiftQueen = type === "queen2", mama = type === "mama", greasy = type === "greasy", pieQueen = type === "queen3", nurse = type === "nurse", sundaeQueen = type === "queen4", glazed = type === "glazed", glazeQueen = type === "queen5", big = type === "big" || type === "heavy" || mama, shell = type === "armored" || type === "heavy" || type === "sprinter", sprinter = type === "sprinter", heavy = type === "heavy", cheer = opt.pose === "cheer";
-  ctx2.save(), ctx2.scale(S2, S2), ctx2.lineJoin = "round", ctx2.lineCap = "round", opt.play && ctx2.scale(PLAY_ANT_SCALE, PLAY_ANT_SCALE), type === "dropcarrier" && ctx2.scale(1.6, 1.6), drone && ctx2.scale(1.15, 1.15), _play = opt.play ? { col } : null;
+  let hue = black ? 0 : opt.hue || 0, col0 = ANT_COL[orig] || ANT_COL[type], col = hue ? mixHex(col0, hue > 0 ? "#ffe0b0" : "#ffc0cc", Math.min(0.22, Math.abs(hue) / 28)) : col0, legCol = black ? "#6d6878" : shade(col, -0.18), farCol = black ? "#524e5c" : shade(col, -0.32);
+  _rim = black ? BLACK_RIM : null;
+  let P = phase * Math.PI * 2, step = Math.sin(P) * (opt.play ? 0.85 * 0.9 : 1), hop = Math.abs(Math.sin(P)) * (opt.play ? 0.75 : 1), drone = type === "drone", syrupQueen = type === "queen6", jamQueen = type === "queen7", frostQueen = type === "queen8", flying = type === "flyer" || drone || type === "dropcarrier", queen = type === "queen" || type === "queen2" || type === "queen3" || type === "queen4" || type === "queen5" || syrupQueen || jamQueen || frostQueen, swiftQueen = type === "queen2", mama = type === "mama", greasy = type === "greasy", pieQueen = type === "queen3", nurse = type === "nurse", sundaeQueen = type === "queen4", glazed = type === "glazed", glazeQueen = type === "queen5", big = type === "big" || type === "heavy" || mama, shell = type === "armored" || type === "heavy" || type === "sprinter", sprinter = type === "sprinter", heavy = type === "heavy", cheer = opt.pose === "cheer";
+  ctx2.save(), ctx2.scale(S2, S2), ctx2.lineJoin = "round", ctx2.lineCap = "round", opt.play && ctx2.scale(PLAY_ANT_SCALE, PLAY_ANT_SCALE), type === "dropcarrier" && ctx2.scale(1.6, 1.6), drone && ctx2.scale(1.15, 1.15), _play = opt.play ? { col, rim: black ? BLACK_RIM : null } : null;
   let _stroke = ctx2.stroke;
   opt.play && (ctx2.stroke = function() {
     let ss = ctx2.strokeStyle;
@@ -15861,10 +16021,10 @@ function drawAnt(ctx2, type, phase = 0, opt = {}) {
       return;
     }
     let lw = ctx2.lineWidth, al = ctx2.globalAlpha;
-    ctx2.strokeStyle = shade(col, -0.22), ctx2.globalAlpha = al * 0.5, ctx2.lineWidth = 1, _stroke.call(ctx2), ctx2.strokeStyle = ss, ctx2.globalAlpha = al, ctx2.lineWidth = lw;
+    ctx2.strokeStyle = black ? BLACK_RIM : shade(col, -0.22), ctx2.globalAlpha = black ? al * 0.9 : al * 0.5, ctx2.lineWidth = black ? 1.4 : 1, _stroke.call(ctx2), ctx2.strokeStyle = ss, ctx2.globalAlpha = al, ctx2.lineWidth = lw;
   });
   let endAnt = () => {
-    ctx2.stroke = _stroke, _play = null, ctx2.restore();
+    ctx2.stroke = _stroke, _play = null, _rim = null, ctx2.restore();
   };
   if (opt.play) {
     let bodyLen = queen ? 46 : big ? 42 : 36;
@@ -15945,7 +16105,7 @@ function drawAnt(ctx2, type, phase = 0, opt = {}) {
       let bx0 = hx2 - 3 + k * 6, by0 = hy - hr + 3, tx0 = hx2 - 4.5 + k * 10 + bob * (k ? 1 : -0.6), ty0 = hy - hr - 4.5 + k * 0.5 - Math.abs(bob) * 0.5, tx = bx0 + (tx0 - bx0) * 1.2, ty = by0 + (ty0 - by0) * 1.2;
       ctx2.beginPath(), ctx2.moveTo(bx0, by0), ctx2.quadraticCurveTo(bx0 + (k ? 3 : -2), ty + 3, tx, ty), _play ? (ctx2.lineWidth = 1.5, ctx2.strokeStyle = legCol, ctx2.stroke(), blob(ctx2, tx, ty, 1.8, 1.8, shade(col, 0.25), 0, 0, { gloss: 0.4 })) : (ctx2.lineWidth = 3.2, ctx2.strokeStyle = INK, ctx2.stroke(), ctx2.lineWidth = 1.5, ctx2.strokeStyle = legCol, ctx2.stroke(), blob(ctx2, tx, ty, 2, 2, shade(col, 0.25), 1.5, 0, { gloss: 0.6 }));
     }
-  softBlob(ctx2, hx2, hy, hr, hr * 0.92, col, LW), flying && ART81 && (ctx2.beginPath(), ctx2.ellipse(hx2 - 2, hy - 2, hr * 0.72, hr * 0.5, -0.4, Math.PI * 1.05, Math.PI * 1.7), ctx2.lineWidth = 1, ctx2.strokeStyle = "rgba(255,255,255,0.6)", ctx2.stroke());
+  softBlob(ctx2, hx2, hy, hr, hr * 0.92, col, LW), flying && ART81 && (ctx2.beginPath(), ctx2.ellipse(hx2 - 2, hy - 2, hr * 0.72, hr * 0.5, -0.4, Math.PI * 1.05, Math.PI * 1.7), ctx2.lineWidth = 1, ctx2.strokeStyle = "rgba(255,255,255,0.6)", ctx2.stroke()), black && (ctx2.beginPath(), ctx2.ellipse(hx2 - 3.2, hy - 4.4, 3.4, 1.6, -0.5, 0, 7), ctx2.fillStyle = "rgba(255,255,255,0.72)", ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(-12.5, -3.2, 3.6, 1.5, -0.4, 0, 7), ctx2.fillStyle = "rgba(255,255,255,0.55)", ctx2.fill());
   let e1x = hx2 + 0.2, e2x = hx2 + 8.6, ey = hy + 1.6, blink = opt.blink, mood = opt.mood || (cheer ? "cheer" : "");
   if (type === "gasmask") {
     ctx2.beginPath(), ctx2.moveTo(hx2 - hr + 1, hy - 3), ctx2.quadraticCurveTo(hx2 - 2, hy - 6, e1x, ey - 1), ctx2.lineWidth = 3, ctx2.strokeStyle = "#6f6a7c", ctx2.stroke();
@@ -19901,7 +20061,7 @@ function drawAntObj(a, ghost = !1) {
   }
   let frozen = b.time < b.freezeUntil, p = b.route(a).at(a.d);
   Math.abs(p.dx) > 0.3 && (a._face = p.dx * (a.dir || 1) >= 0 ? 1 : -1);
-  let face = a._face ?? 1, speedK2 = a.type === "small" ? 2.2 : a.type === "sprinter" ? 2.4 : a.type === "queen" ? 0.6 : a.type === "big" ? 1 : a.type === "heavy" ? 0.9 : 1.5, still = frozen || a.stunT > 0, fr = still ? 0 : Math.floor((b.time + a.id * 0.37) * speedK2 * ANT_FRAMES) % ANT_FRAMES, H2 = ANTS[a.type].heal, mood = !!H2 && (frozen || a.healCd > 0) ? "g" : a.hitFlash > 0.02 && !reducedMotion() ? "h" : a.stunT > 0 ? "d" : "", droneFx = ART81 && a.type === "drone" && !reducedMotion() && !still, vary = a.type === "worker" || a.type === "small" || a.type === "flyer", hue = vary ? a.id * 17 % 11 - 5 : 0, jit = vary ? 0.97 + a.id * 13 % 5 * 0.02 : 1, spr = antSprite(a.type, droneFx ? Math.floor((b.time + a.id * 0.037) * 14) % 2 ? 3 : 9 : fr, a.carrying > 0, pxRatio, mood, { play: !0, hue }), breathe = still ? 1 + Math.sin(S.t * 5 + a.id) * 0.035 : 1, lat = (a.id * 37 % 9 - 4) * 1.2;
+  let face = a._face ?? 1, speedK2 = a.type === "small" || a.type === "black_small" ? 2.2 : a.type === "sprinter" ? 2.4 : a.type === "queen" ? 0.6 : a.type === "big" ? 1 : a.type === "heavy" ? 0.9 : 1.5, still = frozen || a.stunT > 0, fr = still ? 0 : Math.floor((b.time + a.id * 0.37) * speedK2 * ANT_FRAMES) % ANT_FRAMES, H2 = ANTS[a.type].heal, mood = !!H2 && (frozen || a.healCd > 0) ? "g" : a.hitFlash > 0.02 && !reducedMotion() ? "h" : a.stunT > 0 ? "d" : "", droneFx = ART81 && a.type === "drone" && !reducedMotion() && !still, vary = a.type === "worker" || a.type === "small" || a.type === "flyer" || a.type === "black_worker" || a.type === "black_small" || a.type === "black_flyer", hue = vary && !String(a.type).startsWith("black_") ? a.id * 17 % 11 - 5 : 0, jit = vary ? 0.97 + a.id * 13 % 5 * 0.02 : 1, spr = antSprite(a.type, droneFx ? Math.floor((b.time + a.id * 0.037) * 14) % 2 ? 3 : 9 : fr, a.carrying > 0, pxRatio, mood, { play: !0, hue }), breathe = still ? 1 + Math.sin(S.t * 5 + a.id) * 0.035 : 1, lat = (a.id * 37 % 9 - 4) * 1.2;
   a.state === "back" && (lat = UI.carrierLane + lat * 0.4), a.dropper && (lat = 0);
   let x = a.x + p.dy * lat, y = a.y - p.dx * lat, hopY = 0, hopS = 1;
   if (a._hopT && !reducedMotion()) {
@@ -20834,18 +20994,7 @@ function renderAntBook() {
     sfx("tap"), S.antBookSel ? S.antBookSel = null : S.screen = "cards";
   });
   let sel = S.antBookSel && met.has(S.antBookSel) ? S.antBookSel : null;
-  if (!sel)
-    plainText(`Met ${keys.filter((k) => met.has(k)).length}/${keys.length}. Tap an ant for details.`, 200, 70, 12, "#7a5a6a", "center", "700"), keys.forEach((t, k) => {
-      let col = k % 4, row = Math.floor(k / 4), x = 24 + col * 88, y = 86 + row * 92, w = 80, h = 84, D = ANTS[t], m = met.has(t);
-      rr(ctx, x, y, w, h, 12), ctx.fillStyle = m ? "#fff" : "#efe3de", ctx.fill(), ctx.lineWidth = 2.2, ctx.strokeStyle = INK, ctx.stroke();
-      let nm = m ? antLabelLines(D.name.replace(" Ant", ""), w) : null, two = !!nm && nm.length > 1;
-      ctx.save(), rr(ctx, x + 2, y + 2, w - 4, h - 26 - (two ? 12 : 0), 10), ctx.clip(), ctx.translate(x + w / 2, y + 40 - (two ? 6 : 0));
-      let sz = Math.min(1, 1.3 / D.size);
-      ctx.scale(0.82 * sz, 0.82 * sz), m ? drawAnt(ctx, t, S.t * 1.3 % 1) : (ctx.globalAlpha = 0.35, drawAnt(ctx, t, 0), ctx.globalAlpha = 0.78, ctx.fillStyle = "#efe3de", ctx.fillRect(-26, -26, 52, 52)), ctx.restore(), m ? nm.forEach((ln, i) => fitText(ln, x + w / 2, y + 70 - (two ? 12 : 0) + (two ? i * 12 : 0), w - 8, 12, "#7a4a5e")) : plainText("???", x + w / 2, y + 70, 13, "#b9a6b2", "center", "800"), m && button("ab" + t, x, y, w, h, () => {
-        S.antBookSel = t, sfx("tap");
-      });
-    });
-  else {
+  if (sel) {
     let D = ANTS[sel], lv = antLevels(sel);
     ctx.save(), ctx.translate(200, 168);
     let sz = Math.min(1, 1.3 / D.size);
@@ -20859,6 +21008,19 @@ function renderAntBook() {
     lines.forEach((l, k) => text(ctx, l, 200, 376 + k * 19, 14, "#5a4652", "center", null));
     let shown = lv.slice(0, 12).map((n) => `L${n}`).join(" "), ly = 376 + lines.length * 19 + 16;
     text(ctx, "Seen on", 200, ly, 13, "#7a5a6a", "center", null), wrapLines(shown + (lv.length > 12 ? " ..." : ""), 320, 13).forEach((l, k) => text(ctx, l, 200, ly + 20 + k * 16, 13, "#a08090", "center", null));
+  } else {
+    plainText(`Met ${keys.filter((k) => met.has(k)).length}/${keys.length}. Tap an ant for details.`, 200, 70, 12, "#7a5a6a", "center", "700");
+    let colsN = 4, rowsN = Math.ceil(keys.length / colsN), rowH = Math.min(92, Math.floor(566 / rowsN)), cardH = rowH - 6;
+    keys.forEach((t, k) => {
+      let col = k % colsN, row = Math.floor(k / colsN), x = 24 + col * 88, y = 82 + row * rowH, w = 80, h = cardH, D = ANTS[t], m = met.has(t);
+      rr(ctx, x, y, w, h, 12), ctx.fillStyle = m ? "#fff" : "#efe3de", ctx.fill(), ctx.lineWidth = 2.2, ctx.strokeStyle = INK, ctx.stroke();
+      let nm = m ? antLabelLines(D.name.replace(" Ant", ""), w) : null, two = !!nm && nm.length > 1;
+      ctx.save(), rr(ctx, x + 2, y + 2, w - 4, h - 26 - (two ? 12 : 0), 10), ctx.clip(), ctx.translate(x + w / 2, y + Math.min(40, h * 0.48) - (two ? 6 : 0));
+      let sz = Math.min(1, 1.3 / D.size);
+      ctx.scale(0.82 * sz, 0.82 * sz), m ? drawAnt(ctx, t, S.t * 1.3 % 1) : (ctx.globalAlpha = 0.35, drawAnt(ctx, t, 0), ctx.globalAlpha = 0.78, ctx.fillStyle = "#efe3de", ctx.fillRect(-26, -26, 52, 52)), ctx.restore(), m ? nm.forEach((ln, i) => fitText(ln, x + w / 2, y + h - 14 - (two ? 12 : 0) + (two ? i * 12 : 0), w - 8, 12, "#7a4a5e")) : plainText("???", x + w / 2, y + h - 14, 13, "#b9a6b2", "center", "800"), m && button("ab" + t, x, y, w, h, () => {
+        S.antBookSel = t, sfx("tap");
+      });
+    });
   }
 }
 function renderCabinet() {
