@@ -7,7 +7,7 @@ import {
   PAINTERLY_MANIFEST, ATLAS_STD, ATLAS_MAX, PATH_GROUND_MIN,
   hasPainterlyAnt, hasPainterlyTower, resolveArt, poseCount, pickPoseIndex,
   validateAtlasSize, walkMotion, towerMotion, shouldBakeTowerIcon, createAsyncIconCache,
-  world1PathGroundReport, pathGroundContrast,
+  world1PathGroundReport, pathGroundContrast, painterlyIconFit, painterlyIconFits, PAINTERLY_ICON_BOX,
 } from '../src/sprites.js';
 
 const rd = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -106,6 +106,18 @@ test('async icon cache does not store a bake until the image is ready, and inval
   assert.equal(sling.cached, true);
   cache.invalidate('ti:slingshot');
   assert.equal(cache.size(), 0);
+});
+
+test('painterly tower card icons fit tall / own-base sprites with padding', () => {
+  const sling = { ...PAINTERLY_MANIFEST.towers.slingshot, natW: 566, natH: 750 };
+  const fit = painterlyIconFit(sling);
+  assert.equal(painterlyIconFits(fit), true);
+  assert.ok(fit.top >= -PAINTERLY_ICON_BOX.h / 2 + PAINTERLY_ICON_BOX.padTop);
+  assert.ok(fit.bottom <= PAINTERLY_ICON_BOX.h / 2 - PAINTERLY_ICON_BOX.padBot);
+  const tall = { ownBase: true, natW: 400, natH: 900, anchor: { x: 0.5, y: 0.99 }, bookH: 60, shadow: { rx: 16, ry: 5, a: 0.22 } };
+  assert.equal(painterlyIconFits(painterlyIconFit(tall)), true);
+  assert.match(rd('src/art.js'), /ti:fit:/);
+  assert.match(rd('src/art.js'), /drawPainterlyTowerIcon/);
 });
 
 test('Moosie and painterly loaders invalidate bake / sprite caches, and Low Graphics clears them', () => {

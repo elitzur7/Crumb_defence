@@ -15785,6 +15785,13 @@ function spriteDrawSize(entry, play = !1) {
   let h = (play ? entry.playH : entry.bookH) * (entry.scale || 1), src = poseSource(entry, 0) || entry, sw = src.frame && src.frame.w || entry.natW || 1, sh = src.frame && src.frame.h || entry.natH || 1, aspect = sw / Math.max(1, sh);
   return { w: h * aspect, h };
 }
+var PAINTERLY_ICON_BOX = { w: 50, h: 52, padX: 5, padTop: 6, padBot: 5, feetY: 15 };
+function painterlyIconFit(entry, box = PAINTERLY_ICON_BOX) {
+  let src = poseSource(entry, 0) || entry || {}, sw = src.frame && src.frame.w || entry && entry.natW || 566, sh = src.frame && src.frame.h || entry && entry.natH || 750, aspect = sw / Math.max(1, sh), anchorX = entry && entry.anchor && entry.anchor.x || 0.5, anchorY = entry && entry.anchor && entry.anchor.y || 0.99, shadowRy = entry && entry.shadow && entry.shadow.ry || 5, topLimit = -box.h / 2 + box.padTop, botLimit = box.h / 2 - box.padBot, shadow2 = Math.max(2.5, shadowRy * 0.7), feetY = Math.min(box.feetY, botLimit - shadow2), maxH = Math.min(box.h - box.padTop - box.padBot, (feetY - topLimit) / Math.max(anchorY, 0.01)), maxW = box.w - box.padX * 2, h = maxH, w = h * aspect;
+  w > maxW && (w = maxW, h = w / Math.max(aspect, 0.01));
+  let top = feetY - h * anchorY, bottom = feetY + shadow2, dx = (anchorX - 0.5) * w;
+  return { w, h, feetY, top, bottom, aspect, dx, box };
+}
 function walkMotion(phase, opt = {}) {
   if (opt.lowGraphics || opt.reduced) return { bob: 0, tilt: 0, sx: 1, sy: 1 };
   let P = phase * Math.PI * 2, hop = Math.abs(Math.sin(P));
@@ -15891,6 +15898,18 @@ function drawPainterlyAnt(ctx2, type, phase = 0, opt = {}) {
   if (!rec || !rec.ready) return !1;
   let play = !!opt.play, size = spriteDrawSize(entry, play), motion = walkMotion(phase, { play, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
   return ctx2.save(), opt.grey && (ctx2.globalAlpha *= 0.55), opt.noShadow || drawContactShadow(ctx2, 0, play ? 7.5 : 10, entry.shadow, !!opt.lowGraphics), ctx2.translate(0, motion.bob), ctx2.rotate(motion.tilt), ctx2.scale(motion.sx, motion.sy), blitPainterly(ctx2, rec, entry, size.w, size.h), ctx2.restore(), !0;
+}
+function drawPainterlyTowerIcon(ctx2, type, opt = {}) {
+  let entry = painterlyTower(type);
+  if (!entry) return !1;
+  let rec = painterlyRecord("tower", type, 0);
+  if (!rec || !rec.ready) return !1;
+  let fit = painterlyIconFit(entry), shadow2 = entry.shadow ? {
+    rx: Math.max(10, (entry.shadow.rx || 16) * fit.h / Math.max(entry.bookH || fit.h, 1)),
+    ry: Math.max(3.2, (entry.shadow.ry || 5) * 0.72),
+    a: entry.shadow.a || 0.22
+  } : null;
+  return ctx2.save(), shadow2 && drawContactShadow(ctx2, 0, fit.feetY, shadow2, !!opt.lowGraphics), ctx2.translate(fit.dx || 0, fit.feetY), blitPainterly(ctx2, rec, entry, fit.w, fit.h), ctx2.restore(), !0;
 }
 function drawPainterlyTower(ctx2, type, t = 0, tw = null, opt = {}) {
   let entry = painterlyTower(type);
@@ -16449,7 +16468,12 @@ function drawTowerIcon(ctx2, type, dpr2 = bakeDpr) {
     drawTower(ctx2, type, 0, null);
     return;
   }
-  let tall = type === "moosie" || hasPainterlyTower(type), spr = bakeSprite("ti:" + type, tall ? 128 : 112, tall ? 140 : 120, tall ? 64 : 56, tall ? 96 : 80, dpr2, (g) => drawTower(g, type, 0, null));
+  if (hasPainterlyTower(type) && painterlyReady("tower", type)) {
+    let spr2 = bakeSprite("ti:fit:" + type, 112, 120, 56, 68, dpr2, (g) => drawPainterlyTowerIcon(g, type, { lowGraphics: bakeLow }));
+    ctx2.drawImage(spr2.cv, -spr2.ox, -spr2.oy, spr2.w, spr2.h);
+    return;
+  }
+  let tall = type === "moosie", spr = bakeSprite("ti:" + type, tall ? 128 : 112, tall ? 140 : 120, tall ? 64 : 56, tall ? 96 : 80, dpr2, (g) => drawTower(g, type, 0, null));
   ctx2.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h);
 }
 var CARD_COLORS = Object.fromEntries(Object.entries(TOWERS).map(([k, v]) => [k, v.color])), HERO_GLOSS = { spray: [-5.5, -16, 2.6, 6.2], sound: [-9, -19, 5.5, 2.2], heart: [-4, -16, 2, 5], zapper: [-5.4, -29, 2.2, 6], tractor: [-8, -21.5, 5, 2], slingshot: [-5.6, -14, 1.5, 4.5], ball: [-5, -34, 2.2, 3.6], gate: [-2, -20, 1.2, 5], fan: [-7, -19, 3, 5], laser: [-4, -22, 3.6, 2.2], lizard: null, glue: null, lava: null, moosie: null };

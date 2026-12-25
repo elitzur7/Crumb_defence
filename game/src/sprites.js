@@ -98,6 +98,39 @@ export function spriteDrawSize(entry, play = false) {
   return { w: h * aspect, h };
 }
 
+// Card icons clip a short window above the tower origin. Tall / own-base painterly
+// towers are scaled and recentred so the full sprite stays inside with padding.
+export const PAINTERLY_ICON_BOX = { w: 50, h: 52, padX: 5, padTop: 6, padBot: 5, feetY: 15 };
+
+export function painterlyIconFit(entry, box = PAINTERLY_ICON_BOX) {
+  const src = poseSource(entry, 0) || entry || {};
+  const sw = (src.frame && src.frame.w) || (entry && entry.natW) || 566;
+  const sh = (src.frame && src.frame.h) || (entry && entry.natH) || 750;
+  const aspect = sw / Math.max(1, sh);
+  const anchorX = (entry && entry.anchor && entry.anchor.x) || 0.5;
+  const anchorY = (entry && entry.anchor && entry.anchor.y) || 0.99;
+  const shadowRy = (entry && entry.shadow && entry.shadow.ry) || 5;
+  const topLimit = -box.h / 2 + box.padTop;
+  const botLimit = box.h / 2 - box.padBot;
+  const shadow = Math.max(2.5, shadowRy * 0.7);
+  const feetY = Math.min(box.feetY, botLimit - shadow);
+  const maxH = Math.min(box.h - box.padTop - box.padBot, (feetY - topLimit) / Math.max(anchorY, 0.01));
+  const maxW = box.w - box.padX * 2;
+  let h = maxH;
+  let w = h * aspect;
+  if (w > maxW) { w = maxW; h = w / Math.max(aspect, 0.01); }
+  const top = feetY - h * anchorY;
+  const bottom = feetY + shadow;
+  const dx = (anchorX - 0.5) * w;
+  return { w, h, feetY, top, bottom, aspect, dx, box };
+}
+
+export function painterlyIconFits(fit) {
+  const box = fit.box || PAINTERLY_ICON_BOX;
+  const halfW = box.w / 2, topLimit = -box.h / 2 + box.padTop, botLimit = box.h / 2 - box.padBot;
+  return fit.top >= topLimit - 1e-6 && fit.bottom <= botLimit + 1e-6 && fit.w / 2 <= halfW - box.padX + 1e-6;
+}
+
 export function walkMotion(phase, opt = {}) {
   if (opt.lowGraphics || opt.reduced) return { bob: 0, tilt: 0, sx: 1, sy: 1 };
   const P = phase * Math.PI * 2;
@@ -300,6 +333,25 @@ export function drawPainterlyAnt(ctx, type, phase = 0, opt = {}) {
   ctx.rotate(motion.tilt);
   ctx.scale(motion.sx, motion.sy);
   blitPainterly(ctx, rec, entry, size.w, size.h);
+  ctx.restore();
+  return true;
+}
+
+export function drawPainterlyTowerIcon(ctx, type, opt = {}) {
+  const entry = painterlyTower(type);
+  if (!entry) return false;
+  const rec = painterlyRecord('tower', type, 0);
+  if (!rec || !rec.ready) return false;
+  const fit = painterlyIconFit(entry);
+  const shadow = entry.shadow ? {
+    rx: Math.max(10, (entry.shadow.rx || 16) * fit.h / Math.max(entry.bookH || fit.h, 1)),
+    ry: Math.max(3.2, (entry.shadow.ry || 5) * 0.72),
+    a: entry.shadow.a || 0.22,
+  } : null;
+  ctx.save();
+  if (shadow) drawContactShadow(ctx, 0, fit.feetY, shadow, !!opt.lowGraphics);
+  ctx.translate(fit.dx || 0, fit.feetY);
+  blitPainterly(ctx, rec, entry, fit.w, fit.h);
   ctx.restore();
   return true;
 }

@@ -6,7 +6,7 @@ import { INK, FONT_BODY, FONT_DISPLAY, mixHex, drawGlossyBlob, drawCoin, ramp, c
 import { SPRITE_CACHE_BUDGET } from './gfx.js';
 import {
   PAINTERLY_MANIFEST, hasPainterlyAnt, hasPainterlyTower, painterlyReady, preloadPainterly, onPainterlyReady,
-  drawPainterlyAnt, drawPainterlyTower, shouldBakeTowerIcon, clearPainterlyRuntime,
+  drawPainterlyAnt, drawPainterlyTower, drawPainterlyTowerIcon, shouldBakeTowerIcon, clearPainterlyRuntime,
 } from './sprites.js';
 export {
   PAINTERLY_MANIFEST, hasPainterlyAnt, hasPainterlyTower, painterlyReady, preloadPainterly,
@@ -717,7 +717,12 @@ export function drawTowerIcon(ctx, type, dpr = bakeDpr) {
     drawTower(ctx, type, 0, null);
     return;
   }
-  const tall = type === 'moosie' || hasPainterlyTower(type);
+  if (hasPainterlyTower(type) && painterlyReady('tower', type)) {
+    const spr = bakeSprite('ti:fit:' + type, 112, 120, 56, 68, dpr, (g) => drawPainterlyTowerIcon(g, type, { lowGraphics: bakeLow }));
+    ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h);
+    return;
+  }
+  const tall = type === 'moosie';
   const spr = bakeSprite('ti:' + type, tall ? 128 : 112, tall ? 140 : 120, tall ? 64 : 56, tall ? 96 : 80, dpr, (g) => drawTower(g, type, 0, null));
   ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h);
 }
