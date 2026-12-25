@@ -26,12 +26,12 @@ function worldBlack(world) {
   return { stages, ants };
 }
 
-test('version is 0.8.13 (versionCode 39) and TEST_GRANTS stays on', () => {
-  assert.equal(C.VERSION, '0.8.13');
+test('version is 0.8.13 or later (versionCode 39+) and TEST_GRANTS stays on', () => {
+  assert.ok(C.VERSION >= '0.8.13');
   assert.equal(C.TEST_GRANTS, true);
-  assert.equal(JSON.parse(rd('package.json')).version, '0.8.13');
-  assert.match(rd('android/app/build.gradle'), /versionCode 39/);
-  assert.match(rd('android/app/build.gradle'), /versionName "0.8.13"/);
+  assert.ok(JSON.parse(rd('package.json')).version >= '0.8.13');
+  assert.ok(+/versionCode (\d+)/.exec(rd('android/app/build.gradle'))[1] >= 39);
+  assert.match(rd('android/app/build.gradle'), /versionName "0\.(8\.\d+)"/);
 });
 
 test('black ants are 1.5x HP and 1.5x speed of small / worker / flyer, with matching fly/ground class', () => {

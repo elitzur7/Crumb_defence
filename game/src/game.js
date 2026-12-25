@@ -12,6 +12,7 @@ import { addFloatText } from './fx.js';
 import * as Treat from './treat.js';
 import { previewModel, waveGroups, stripRect, isTank, isFlyer, STRIP_H } from './preview.js';
 import { screenLayout } from './layout.js';
+import { MAPVIEW, canvasDpr, antPlayHue, mapNodeInView, battleFxCap } from './gfx.js';
 
 const W = 400, H = 800, MAP_Y = 68, MAP_W = C.GRID_COLS * C.TILE, MAP_H = C.GRID_ROWS * C.TILE, TRAY_Y = MAP_Y + MAP_H + 4; // v0.8.6 LY1: 400x800 so two extra rows fit without shrinking the tray
 const BG = '#fbe9dc';
@@ -72,7 +73,7 @@ function applyLayout() {
   const L = screenLayout({ cw, ch, insetB, insetT, meta: isMeta(), W, H, metaH: META_H, barH: BAR_H });
   scale = L.scale; offX = L.offX; offY = L.offY;
   const px = Math.max(1, Math.round(dpr * scale * 2) / 2);
-  if (px !== pxRatio) { pxRatio = px; S.bgCache = {}; A.clearTowerCache(); } // sprites are baked at the device scale
+  if (px !== pxRatio) { pxRatio = px; S.bgCache = {}; A.clearTowerCache(); A.setBakeEnv(pxRatio, lowGraphics()); } // sprites are baked at the device scale
 }
 // The visible viewport, not the layout viewport. A browser chrome or a rotation can make innerHeight taller than what is on screen, which used to park the tab bar below the fold and slide the canvas sideways.
 function viewSize() {
@@ -80,7 +81,7 @@ function viewSize() {
   return { w: vv ? vv.width : window.innerWidth, h: vv ? vv.height : window.innerHeight, x: vv ? vv.offsetLeft : 0, y: vv ? vv.offsetTop : 0 };
 }
 function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  dpr = canvasDpr(window.devicePixelRatio, lowGraphics()); // v0.8.14: Low Graphics caps DPR at 2; otherwise the existing cap of 3
   const v = viewSize(); cw = v.w; ch = v.h; insetB = readInset(); insetT = readInsetTop();
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
   canvas.style.position = 'fixed'; canvas.style.left = v.x + 'px'; canvas.style.top = v.y + 'px';
@@ -89,6 +90,7 @@ function resize() {
   applyLayout();
   S.bgCache = {}; S.bdCache = {};
   A.clearTowerCache(); // v0.6.1: tower sprites are baked at the device scale -> rebuild after a DPR / size change
+  A.setBakeEnv(pxRatio, lowGraphics());
 }
 window.addEventListener('resize', resize);
 // v0.7.3 (review P1): the safe-area inset can change after the first layout (edge-to-edge applied late, rotation, gesture <-> 3-button navigation, WebView
@@ -379,7 +381,7 @@ function modeTap(b, t) {
 // ---------------- FX from sim events ----------------
 function addFx(f) {
   if (C.ART81 && (f.k === 'spark' || f.k === 'star')) { let n = 0; for (let i = 0; i < S.fx.length; i++) { const q = S.fx[i]; if (q.k === 'spark' || q.k === 'star') n++; } if (n >= 24) { for (let i = 0; i < S.fx.length; i++) { const q = S.fx[i]; if (q.k === 'spark' || q.k === 'star') { S.fx.splice(i, 1); break; } } } } // v0.8.1 G5: <= 24 sparkles alive (oldest dropped)
-  S.fx.push(f); const cap = S.speed >= 4 ? 220 : 300;
+  S.fx.push(f); const cap = battleFxCap(S.speed, lowGraphics());
   if (S.fx.length > cap) { // v0.7.6 V4: when full, drop the oldest sparks first (up to 60), then the oldest effects of any kind (ko included)
     let n = 0, j = 0; for (let i = 0; i < S.fx.length; i++) { const q = S.fx[i]; if (q.k === 'spark' && n < 60) { n++; continue; } S.fx[j++] = q; } S.fx.length = j;
     if (S.fx.length > cap) S.fx.splice(0, 60);
@@ -430,6 +432,7 @@ function towerImpact(tp, x, y, shape, opt = {}) {
 const SHARD_COL = { armored: '#b8c3d4', gasmask: '#a9c9a0', glazed: '#ffa6dc', small_gasmask: '#a9c9a0', small_armed: '#b8c3d4', sprinter: '#b8c3d4', queen5: '#ffa6dc', drone: '#f3c98b', queen6: '#e8a33d' };
 function deathExtras(e) {
   if (!C.ART81 || reducedMotion()) return;
+  if (lowGraphics()) { addFx({ k: 'spark', x: e.x, y: e.y - 8, life: 0.25, max: 0.25, col: '#fff7a8' }); return; }
   const D0 = C.ANTS[e.ant];
   if (e.ant === 'queen5') { // v0.8.1 W8 / M5: the Glaze Queen's own death - an icing splash and sprinkle confetti (1 splash + 3 puffs + up to 24 sprinkles + 1 sparkle = at most 29 pieces, half at 4x; the 36-piece cap holds)
     const fast = S.speed >= 4, n = fast ? 12 : 24, cols = ['#ffe27a', '#8fd0f7', '#ffffff', '#a8e6a1', '#ff6f91', '#f7b6c8'];
@@ -450,9 +453,9 @@ function killFx(e) {
   crumbUp(e); deathExtras(e); if (C.ANTS[e.ant] && C.ANTS[e.ant].boss) haptic('medium'); // v0.8.1 J10: a queen kill
   if (e.src === 'tractor') { if (e.crumbs > 0) addFloatText(S.fx, { k: 'crumbTxt', key: 'crumb', x: e.x, y: e.y - 14, n: e.crumbs, fmt: (n) => n, life: 0.9 }); return; } // the scoop event animates the throw
   const fast = S.speed >= 4; // v0.7.4 M0: at 4x fewer cosmetic bits per kill (the S.fx list stays small with 54 ants)
-  for (let i = 0; i < (fast ? 1 : 4); i++) addFx({ k: 'crumbBit', x: e.x, y: e.y - 6, vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 60, life: 0.6, max: 0.6 });
+  for (let i = 0; i < (fast ? 1 : 4); i++) { if (lowGraphics() && i >= 1) break; addFx({ k: 'crumbBit', x: e.x, y: e.y - 6, vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 60, life: 0.6, max: 0.6 }); }
   addFx({ k: 'ko', x: e.x, y: e.y, ant: e.ant, fall: !!(C.ART81 && C.ANTS[e.ant] && C.ANTS[e.ant].flying), life: 0.32, max: 0.32, face: Math.random() < 0.5 ? 1 : -1 });
-  for (let i = 0; i < (fast ? 2 : 5); i++) addFx({ k: 'puff', x: e.x + (Math.random() - 0.5) * 10, y: e.y + (Math.random() - 0.5) * 6, vx: (Math.random() - 0.5) * 40, vy: -Math.random() * 30, r: 4 + Math.random() * 4, life: 0.5, max: 0.5 });
+  for (let i = 0; i < (fast ? 2 : 5); i++) { if (lowGraphics() && i >= 2) break; addFx({ k: 'puff', x: e.x + (Math.random() - 0.5) * 10, y: e.y + (Math.random() - 0.5) * 6, vx: (Math.random() - 0.5) * 40, vy: -Math.random() * 30, r: 4 + Math.random() * 4, life: 0.5, max: 0.5 }); }
   if (e.crumbs > 0) addFloatText(S.fx, { k: 'crumbTxt', key: 'crumb', x: e.x, y: e.y - 14, n: e.crumbs, fmt: (n) => n, life: 0.9 }); // v0.7.7: a Brood Ant's babies pay nothing, so no '+0'
   sfx('pop');
 }
@@ -714,6 +717,8 @@ function drawCapsOverlay() {
 function render(dt) {
   const rt0 = performance.now();
   A.MOTION.reduced = reducedMotion();
+  A.MOTION.lowGraphics = lowGraphics();
+  A.setBakeEnv(pxRatio, lowGraphics());
   A.setMoosieClock(S.battle ? S.battle.time : null); // v0.8.11: battle clock for the Moosie animations
   prevButtons = buttons; buttons = [];
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -891,30 +896,32 @@ function renderSettings() {
   const x = 70, y = 90, w = 260, h = 560; // v0.8.6 U1 + AU1 volume rows
   panel(x, y, w, h, '#fff6ee', 20); button('setPanel', x, y, w, h, () => {});
   A.text(ctx, 'Settings', 200, y + 28, 22, '#ffb3c1');
-  const st = S.save.settings || {}; const muted = st.muted, rmv = st.reduceMotion || 'auto', hap = st.haptics !== false;
+  const st = S.save.settings || {}; const muted = st.muted, rmv = st.reduceMotion || 'auto', hap = st.haptics !== false, lg = !!st.lowGraphics;
   const setS = (k, v) => { S.save.settings = { ...(S.save.settings || {}), [k]: v }; persist(); sfx('tap'); };
-  drawButton(x + 24, y + 54, w - 48, 52, muted ? 'Sound: Off' : 'Sound: On', muted ? '#fff3e6' : '#9fe0b5', { size: 17 });
-  button('setSound', x + 24, y + 50, w - 48, 60, () => { S.save.settings = { ...(S.save.settings || {}), muted: !muted }; setMuted(!muted); persist(); sfx('tap'); });
-  drawButton(x + 24, y + 122, w - 48, 52, 'Reduce motion: ' + (rmv === 'on' ? 'On' : rmv === 'off' ? 'Off' : 'Auto'), rmv === 'on' ? '#9fe0b5' : '#fff3e6', { size: 16 });
-  button('setReduce', x + 24, y + 118, w - 48, 60, () => setS('reduceMotion', rmv === 'auto' ? 'on' : rmv === 'on' ? 'off' : 'auto'));
-  drawButton(x + 24, y + 190, w - 48, 52, hap ? 'Haptics: On' : 'Haptics: Off', hap ? '#9fe0b5' : '#fff3e6', { size: 17 });
-  button('setHaptics', x + 24, y + 186, w - 48, 60, () => setS('haptics', !hap));
+  drawButton(x + 24, y + 50, w - 48, 46, muted ? 'Sound: Off' : 'Sound: On', muted ? '#fff3e6' : '#9fe0b5', { size: 16 });
+  button('setSound', x + 24, y + 48, w - 48, 50, () => { S.save.settings = { ...(S.save.settings || {}), muted: !muted }; setMuted(!muted); persist(); sfx('tap'); });
+  drawButton(x + 24, y + 102, w - 48, 46, 'Reduce motion: ' + (rmv === 'on' ? 'On' : rmv === 'off' ? 'Off' : 'Auto'), rmv === 'on' ? '#9fe0b5' : '#fff3e6', { size: 15 });
+  button('setReduce', x + 24, y + 100, w - 48, 50, () => setS('reduceMotion', rmv === 'auto' ? 'on' : rmv === 'on' ? 'off' : 'auto'));
+  drawButton(x + 24, y + 154, w - 48, 46, hap ? 'Haptics: On' : 'Haptics: Off', hap ? '#9fe0b5' : '#fff3e6', { size: 16 });
+  button('setHaptics', x + 24, y + 152, w - 48, 50, () => setS('haptics', !hap));
+  drawButton(x + 24, y + 206, w - 48, 46, lg ? 'Low Graphics: On' : 'Low Graphics: Off', lg ? '#9fe0b5' : '#fff3e6', { size: 15 });
+  button('setLowGfx', x + 24, y + 204, w - 48, 50, () => { setS('lowGraphics', !lg); A.MOTION.lowGraphics = !lg; resize(); }); // v0.8.14: apply immediately (DPR cap 2, rebuild caches)
   const sure = S.confirmReset > S.t;
-  drawButton(x + 24, y + 258, w - 48, 52, sure ? 'Sure? Tap again' : 'Reset progress', '#ffb3b3', { size: sure ? 16 : 17 });
-  button('setReset', x + 24, y + 254, w - 48, 60, () => {
+  drawButton(x + 24, y + 258, w - 48, 46, sure ? 'Sure? Tap again' : 'Reset progress', '#ffb3b3', { size: sure ? 15 : 16 });
+  button('setReset', x + 24, y + 256, w - 48, 50, () => {
     if (S.confirmReset > S.t) { const keepSet = S.save.settings; S.save = M.newSave(); if (keepSet) S.save.settings = keepSet; Cal.touch(S.save, now()); persist(); S.confirmReset = 0; S.cardsBlinkUntil = 0; closeSettings(); toast('Progress reset'); }
     else { S.confirmReset = S.t + 3; }
   });
   const bigText = st.textSize === 'large';
-  drawButton(x + 24, y + 326, w - 48, 52, bigText ? 'Text: Large' : 'Text: Normal', bigText ? '#9fe0b5' : '#fff3e6', { size: 16 });
-  button('setText', x + 24, y + 322, w - 48, 60, () => setS('textSize', bigText ? 'normal' : 'large'));
+  drawButton(x + 24, y + 310, w - 48, 46, bigText ? 'Text: Large' : 'Text: Normal', bigText ? '#9fe0b5' : '#fff3e6', { size: 16 });
+  button('setText', x + 24, y + 308, w - 48, 50, () => setS('textSize', bigText ? 'normal' : 'large'));
   const sfxV = st.sfxVol == null ? 1 : st.sfxVol, musV = st.musicVol == null ? 0.35 : st.musicVol;
-  drawButton(x + 24, y + 394, w - 48, 44, `SFX ${Math.round(sfxV * 100)}%`, '#fff3e6', { size: 15 });
-  button('setSfx', x + 24, y + 390, w - 48, 52, () => setS('sfxVol', sfxV <= 0 ? 1 : Math.round((sfxV - 0.25) * 100) / 100));
-  drawButton(x + 24, y + 446, w - 48, 44, `Music ${Math.round(musV * 100)}%`, '#fff3e6', { size: 15 });
-  button('setMusic', x + 24, y + 442, w - 48, 52, () => setS('musicVol', musV <= 0 ? 0.35 : Math.round((musV - 0.25) * 100) / 100));
-  drawButton(x + 24, y + 498, w - 48, 44, 'Close', '#fff3e6', { size: 17 });
-  button('setClose', x + 24, y + 494, w - 48, 52, () => closeSettings());
+  drawButton(x + 24, y + 362, w - 48, 44, `SFX ${Math.round(sfxV * 100)}%`, '#fff3e6', { size: 15 });
+  button('setSfx', x + 24, y + 360, w - 48, 48, () => setS('sfxVol', sfxV <= 0 ? 1 : Math.round((sfxV - 0.25) * 100) / 100));
+  drawButton(x + 24, y + 410, w - 48, 44, `Music ${Math.round(musV * 100)}%`, '#fff3e6', { size: 15 });
+  button('setMusic', x + 24, y + 408, w - 48, 48, () => setS('musicVol', musV <= 0 ? 0.35 : Math.round((musV - 0.25) * 100) / 100));
+  drawButton(x + 24, y + 458, w - 48, 44, 'Close', '#fff3e6', { size: 17 });
+  button('setClose', x + 24, y + 456, w - 48, 48, () => closeSettings());
 }
 // v0.7.5 C18: the backdrop (gradient + faint gingham tablecloth) is baked once into one offscreen canvas per layout (resolution capped at 2x) and blitted with a single
 // drawImage per frame; it is rebuilt only on a resize / DPR / layout change (S.bdCache is cleared in resize()). Only the 14 drifting bubbles are drawn live.
@@ -975,16 +982,18 @@ function drawBackdrop() {
     else strip(0, 0, canvas.width, canvas.height);
   } else ctx.drawImage(bd, 0, 0, bd.width, bd.height, 0, 0, canvas.width, canvas.height);
   ctx.restore();
-  ctx.save();
-  ctx.globalAlpha = 0.35; ctx.fillStyle = '#ffffff';
-  for (let i = 0; i < 14; i++) { const x = (i * 97) % W, y = (i * 173 + S.t * 6) % (H + 40) - 20; ctx.beginPath(); ctx.arc(x, y, 6 + (i % 3) * 3, 0, 7); ctx.fill(); }
-  ctx.restore();
+  if (!lowGraphics()) {
+    ctx.save();
+    ctx.globalAlpha = 0.35; ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 14; i++) { const x = (i * 97) % W, y = (i * 173 + S.t * 6) % (H + 40) - 20; ctx.beginPath(); ctx.arc(x, y, 6 + (i % 3) * 3, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
 }
 
 // ---------------- MAP / LEVEL SELECT ----------------
 // v0.5 item 13: every world = 10 stages in the same zig-zag (2 per row); world 2 continues ABOVE world 1 after a gate and is
 // reached by scrolling the map (drag up/down). The header (title, calendar, currencies) and the bottom buttons stay fixed.
-const MAPVIEW = { top: 194, bottom: 654 }, WORLD_GAP = 96;
+const WORLD_GAP = 96; // MAPVIEW lives in gfx.js (v0.8.14 viewport culling)
 function nodePos(i) {
   const w = C.worldOf(i), j = i - C.WORLD_START[w];
   const row = (w - 1) * 5 + Math.floor(j / 2), col = j % 2;
@@ -1074,7 +1083,7 @@ function renderMapScreen() {
   A.text(ctx, 'Defense', 26, 28 - wob, 36, '#ffb3c1');
   ctx.restore();
   A.drawCookie(ctx, 64, 66, 0.9, S.t, {});
-  ctx.save(); ctx.translate(336, 86); ctx.scale(1.6, 1.6); A.drawAnt(ctx, 'worker', (S.t * 1.2) % 1); ctx.restore();
+  ctx.save(); ctx.translate(336, 86); ctx.scale(1.6, 1.6); blitAntSprite('worker', Math.floor(((S.t * 1.2) % 1) * A.ANT_FRAMES) % A.ANT_FRAMES); ctx.restore();
   // v0.5 item 9: diamonds to the LEFT of the coins, on the same row
   panel(158, 112, 110, 36, '#fff6ee', 18); A.diamondIcon(ctx, 178, 130, 1.1); A.text(ctx, String(S.save.diamonds || 0), 224, 131, 18, '#7fd3ff');
   panel(276, 112, 116, 36, '#fff6ee', 18); A.coinIcon(ctx, 296, 130, 1.2); A.text(ctx, String(S.save.coins), 344, 131, 18, '#ffd45e');
@@ -1100,16 +1109,17 @@ function renderMapScreen() {
   if (lifeOn) for (let i = 0; i < C.LEVELS.length; i++) if (S.save.levels[i].cleared) lastCleared = i;
   for (let i = 0; i < C.LEVELS.length; i++) {
     const p = nodePos(i); const L = S.save.levels[i]; const open = M.levelUnlocked(S.save, i);
+    const sy = p.y + sc; S.layoutNodes.push({ i, x: p.x, y: sy });
+    if (!mapNodeInView(sy)) continue; // v0.8.14: skip nodes outside MAPVIEW
     const w = C.worldOf(i), boss = i === C.WORLD_START[w] + C.WORLDS.find((x) => x.id === w).levels - 1;
     const isNext = open && !L.cleared;
     const bounce = isNext ? Math.abs(Math.sin(S.t * 3)) * 4 : 0;
-    A.mapNode(ctx, p.x, p.y - bounce, i, { open, cleared: L.cleared, next: isNext, stars: L.stars, boss }, S.t);
-    if (boss) { ctx.save(); ctx.translate(p.x + 24, p.y - 30 - bounce); ctx.scale(0.55, 0.55); A.drawAnt(ctx, C.QUEENS[w].type, 0.2); ctx.restore(); }
+    A.drawMapNodeCached(ctx, p.x, p.y - bounce, i, { open, cleared: L.cleared, next: isNext, stars: L.stars, boss }, S.t, pxRatio);
+    if (boss) { ctx.save(); ctx.translate(p.x + 24, p.y - 30 - bounce); ctx.scale(0.55, 0.55); blitAntSprite(C.QUEENS[w].type, Math.floor(0.2 * A.ANT_FRAMES) % A.ANT_FRAMES); ctx.restore(); }
     if (lifeOn && L.stars >= 3 && shines < 4 && p.y + sc > MAPVIEW.top && p.y + sc < MAPVIEW.bottom) { const ph = ((S.t + i * 1.3) % 4) / 0.6; if (ph < 1) { shines++; A.fxSparkle(ctx, p.x + 15, p.y - 15, 7, '#fff7a8', ph); } }
     if (lifeOn && i === lastCleared && i + 1 < C.LEVELS.length) { const wk = (S.t % 8) / 3; if (wk < 1) { const q = nodePos(i + 1), ax = p.x + (q.x - p.x) * (0.15 + 0.7 * wk), ay = p.y + (q.y - p.y) * (0.15 + 0.7 * wk); ctx.save(); ctx.translate(ax, ay + 4); ctx.scale((q.x >= p.x ? 1 : -1) * 0.34, 0.34); { const wsp = A.antSprite('worker', Math.floor(S.t * 9) % A.ANT_FRAMES, false, pxRatio); ctx.drawImage(wsp.cv, -wsp.ox, -wsp.oy, wsp.w, wsp.h); } ctx.restore(); } } // cached sprite (no per-frame vector ant)
     for (let s2 = 0; s2 < 3; s2++) A.starShape(ctx, p.x - 18 + s2 * 18, p.y + 32, 7, s2 < L.stars ? '#ffd45e' : '#e8dde4', 1.6);
     fitText(C.LEVELS[i].name, p.x, p.y + 48, Math.max(48, Math.min(132, 2 * Math.min(p.x - 8, W - 8 - p.x))), 12, '#7a5a6a');
-    const sy = p.y + sc; S.layoutNodes.push({ i, x: p.x, y: sy });
     if (open && sy > MAPVIEW.top + 10 && sy < MAPVIEW.bottom - 10) button('lvl' + i, p.x - 30, sy - 30, 60, 60, () => openPrep(i));
   }
   drawNextHint(sc);
@@ -1331,7 +1341,7 @@ function drawCard(x, y, w, h, type, opt = {}) {
   const iconY = y + (nameY - y) * 0.62 + 4;
   ctx.beginPath(); ctx.arc(x + w / 2, iconY - 8, w * 0.32, 0, 7); ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fill();
   const iconS = Math.min(w / 58, (nameY - y) / 58);
-  ctx.translate(x + w / 2, iconY); ctx.scale(iconS, iconS); A.drawTower(ctx, type, S.t, null);
+  ctx.translate(x + w / 2, iconY); ctx.scale(iconS, iconS); A.drawTowerIcon(ctx, type, pxRatio);
   ctx.restore();
   const tag = T.place === 'path' ? 'on trail' : (T.targets === 'air' ? 'air only' : type === 'laser' ? 'gnd+air' : '');
   if (tag && h > 70 && !opt.badge) A.text(ctx, tag, x + w - 7, y + 11, 12, '#fff', 'right');
@@ -1353,7 +1363,9 @@ function drawCard(x, y, w, h, type, opt = {}) {
   if (opt.fresh) { A.rr(ctx, x + w / 2 - 19, y - 9, 38, 17, 8); ctx.fillStyle = '#ffd45e'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = A.INK; ctx.stroke(); A.text(ctx, 'NEW', x + w / 2, y - 0.5, 12, '#fff'); }
   ctx.restore();
 }
-function antIcon(type, x, y, s = 1, idx = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); A.heroBob(ctx, S.t, idx); A.drawAnt(ctx, type, (S.t * 1.3) % 1); ctx.restore(); }
+function blitAntSprite(type, frame, opt) { const spr = A.antSprite(type, frame, false, pxRatio, '', opt || {}); ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h); }
+function antWalkFrame() { return Math.floor(((S.t * 1.3) % 1) * A.ANT_FRAMES) % A.ANT_FRAMES; }
+function antIcon(type, x, y, s = 1, idx = 0) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); A.heroBob(ctx, S.t, idx); blitAntSprite(type, antWalkFrame()); ctx.restore(); }
 
 // ---------------- PREP ----------------
 function renderPrep() {
@@ -1500,7 +1512,7 @@ function renderAntCard() {
   button('antCardBlock', -2000, -2000, W + 4000, H + 4000, () => {}); // nothing underneath is tappable (not even the back-to-map button)
   const x0 = 36, w = 328, y0 = 150, h = 400; panel(x0, y0, w, h, '#fff6ee');
   A.drawChunkyText(ctx, 'New ant!', 200, y0 + 36, 28, { mode: 'title' });
-  ctx.save(); ctx.translate(200, y0 + 150); const sz = Math.min(1, 1.3 / D.size); ctx.scale(2.2 * sz, 2.2 * sz); A.contactShadow(ctx, 0, 16, 22, 5, 0.22); A.heroBob(ctx, S.t, 0); A.drawAnt(ctx, t, (S.t * 1.3) % 1); ctx.restore();
+  ctx.save(); ctx.translate(200, y0 + 150); const sz = Math.min(1, 1.3 / D.size); ctx.scale(2.2 * sz, 2.2 * sz); A.contactShadow(ctx, 0, 16, 22, 5, 0.22); A.heroBob(ctx, S.t, 0); blitAntSprite(t, antWalkFrame()); ctx.restore();
   A.text(ctx, D.name, 200, y0 + 214, 20, '#7a4a5e');
   const rk = C.rarityRank(t) + 1, cols = ['#b9a8b0', '#5fbf7a', '#4a90e2', '#a05ad8'];
   if (rk <= 4) for (let q = 0; q < rk; q++) { ctx.beginPath(); ctx.arc(200 + (q - (rk - 1) / 2) * 12, y0 + 234, 4, 0, Math.PI * 2); ctx.fillStyle = cols[rk - 1]; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(70,40,55,.55)'; ctx.stroke(); }
@@ -1552,7 +1564,7 @@ function renderGuide(b) {
 // v0.8.2 G19: ambient motes (12 slow drifting specks per world: crumbs, flour, leaf bits, steam, dust, sugar); only while the measured render cost is under 10 ms, none in reduced motion
 const MOTE_COL = ['#c9a074', '#ffffff', '#b9d99a', '#ffffff', '#eef7f7', '#fff4e0'], MOTE_N = 12;
 function drawMotes(b, t) {
-  if (reducedMotion() || (S.renderMs || 0) >= 10 || S.speed >= 4) return;
+  if (lowGraphics() || reducedMotion() || (S.renderMs || 0) >= 10 || S.speed >= 4) return;
   const w = Math.min(5, C.worldOf(b.levelIndex) - 1), up = w === 3 ? -1 : 1; ctx.save(); ctx.fillStyle = MOTE_COL[w]; ctx.globalAlpha = 0.3;
   for (let i = 0; i < MOTE_N; i++) { const sp = 3 + (i % 4) * 1.5, x = (((i * 83.7 + t * (2 + (i % 3))) % MAP_W) + MAP_W) % MAP_W + Math.sin(t * 0.5 + i) * 6, y = MAP_Y + ((((i * 131.3 + t * sp * up) % MAP_H) + MAP_H) % MAP_H); ctx.beginPath(); ctx.arc(x, y, 1.3 + (i % 3) * 0.5, 0, 7); ctx.fill(); }
   ctx.restore();
@@ -1683,7 +1695,7 @@ function renderBattle(dt) {
       panel(30, by, 340, 58, '#5a4058', 16);
       const pulse = reducedMotion() ? 0.8 : 0.65 + 0.25 * Math.sin(k * 8);
       ctx.beginPath(); ctx.arc(64, by + 29, 22, 0, 7); ctx.fillStyle = `rgba(255,210,74,${pulse})`; ctx.fill();
-      ctx.save(); ctx.translate(64, by + 33); ctx.scale(0.5, 0.5); A.drawTower(ctx, sb.ids[0], S.t, null); ctx.restore();
+      ctx.save(); ctx.translate(64, by + 33); ctx.scale(0.5, 0.5); A.drawTowerIcon(ctx, sb.ids[0], pxRatio); ctx.restore();
       const T0 = C.TOWERS[sb.ids[0]];
       plainText('Picnic power!', 96, by + 19, 14, '#ffe39a', 'left', '800');
       plainFit(sb.ids.length === 1 ? `Your ${T0.name} learned ${T0.special.name}` : `${sb.ids.length} of your towers learned specials`, 96, by + 40, 266, 12, '#ffffff', 'left', '600');
@@ -2031,7 +2043,7 @@ function drawAntObj(a, ghost = false) {
   const mood = spent ? 'g' : (a.hitFlash > 0.02 && !reducedMotion()) ? 'h' : a.stunT > 0 ? 'd' : ''; // v0.8.0: hurt face (> <) on a hit, dizzy face while stunned (baked lazily per type/frame)
   const droneFx = C.ART81 && a.type === 'drone' && !reducedMotion() && !still; // v0.8.3 PP3: a Drone's wings flutter between two poses at 14 Hz and it hovers +-2 px at 1.6 Hz (reduced motion: still pose)
   const vary = a.type === 'worker' || a.type === 'small' || a.type === 'flyer' || a.type === 'black_worker' || a.type === 'black_small' || a.type === 'black_flyer'; // v0.8.4 G14: hue and size only on the basic ants and their black variants.
-  const hue = vary && !String(a.type).startsWith('black_') ? ((a.id * 17) % 11) - 5 : 0; // v0.8.5 G14b: hue ±5 after the vivid colours. Black variants stay charcoal.
+  const hue = antPlayHue(a.type, a.id, lowGraphics()); // v0.8.5 G14b: hue ±5; v0.8.14 Low Graphics collapses to hue 0
   const jit = vary ? 0.97 + ((a.id * 13) % 5) * 0.02 : 1; // 0.97–1.05 on top of PLAY_ANT_SCALE
   const spr = A.antSprite(a.type, droneFx ? (Math.floor((b.time + a.id * 0.037) * 14) % 2 ? 3 : 9) : fr, a.carrying > 0, pxRatio, mood, { play: true, hue });
   const breathe = still ? 1 + Math.sin(S.t * 5 + a.id) * 0.035 : 1;
@@ -2049,7 +2061,7 @@ function drawAntObj(a, ghost = false) {
     const sk = (S.t - (a._sqT ?? -9)) / 0.08; if (sk >= 0 && sk < 1) { const q = (1 - sk) * (1 - sk); ctx.scale(1 + 0.08 * q, 1 - 0.12 * q); }
   } else if (a.hitFlash > 0 && !reducedMotion()) { const q = Math.min(1, a.hitFlash / 0.12), sq = 0.12 * q * q; ctx.scale(1 + sq, 1 - sq); } // v0.7.5 juice: hit squash (1.12, 0.88) easing out over 120 ms (easeOutQuad)
   ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h);
-  if (a.hitFlash > 0.04) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h); } // hit flash: white-add 0.6 for the first 80 ms
+  if (!lowGraphics()) { if (a.hitFlash > 0.04) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h); } } // hit flash: white-add 0.6 for the first 80 ms
   if (a._healFlash > S.t && !ghost) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = reducedMotion() ? 0.35 : 0.55 * Math.min(1, (a._healFlash - S.t) / 0.2); ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h); } // v0.7.9: white flash on a healed ant
   ctx.restore();
   if (C.ART81 && (a.type === 'queen6' || a.type === 'queen7' || a.type === 'queen8') && !ghost && !frozen && a.spawnT > 0 && a.spawnT <= 0.4) {
@@ -2537,7 +2549,7 @@ function renderResult(dt) {
     ctx.save(); ctx.translate(200, top + blockH / 2); ctx.scale(0.5 + k * 0.5, 0.5 + k * 0.5); ctx.translate(-200, -(top + blockH / 2));
     A.rr(ctx, x, top, w, blockH, 16); ctx.fillStyle = '#fff2b8'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#e0a830'; ctx.stroke();
     if (pz.kind === 'bonus') { ctx.save(); ctx.translate(x + 34, top + blockH / 2); ctx.scale(1.35, 1.35); A.drawBonusIcon(ctx, pz.id, S.t); ctx.restore(); }
-    else { ctx.save(); ctx.translate(x + 34, top + blockH / 2 + 9); ctx.scale(0.62, 0.62); A.drawTower(ctx, pz.id, S.t, null); ctx.restore(); }
+    else { ctx.save(); ctx.translate(x + 34, top + blockH / 2 + 9); ctx.scale(0.62, 0.62); A.drawTowerIcon(ctx, pz.id, pxRatio); ctx.restore(); }
     const label = pz.kind === 'bonus' ? `+${pz.count} ${C.BONUSES[pz.id].name}` : pz.newCard ? `New tower: ${C.TOWERS[pz.id].short}!` : `${C.TOWERS[pz.id].short} L${pz.level}`;
     plainText(head + (pz.kind !== 'bonus' && !pz.newCard ? ' (card)' : ''), x + 66, top + 15, 13, '#c47a12', 'left', '800');
     plainFit(label, x + 66, top + blockH - 22, w - 66 - 10, 26, '#8a4a06', 'left', '800'); // 26 px key text
@@ -2660,7 +2672,7 @@ function drawCardPic(x, y, w, h, type, opt = {}) {
   ctx.globalAlpha = opt.dim ? 0.42 : 1;
   ctx.beginPath(); ctx.ellipse(ax + aw / 2, ay + ah * 0.86, aw * 0.36, ah * 0.08, 0, 0, 7); ctx.fillStyle = 'rgba(74,52,66,0.18)'; ctx.fill();
   const s = (compact ? Math.min(aw / 50, ah / 46) : Math.min(aw / 54, ah / 56)) * (T.place === 'path' ? 1.15 : 1);
-  ctx.translate(ax + aw / 2, ay + ah * (compact ? 0.72 : 0.62)); ctx.scale(s, s); A.drawTower(ctx, type, opt.still ? 0 : S.t, null);
+  ctx.translate(ax + aw / 2, ay + ah * (compact ? 0.72 : 0.62)); ctx.scale(s, s); A.drawTowerIcon(ctx, type, pxRatio);
   ctx.restore();
   A.rr(ctx, ax, ay, aw, ah, r * 0.6); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(74,52,66,0.55)'; ctx.stroke();
   // name banner
@@ -2910,13 +2922,13 @@ function renderAntBook() {
       const col = k % colsN, row = Math.floor(k / colsN), x = 24 + col * 88, y = 82 + row * rowH, w = 80, h = cardH, D = C.ANTS[t], m = met.has(t);
       A.rr(ctx, x, y, w, h, 12); ctx.fillStyle = m ? '#fff' : '#efe3de'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = A.INK; ctx.stroke();
       const nm = m ? antLabelLines(D.name.replace(' Ant', ''), w) : null, two = !!nm && nm.length > 1; // v0.8.3 F8: a long name wraps at the space, the label block rises 12 px, never an ellipsis
-      ctx.save(); A.rr(ctx, x + 2, y + 2, w - 4, h - 26 - (two ? 12 : 0), 10); ctx.clip(); ctx.translate(x + w / 2, y + Math.min(40, h * 0.48) - (two ? 6 : 0)); const sz = Math.min(1, 1.3 / D.size); ctx.scale(0.82 * sz, 0.82 * sz); if (m) A.drawAnt(ctx, t, (S.t * 1.3) % 1); else { ctx.globalAlpha = 0.35; A.drawAnt(ctx, t, 0); ctx.globalAlpha = 0.78; ctx.fillStyle = '#efe3de'; ctx.fillRect(-26, -26, 52, 52); } ctx.restore();
+      ctx.save(); A.rr(ctx, x + 2, y + 2, w - 4, h - 26 - (two ? 12 : 0), 10); ctx.clip(); ctx.translate(x + w / 2, y + Math.min(40, h * 0.48) - (two ? 6 : 0)); const sz = Math.min(1, 1.3 / D.size); ctx.scale(0.82 * sz, 0.82 * sz); if (m) blitAntSprite(t, antWalkFrame()); else { ctx.globalAlpha = 0.35; blitAntSprite(t, 0); ctx.globalAlpha = 0.78; ctx.fillStyle = '#efe3de'; ctx.fillRect(-26, -26, 52, 52); } ctx.restore();
       if (m) { nm.forEach((ln, i) => fitText(ln, x + w / 2, y + h - 14 - (two ? 12 : 0) + (two ? i * 12 : 0), w - 8, 12, '#7a4a5e')); if (__TEST_HOOKS__) { (window.__abLabels ||= {})[t] = nm.map((ln) => { ctx.font = `bold ${fitSize(ln, w - 8, 12, 'bold')}px ${A.FONT}`; return [ln, +ctx.measureText(ln).width.toFixed(1), w]; }); } } else plainText('???', x + w / 2, y + h - 14, 13, '#b9a6b2', 'center', '800');
       if (m) button('ab' + t, x, y, w, h, () => { S.antBookSel = t; sfx('tap'); });
     });
   } else {
     const D = C.ANTS[sel], lv = M.antLevels(sel);
-    ctx.save(); ctx.translate(200, 168); const sz = Math.min(1, 1.3 / D.size); ctx.scale(1.9 * sz, 1.9 * sz); if (!D.flying) A.contactShadow(ctx, 0, 16, 22, 5, 0.22); A.drawAnt(ctx, sel, (S.t * 1.3) % 1); ctx.restore();
+    ctx.save(); ctx.translate(200, 168); const sz = Math.min(1, 1.3 / D.size); ctx.scale(1.9 * sz, 1.9 * sz); if (!D.flying) A.contactShadow(ctx, 0, 16, 22, 5, 0.22); blitAntSprite(sel, antWalkFrame()); ctx.restore();
     A.text(ctx, D.name, 200, 226, 22, '#7a4a5e');
     const mx = { hp: Math.max(...Object.values(C.ANTS).map((a) => a.hp)), speed: Math.max(...Object.values(C.ANTS).map((a) => a.speed)) };
     [['HP', Math.log(1 + D.hp) / Math.log(1 + mx.hp), `${D.hp}`, '#ff8aa0'], ['Armor', Math.min(1, (D.armor || 0) / 6), `${D.armor || 0}`, '#8fb8f0'], ['Speed', D.speed / mx.speed, `${D.speed}`, '#9fe0b5']].forEach(([l, f, v, c], i) => {
@@ -3014,6 +3026,7 @@ function haptic(kind) {
 }
 // v0.8.1 J12: the in-game setting wins ('on' / 'off'); 'auto' follows the OS media query
 function reducedMotion() { const rmS = S.save && S.save.settings && S.save.settings.reduceMotion; if (rmS === 'on') return true; if (rmS === 'off') return false; try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+function lowGraphics() { return !!(S.save && S.save.settings && S.save.settings.lowGraphics); }
 function packSlotX(i) { return 24 + i * (PACK.cardW + PACK.gap); }
 function prerenderCard(draw, w, h) {
   const k = dpr * scale, pad = 6;

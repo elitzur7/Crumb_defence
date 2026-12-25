@@ -14,7 +14,8 @@ export function newSave() {
     lastDeck: C.STARTER_CARDS.slice(), lastBonuses: C.BONUS_TYPES.slice(0, 2), calendar: newCalendarState(), cardBlink: newCardBlinkState(), onboard: newOnboardState(), packsSinceNew: 0, settings: defaultSettings(), debug: { reach: [] }, seenAnts: [] };
 }
 // v0.8.1 J12: reduceMotion 'auto' (follows the OS) | 'on' | 'off'; haptics on/off (J10). muted is added by the Sound switch.
-export function defaultSettings() { return { reduceMotion: 'auto', haptics: true }; }
+// v0.8.14: lowGraphics defaults OFF; when ON the canvas DPR is capped at 2 and battle art is lighter.
+export function defaultSettings() { return { reduceMotion: 'auto', haptics: true, lowGraphics: false }; }
 export const SAVE_VERSION = 6; // v0.7: paid-pack pity counter + one-time free pack for saves past stage 2 (D-P0); v0.7.7: world 3 levels (loadSave pads `levels`; boss gifts are never granted retroactively)
 // v0.6 item 5: the one-time Zapper onboarding. zapperGift: 'none' -> 'pending' (first win of stage 2) -> 'done' (free gift taken).
 // grantedOnLoad: an existing player past stage 2 without a Zapper got one when this version loaded (the game shows the reveal once).
@@ -501,6 +502,7 @@ export function loadSave(storage) {
     s.settings = { ...defaultSettings(), ...(s.settings && typeof s.settings === 'object' ? s.settings : {}) }; // v0.8.1 J12: forward-compatible settings merge
     if (!['auto', 'on', 'off'].includes(s.settings.reduceMotion)) s.settings.reduceMotion = 'auto';
     if (typeof s.settings.haptics !== 'boolean') s.settings.haptics = true;
+    if (typeof s.settings.lowGraphics !== 'boolean') s.settings.lowGraphics = false;
     s.debug = { reach: Array.isArray(s.debug && s.debug.reach) ? s.debug.reach.filter((x) => x && typeof x === 'object').slice(-20) : [] }; // v0.8.1 M8: local-only upgrade-reach log (last 20 battles), never sent anywhere
     return s;
   } catch (e) { return newSave(); }

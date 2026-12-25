@@ -3,6 +3,7 @@ import * as C from './config.js';
 import { marbleDrawScale } from './sim.js';
 import * as R8 from './recipes.js';
 import { INK, FONT_BODY, FONT_DISPLAY, mixHex, drawGlossyBlob, drawCoin, ramp, candyStar, bakedBox, sprStats, clearSprites } from './recipes.js';
+import { SPRITE_CACHE_BUDGET } from './gfx.js';
 export * from './recipes.js'; // v0.8.0: the shared candy recipes (ramp, drawGlossyBlob, drawBeveledTile, drawPillButton, drawChunkyText, contactShadow, lightBurst, coin / pile, ...)
 
 export const CRUMB_OUTLINE = '#2e1a12'; // v0.7.4 P: the carried crumb's outline (INK is #523c4b)
@@ -616,13 +617,37 @@ export function drawAnt(ctx, type, phase = 0, opt = {}) {
 }
 
 // Sprite cache: renders each ant type/frame/carrying once at device scale.
+// v0.8.14: LRU + ~20 MB byte budget so the cache cannot grow without bound.
 const spriteCache = new Map();
+let spriteBytes = 0;
 export const ANT_FRAMES = 12; // v0.3: smoother walk cycle
+function spriteEntryBytes(s) {
+  const cv = s && s.cv;
+  if (cv && cv.width && cv.height) return cv.width * cv.height * 4;
+  return Math.max(4, Math.ceil((s && s.w) || 1) * Math.ceil((s && s.h) || 1) * 4);
+}
+function trimSpriteCache() {
+  while (spriteBytes > SPRITE_CACHE_BUDGET && spriteCache.size > 1) {
+    const k = spriteCache.keys().next().value;
+    const e = spriteCache.get(k);
+    spriteBytes -= spriteEntryBytes(e);
+    spriteCache.delete(k);
+  }
+  if (spriteBytes < 0) spriteBytes = 0;
+}
+export function clearSpriteCache() { spriteCache.clear(); spriteBytes = 0; }
+export function spriteCachePut(key, s) {
+  if (spriteCache.has(key)) { spriteBytes -= spriteEntryBytes(spriteCache.get(key)); spriteCache.delete(key); }
+  spriteCache.set(key, s);
+  spriteBytes += spriteEntryBytes(s);
+  trimSpriteCache();
+  return s;
+}
 export function antSprite(type, frame, carrying, dpr, variant = '', opt = {}) {
   const play = !!(opt && opt.play), hue = (opt && opt.hue) || 0;
   const key = type + frame + (carrying ? 'c' : '') + dpr + variant + (play ? 'P' : '') + (hue ? 'h' + hue : ''); // v0.7.9 grey cap; v0.8.4 P = soft play ant
   let s = spriteCache.get(key);
-  if (s) return s;
+  if (s) { spriteCache.delete(key); spriteCache.set(key, s); return s; } // LRU touch
   const S = C.ANTS[type].size;
   const w = Math.ceil(80 * S), h = Math.ceil(84 * S);
   const cv = makeCanvas(Math.ceil(w * dpr), Math.ceil(h * dpr));
@@ -630,12 +655,43 @@ export function antSprite(type, frame, carrying, dpr, variant = '', opt = {}) {
   g.scale(dpr, dpr); g.translate(w / 2, h * 0.66);
   drawAnt(g, type, frame / ANT_FRAMES, { carrying, blink: frame === 7 && !C.isQueen(type), grey: variant === 'g', mood: variant === 'h' ? 'hurt' : variant === 'd' ? 'dizzy' : '', pose: variant === 'cheer' ? 'cheer' : '', play, hue });
   s = { cv, w, h, ox: w / 2, oy: h * 0.66 };
-  spriteCache.set(key, s);
-  return s;
+  return spriteCachePut(key, s);
 }
 export function makeCanvas(w, h) {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
   const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
+}
+
+// v0.8.14: offscreen bakes for static map nodes and menu tower icons, keyed by DPR / Low Graphics.
+const bakeCache = new Map();
+let bakeDpr = 1, bakeLow = false;
+export function setBakeEnv(dpr, low) {
+  const d = dpr || 1, lg = !!low;
+  if (d !== bakeDpr || lg !== bakeLow) { bakeCache.clear(); bakeDpr = d; bakeLow = lg; }
+}
+export function clearBakeCache() { bakeCache.clear(); }
+function bakeSprite(key, w, h, ox, oy, dpr, draw) {
+  const k = key + '@' + dpr + (bakeLow ? 'L' : '');
+  let s = bakeCache.get(k);
+  if (s) { bakeCache.delete(k); bakeCache.set(k, s); return s; }
+  const cv = makeCanvas(Math.max(1, Math.ceil(w * dpr)), Math.max(1, Math.ceil(h * dpr)));
+  const g = cv.getContext('2d');
+  g.scale(dpr, dpr); g.translate(ox, oy);
+  draw(g);
+  s = { cv, w, h, ox, oy };
+  bakeCache.set(k, s);
+  return s;
+}
+export function drawMapNodeCached(ctx, x, y, i, st, t = 0, dpr = bakeDpr) {
+  const R = st.boss ? 29 : 27;
+  if (st.next) { ctx.save(); ctx.beginPath(); ctx.ellipse(x, y + 3, R + 7 + Math.sin(t * 4) * 2, R * 0.92 + 6, 0, 0, 7); ctx.fillStyle = 'rgba(255,212,94,0.35)'; ctx.fill(); ctx.restore(); }
+  const key = 'mn:' + i + ':' + (st.open ? 1 : 0) + (st.cleared ? 1 : 0) + (st.boss ? 1 : 0) + ((st.stars || 0) >= 3 ? 1 : 0);
+  const spr = bakeSprite(key, 96, 100, 48, 52, dpr, (g) => mapNode(g, 0, 0, i, { ...st, next: false }, 0));
+  ctx.drawImage(spr.cv, x - spr.ox, y - spr.oy, spr.w, spr.h);
+}
+export function drawTowerIcon(ctx, type, dpr = bakeDpr) {
+  const spr = bakeSprite('ti:' + type, 112, 120, 56, 80, dpr, (g) => drawTower(g, type, 0, null));
+  ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h);
 }
 
 // ---------------- TOWERS ----------------
@@ -668,12 +724,13 @@ export const TOWER_PAD = { slingshot: '#e07c14', spray: '#47aa28', sound: '#a183
 export let SKIN_PAD = {}; export function setSkinPads(m) { SKIN_PAD = m || {}; } // v0.8.2 EC5a: an equipped skin replaces the pad accent (colour only)
 const tpad = (type, old) => (C.ART81 ? (SKIN_PAD[type] || TOWER_PAD[type]) : old);
 export const MOTION = { reduced: false, bobTowers: false, hop: 0 }; // v0.8.1: set by game.js every frame (reducedMotion() / 'drawing a placed tower')
+MOTION.lowGraphics = false; // v0.8.14 Low Graphics
 let BOBV = null; // sin(phase) while a placed tower is idle, else null (G6)
 function bodyScale(ctx) { if (!C.ART81) return; if (MOTION.hop) ctx.translate(0, -MOTION.hop); if (BOBV !== null) { ctx.translate(0, 8); ctx.translate(0, -1.2 * (0.5 + 0.5 * BOBV)); ctx.scale(1, 1 + 0.012 * BOBV); ctx.translate(0, -8); } ctx.translate(0, 8); ctx.scale(TOWER_K, TOWER_K); ctx.translate(0, -8); BODYK = TOWER_K; }
-export function spriteCacheStats(withKeys = false) { const o = { parts: partCache.size, hits: partHits, misses: partMisses, bytes: partBytes, clipped: partClipped, ants: spriteCache.size }; if (withKeys) o.keys = [...partCache.keys()]; return o; }
+export function spriteCacheStats(withKeys = false) { const o = { parts: partCache.size, hits: partHits, misses: partMisses, bytes: partBytes, clipped: partClipped, ants: spriteCache.size, spriteBytes, spriteBudget: SPRITE_CACHE_BUDGET, bakes: bakeCache.size }; if (withKeys) o.keys = [...partCache.keys()]; return o; }
 export function bakedStats() { return sprStats(); }
-export function clearBaked() { partCache.clear(); partBytes = 0; partClipped = 0; partHits = 0; partMisses = 0; spriteCache.clear(); clearSprites(); } // QA3 only: a cold start // v0.8.1 QA3
-export function clearTowerCache() { partCache.clear(); partBytes = 0; }
+export function clearBaked() { partCache.clear(); partBytes = 0; partClipped = 0; partHits = 0; partMisses = 0; clearSpriteCache(); clearBakeCache(); clearSprites(); } // QA3 only: a cold start // v0.8.1 QA3
+export function clearTowerCache() { partCache.clear(); partBytes = 0; clearSpriteCache(); clearBakeCache(); } // v0.8.14: also drop ant sprites + menu/map bakes on DPR / layout / Low Graphics
 function devScale(ctx) {
   let sc = 1;
   if (ctx.getTransform) { const m = ctx.getTransform(); sc = Math.hypot(m.a, m.b); }
@@ -861,6 +918,7 @@ export function drawTower(ctx, type, t = 0, tw = null) {
   const T = C.TOWERS[type];
   const aim = tw ? tw.aim : -0.6;
   const fx = tw ? tw.fireFx : 0;
+  if (MOTION.lowGraphics && !(fx > 0)) t = 0; // v0.8.14: freeze idle tower animations
   const lvl = tw ? tw.lvl || 1 : 1;
   const lk = lvKey(lvl);
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; BODYK = 1;
@@ -983,7 +1041,7 @@ export function drawTower(ctx, type, t = 0, tw = null) {
       ctx.save(); ctx.translate(0, -16); ctx.save(); ctx.translate(ax * 2, ay * 1); ctx.scale(wf * sx, 1);
       ctx.globalAlpha = back ? 0.55 : 1;
       const nb = lvl >= 2 ? 4 : 3; // v0.6 research item 8: L2+ four blades
-      for (let k = 0; k < nb; k++) { const a = spin + k * Math.PI * 2 / nb; ctx.beginPath(); ctx.ellipse(Math.cos(a) * 6, Math.sin(a) * 6, 6, 3.2, a, 0, 7); const g = ctx.createLinearGradient(-6, -6, 6, 6); g.addColorStop(0, '#a6ece2'); g.addColorStop(1, '#5fc4b6'); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.3 / wf * 0.8; ctx.strokeStyle = INK; ctx.stroke(); }
+      for (let k = 0; k < nb; k++) { const a = spin + k * Math.PI * 2 / nb; ctx.beginPath(); ctx.ellipse(Math.cos(a) * 6, Math.sin(a) * 6, 6, 3.2, a, 0, 7); if (MOTION.lowGraphics) { ctx.fillStyle = '#7fd4c8'; } else { const g = ctx.createLinearGradient(-6, -6, 6, 6); g.addColorStop(0, '#a6ece2'); g.addColorStop(1, '#5fc4b6'); ctx.fillStyle = g; } ctx.fill(); ctx.lineWidth = 1.3 / wf * 0.8; ctx.strokeStyle = INK; ctx.stroke(); }
       ctx.globalAlpha = 1; ctx.restore(); ctx.restore();
       baked(ctx, 'fan:above:' + v + ':' + (lvl >= 3 ? 3 : 1), (g) => {
         g.save(); cage(g);
@@ -995,7 +1053,7 @@ export function drawTower(ctx, type, t = 0, tw = null) {
         g.save(); g.translate(0, -16); if (back) blob(g, mx, my, 6, 6, '#bfe9e2', 1.8); else blob(g, ax * 3, ay * 1.5, 2.6, 2.6, '#ff9ab0', 1.3); g.restore();
       });
       // wind streaks in the aim direction
-      if (tw) { ctx.save(); ctx.translate(0, -16); ctx.globalAlpha = 0.5; for (let k = 0; k < 2; k++) { const p2 = (t * 1.6 + k * 0.5) % 1; const d = 16 + p2 * 10; ctx.beginPath(); ctx.moveTo(ax * d - ay * (k ? 4 : -4), ay * d * 0.6 + ax * (k ? 4 : -4)); ctx.lineTo(ax * (d + 6) - ay * (k ? 4 : -4), ay * (d + 6) * 0.6 + ax * (k ? 4 : -4)); ctx.lineWidth = 1.6; ctx.strokeStyle = '#ffffff'; ctx.stroke(); } ctx.globalAlpha = 1; ctx.restore(); }
+      if (tw && !MOTION.lowGraphics) { ctx.save(); ctx.translate(0, -16); ctx.globalAlpha = 0.5; for (let k = 0; k < 2; k++) { const p2 = (t * 1.6 + k * 0.5) % 1; const d = 16 + p2 * 10; ctx.beginPath(); ctx.moveTo(ax * d - ay * (k ? 4 : -4), ay * d * 0.6 + ax * (k ? 4 : -4)); ctx.lineTo(ax * (d + 6) - ay * (k ? 4 : -4), ay * (d + 6) * 0.6 + ax * (k ? 4 : -4)); ctx.lineWidth = 1.6; ctx.strokeStyle = '#ffffff'; ctx.stroke(); } ctx.globalAlpha = 1; ctx.restore(); }
       if (lk >= 3) for (const s2 of [-1, 1]) { const w = Math.sin(t * 9 + s2) * 3; ctx.beginPath(); ctx.moveTo(s2 * 12, -24); ctx.quadraticCurveTo(s2 * 18, -30 + w, s2 * 22, -26 - w); ctx.lineWidth = 2.2; ctx.strokeStyle = s2 < 0 ? '#ff9ab0' : '#ffd45e'; ctx.stroke(); } // streamers
       if (lk >= 5) baked(ctx, 'fan:lp5', (g) => { rr(g, -9, 1, 18, 5, 2); g.fillStyle = '#9fe0d6'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = INK; g.stroke(); }); // motor base
       break;
