@@ -9,7 +9,6 @@ export const WORLD1_THEME_INDEXES = [0, 1, 2, 3];
 export const PATH_GROUND_MIN = 1.6;
 
 // Remaining World 1 drop-in ids (no asset yet -> procedural fallback):
-//   ants:   small (Scout), flyer, queen
 //   towers: spray, sound   (Moosie stays on its existing PNG path)
 export const PAINTERLY_MANIFEST = {
   version: 1,
@@ -24,6 +23,46 @@ export const PAINTERLY_MANIFEST = {
       bookH: 46,
       facing: 1,
       shadow: { rx: 15, ry: 4.6, a: 0.22 },
+      motion: 'walk',
+      poses: null,
+    },
+    small: {
+      id: 'small',
+      kind: 'ant',
+      src: './img/w1-scout-ant.webp',
+      anchor: { x: 0.4158, y: 0.9988 },
+      scale: 1,
+      playH: 26,
+      bookH: 34,
+      facing: 1,
+      shadow: { rx: 11, ry: 3.6, a: 0.2 },
+      motion: 'walk',
+      poses: null,
+    },
+    flyer: {
+      id: 'flyer',
+      kind: 'ant',
+      src: './img/w1-flyer-ant.webp',
+      anchor: { x: 0.4179, y: 0.9949 },
+      scale: 1,
+      playH: 38,
+      bookH: 48,
+      facing: 1,
+      flying: true,
+      shadow: { rx: 13, ry: 3.8, a: 0.16 },
+      motion: 'fly',
+      poses: null,
+    },
+    queen: {
+      id: 'queen',
+      kind: 'ant',
+      src: './img/w1-queen-ant.webp',
+      anchor: { x: 0.46, y: 0.9992 },
+      scale: 1,
+      playH: 72,
+      bookH: 78,
+      facing: 1,
+      shadow: { rx: 24, ry: 6.2, a: 0.24 },
       motion: 'walk',
       poses: null,
     },
@@ -141,6 +180,21 @@ export function walkMotion(phase, opt = {}) {
     sx: 1 + hop * 0.035,
     sy: 1 - hop * 0.045,
   };
+}
+
+export function flyMotion(phase, opt = {}) {
+  if (opt.lowGraphics || opt.reduced) return { bob: 0, tilt: 0, sx: 1, sy: 1 };
+  const P = phase * Math.PI * 2;
+  return {
+    bob: Math.sin(P) * (opt.play ? 1.7 : 2.3),
+    tilt: Math.sin(P * 0.5) * (opt.play ? 0.028 : 0.04),
+    sx: 1 + Math.sin(P * 2) * 0.018,
+    sy: 1 - Math.sin(P * 2) * 0.014,
+  };
+}
+
+export function antMotion(entry, phase, opt = {}) {
+  return entry && entry.motion === 'fly' ? flyMotion(phase, opt) : walkMotion(phase, opt);
 }
 
 export function towerMotion(t, tw, opt = {}) {
@@ -325,10 +379,11 @@ export function drawPainterlyAnt(ctx, type, phase = 0, opt = {}) {
   if (!rec || !rec.ready) return false;
   const play = !!opt.play;
   const size = spriteDrawSize(entry, play);
-  const motion = walkMotion(phase, { play, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
+  const motion = antMotion(entry, phase, { play, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
+  const flying = !!(entry.flying || entry.motion === 'fly');
   ctx.save();
   if (opt.grey) ctx.globalAlpha *= 0.55;
-  if (!opt.noShadow) drawContactShadow(ctx, 0, play ? 7.5 : 10, entry.shadow, !!opt.lowGraphics);
+  if (!opt.noShadow) drawContactShadow(ctx, 0, flying ? (play ? 14 : 18) : (play ? 7.5 : 10), entry.shadow, !!opt.lowGraphics);
   ctx.translate(0, motion.bob);
   ctx.rotate(motion.tilt);
   ctx.scale(motion.sx, motion.sy);

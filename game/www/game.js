@@ -15733,6 +15733,46 @@ var PAINTERLY_MANIFEST = {
       shadow: { rx: 15, ry: 4.6, a: 0.22 },
       motion: "walk",
       poses: null
+    },
+    small: {
+      id: "small",
+      kind: "ant",
+      src: "./img/w1-scout-ant.webp",
+      anchor: { x: 0.4158, y: 0.9988 },
+      scale: 1,
+      playH: 26,
+      bookH: 34,
+      facing: 1,
+      shadow: { rx: 11, ry: 3.6, a: 0.2 },
+      motion: "walk",
+      poses: null
+    },
+    flyer: {
+      id: "flyer",
+      kind: "ant",
+      src: "./img/w1-flyer-ant.webp",
+      anchor: { x: 0.4179, y: 0.9949 },
+      scale: 1,
+      playH: 38,
+      bookH: 48,
+      facing: 1,
+      flying: !0,
+      shadow: { rx: 13, ry: 3.8, a: 0.16 },
+      motion: "fly",
+      poses: null
+    },
+    queen: {
+      id: "queen",
+      kind: "ant",
+      src: "./img/w1-queen-ant.webp",
+      anchor: { x: 0.46, y: 0.9992 },
+      scale: 1,
+      playH: 72,
+      bookH: 78,
+      facing: 1,
+      shadow: { rx: 24, ry: 6.2, a: 0.24 },
+      motion: "walk",
+      poses: null
     }
   },
   towers: {
@@ -15801,6 +15841,19 @@ function walkMotion(phase, opt = {}) {
     sx: 1 + hop * 0.035,
     sy: 1 - hop * 0.045
   };
+}
+function flyMotion(phase, opt = {}) {
+  if (opt.lowGraphics || opt.reduced) return { bob: 0, tilt: 0, sx: 1, sy: 1 };
+  let P = phase * Math.PI * 2;
+  return {
+    bob: Math.sin(P) * (opt.play ? 1.7 : 2.3),
+    tilt: Math.sin(P * 0.5) * (opt.play ? 0.028 : 0.04),
+    sx: 1 + Math.sin(P * 2) * 0.018,
+    sy: 1 - Math.sin(P * 2) * 0.014
+  };
+}
+function antMotion(entry, phase, opt = {}) {
+  return entry && entry.motion === "fly" ? flyMotion(phase, opt) : walkMotion(phase, opt);
 }
 function towerMotion(t, tw, opt = {}) {
   let low = !!opt.lowGraphics, reduced = !!opt.reduced, fx = tw && tw.fireFx > 0 ? tw.fireFx : 0, aim = tw && tw.aim != null ? tw.aim : opt.aim != null ? opt.aim : -0.6, face = Math.cos(aim) >= 0 ? 1 : -1;
@@ -15896,8 +15949,8 @@ function drawPainterlyAnt(ctx2, type, phase = 0, opt = {}) {
   if (!entry) return !1;
   let rec = painterlyRecord("ant", type, phase);
   if (!rec || !rec.ready) return !1;
-  let play = !!opt.play, size = spriteDrawSize(entry, play), motion = walkMotion(phase, { play, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
-  return ctx2.save(), opt.grey && (ctx2.globalAlpha *= 0.55), opt.noShadow || drawContactShadow(ctx2, 0, play ? 7.5 : 10, entry.shadow, !!opt.lowGraphics), ctx2.translate(0, motion.bob), ctx2.rotate(motion.tilt), ctx2.scale(motion.sx, motion.sy), blitPainterly(ctx2, rec, entry, size.w, size.h), ctx2.restore(), !0;
+  let play = !!opt.play, size = spriteDrawSize(entry, play), motion = antMotion(entry, phase, { play, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced }), flying = !!(entry.flying || entry.motion === "fly");
+  return ctx2.save(), opt.grey && (ctx2.globalAlpha *= 0.55), opt.noShadow || drawContactShadow(ctx2, 0, flying ? play ? 14 : 18 : play ? 7.5 : 10, entry.shadow, !!opt.lowGraphics), ctx2.translate(0, motion.bob), ctx2.rotate(motion.tilt), ctx2.scale(motion.sx, motion.sy), blitPainterly(ctx2, rec, entry, size.w, size.h), ctx2.restore(), !0;
 }
 function drawPainterlyTowerIcon(ctx2, type, opt = {}) {
   let entry = painterlyTower(type);

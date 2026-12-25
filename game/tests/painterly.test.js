@@ -6,30 +6,45 @@ import * as A from '../src/art.js';
 import {
   PAINTERLY_MANIFEST, ATLAS_STD, ATLAS_MAX, PATH_GROUND_MIN,
   hasPainterlyAnt, hasPainterlyTower, resolveArt, poseCount, pickPoseIndex,
-  validateAtlasSize, walkMotion, towerMotion, shouldBakeTowerIcon, createAsyncIconCache,
+  validateAtlasSize, walkMotion, flyMotion, towerMotion, shouldBakeTowerIcon, createAsyncIconCache,
   world1PathGroundReport, pathGroundContrast, painterlyIconFit, painterlyIconFits, PAINTERLY_ICON_BOX,
 } from '../src/sprites.js';
 
 const rd = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
-test('painterly manifest lists the approved Worker Ant and Slingshot samples', () => {
+test('painterly manifest lists the approved World 1 ants and the Slingshot sample', () => {
   assert.equal(PAINTERLY_MANIFEST.version, 1);
   assert.equal(hasPainterlyAnt('worker'), true);
+  assert.equal(hasPainterlyAnt('small'), true);
+  assert.equal(hasPainterlyAnt('flyer'), true);
+  assert.equal(hasPainterlyAnt('queen'), true);
   assert.equal(hasPainterlyTower('slingshot'), true);
   assert.equal(PAINTERLY_MANIFEST.ants.worker.src, './img/w1-worker-ant.webp');
+  assert.equal(PAINTERLY_MANIFEST.ants.small.src, './img/w1-scout-ant.webp');
+  assert.equal(PAINTERLY_MANIFEST.ants.flyer.src, './img/w1-flyer-ant.webp');
+  assert.equal(PAINTERLY_MANIFEST.ants.queen.src, './img/w1-queen-ant.webp');
   assert.equal(PAINTERLY_MANIFEST.towers.slingshot.src, './img/w1-slingshot.webp');
+  assert.equal(PAINTERLY_MANIFEST.ants.small.motion, 'walk');
+  assert.equal(PAINTERLY_MANIFEST.ants.flyer.motion, 'fly');
+  assert.equal(PAINTERLY_MANIFEST.ants.queen.motion, 'walk');
+  assert.ok(PAINTERLY_MANIFEST.ants.small.playH < PAINTERLY_MANIFEST.ants.worker.playH);
+  assert.ok(PAINTERLY_MANIFEST.ants.queen.playH > PAINTERLY_MANIFEST.ants.worker.playH);
   assert.ok(PAINTERLY_MANIFEST.ants.worker.anchor.y > 0.9);
   assert.ok(PAINTERLY_MANIFEST.towers.slingshot.anchor.y > 0.9);
   assert.equal(PAINTERLY_MANIFEST.towers.slingshot.ownBase, true);
-  assert.ok(existsSync(new URL('../img/w1-worker-ant.webp', import.meta.url)));
-  assert.ok(existsSync(new URL('../img/w1-slingshot.webp', import.meta.url)));
+  for (const f of ['w1-worker-ant.webp', 'w1-scout-ant.webp', 'w1-flyer-ant.webp', 'w1-queen-ant.webp', 'w1-slingshot.webp']) {
+    assert.ok(existsSync(new URL('../img/' + f, import.meta.url)), f);
+  }
 });
 
 test('ants and towers without a painterly asset stay on the procedural fallback', () => {
-  for (const id of ['small', 'flyer', 'queen', 'big']) {
+  for (const id of ['big', 'armored', 'black_small', 'black_flyer']) {
     assert.equal(hasPainterlyAnt(id), false, id);
     assert.deepEqual(resolveArt('ant', id, true), { mode: 'fallback', reason: 'missing', entry: null });
   }
+  assert.equal(resolveArt('ant', 'small', true).mode, 'painterly');
+  assert.equal(resolveArt('ant', 'flyer', true).mode, 'painterly');
+  assert.equal(resolveArt('ant', 'queen', true).mode, 'painterly');
   for (const id of ['spray', 'sound', 'moosie', 'fan']) {
     assert.equal(hasPainterlyTower(id), false, id);
     assert.equal(resolveArt('tower', id, true).mode, 'fallback');
@@ -61,6 +76,10 @@ test('Low Graphics simplifies walk and tower motion', () => {
   const low = walkMotion(0.25, { play: true, lowGraphics: true });
   assert.ok(Math.abs(full.bob) > 0);
   assert.deepEqual(low, { bob: 0, tilt: 0, sx: 1, sy: 1 });
+  const hover = flyMotion(0.25, { play: true });
+  const hoverLow = flyMotion(0.25, { play: true, lowGraphics: true });
+  assert.ok(Math.abs(hover.bob) > 0);
+  assert.deepEqual(hoverLow, { bob: 0, tilt: 0, sx: 1, sy: 1 });
   const idle = towerMotion(0.4, { id: 2, aim: 0.2, fireFx: 0 }, {});
   const frozen = towerMotion(0.4, { id: 2, aim: 0.2, fireFx: 0 }, { lowGraphics: true });
   assert.ok(Math.abs(idle.bob) > 0 || Math.abs(idle.tilt) > 0);
