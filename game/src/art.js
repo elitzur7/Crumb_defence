@@ -1,9 +1,17 @@
-// Procedural, soft & cute art. Everything is drawn with canvas paths - no external assets.
+// Painterly World 1 sprites plus the existing procedural Canvas 2D fallback for every other ant / tower.
 import * as C from './config.js';
 import { marbleDrawScale } from './sim.js';
 import * as R8 from './recipes.js';
 import { INK, FONT_BODY, FONT_DISPLAY, mixHex, drawGlossyBlob, drawCoin, ramp, candyStar, bakedBox, sprStats, clearSprites } from './recipes.js';
 import { SPRITE_CACHE_BUDGET } from './gfx.js';
+import {
+  PAINTERLY_MANIFEST, hasPainterlyAnt, hasPainterlyTower, painterlyReady, preloadPainterly, onPainterlyReady,
+  drawPainterlyAnt, drawPainterlyTower, shouldBakeTowerIcon, clearPainterlyRuntime,
+} from './sprites.js';
+export {
+  PAINTERLY_MANIFEST, hasPainterlyAnt, hasPainterlyTower, painterlyReady, preloadPainterly,
+  shouldBakeTowerIcon, world1PathGroundReport, pathGroundContrast, contrastRatio,
+} from './sprites.js';
 export * from './recipes.js'; // v0.8.0: the shared candy recipes (ramp, drawGlossyBlob, drawBeveledTile, drawPillButton, drawChunkyText, contactShadow, lightBurst, coin / pile, ...)
 
 export const CRUMB_OUTLINE = '#2e1a12'; // v0.7.4 P: the carried crumb's outline (INK is #523c4b)
@@ -267,6 +275,10 @@ export function plusShape(ctx, x, y, s, fill, lw = 1.5) {
   ctx.fillStyle = fill; ctx.fill(); if (lw > 0) { ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.stroke(); }
 }
 export function drawAnt(ctx, type, phase = 0, opt = {}) {
+  if (hasPainterlyAnt(type) && drawPainterlyAnt(ctx, type, phase, { ...opt, lowGraphics: MOTION.lowGraphics, reduced: MOTION.reduced })) {
+    if (opt.carrying) crumbIcon(ctx, -10.5, opt.play ? -9 : -12.5, opt.play ? 1.05 : 1.4, true);
+    return;
+  }
   const S = C.ANTS[type].size;
   const LW = Math.min(3, Math.max(1.8, 2.2 * S)) / S; // v0.8.1 F6: the ant outline is 1.8-3 px on screen at every ant size (was a fixed 2.4 in ant space)
   const orig = type, black = orig === 'black_small' || orig === 'black_worker' || orig === 'black_flyer';
@@ -645,11 +657,12 @@ export function spriteCachePut(key, s) {
 }
 export function antSprite(type, frame, carrying, dpr, variant = '', opt = {}) {
   const play = !!(opt && opt.play), hue = (opt && opt.hue) || 0;
-  const key = type + frame + (carrying ? 'c' : '') + dpr + variant + (play ? 'P' : '') + (hue ? 'h' + hue : ''); // v0.7.9 grey cap; v0.8.4 P = soft play ant
+  const key = type + frame + (carrying ? 'c' : '') + dpr + variant + (play ? 'P' : '') + (hue ? 'h' + hue : '') + (hasPainterlyAnt(type) && painterlyReady('ant', type) ? 'W' : ''); // v0.7.9 grey cap; v0.8.4 P = soft play ant; W = painterly
   let s = spriteCache.get(key);
   if (s) { spriteCache.delete(key); spriteCache.set(key, s); return s; } // LRU touch
   const S = C.ANTS[type].size;
-  const w = Math.ceil(80 * S), h = Math.ceil(84 * S);
+  const painterly = hasPainterlyAnt(type) && painterlyReady('ant', type);
+  const w = Math.ceil((painterly ? 100 : 80) * S), h = Math.ceil((painterly ? 100 : 84) * S);
   const cv = makeCanvas(Math.ceil(w * dpr), Math.ceil(h * dpr));
   const g = cv.getContext('2d');
   g.scale(dpr, dpr); g.translate(w / 2, h * 0.66);
@@ -670,6 +683,9 @@ export function setBakeEnv(dpr, low) {
   if (d !== bakeDpr || lg !== bakeLow) { bakeCache.clear(); bakeDpr = d; bakeLow = lg; }
 }
 export function clearBakeCache() { bakeCache.clear(); }
+export function invalidateAsyncArtCaches() { clearBakeCache(); clearSpriteCache(); }
+onPainterlyReady(() => invalidateAsyncArtCaches());
+preloadPainterly();
 function bakeSprite(key, w, h, ox, oy, dpr, draw) {
   const k = key + '@' + dpr + (bakeLow ? 'L' : '');
   let s = bakeCache.get(k);
@@ -689,8 +705,20 @@ export function drawMapNodeCached(ctx, x, y, i, st, t = 0, dpr = bakeDpr) {
   const spr = bakeSprite(key, 96, 100, 48, 52, dpr, (g) => mapNode(g, 0, 0, i, { ...st, next: false }, 0));
   ctx.drawImage(spr.cv, x - spr.ox, y - spr.oy, spr.w, spr.h);
 }
+export function towerIconReady(type) {
+  if (type === 'moosie') return moosieArtReady();
+  if (hasPainterlyTower(type)) return painterlyReady('tower', type);
+  return true;
+}
 export function drawTowerIcon(ctx, type, dpr = bakeDpr) {
-  const spr = bakeSprite('ti:' + type, 112, 120, 56, 80, dpr, (g) => drawTower(g, type, 0, null));
+  // Do not bake async painterly / Moosie icons on the first frame: a cache fill before
+  // the image loads would freeze an empty circle / fallback until the next DPR change.
+  if (!shouldBakeTowerIcon(type, towerIconReady(type))) {
+    drawTower(ctx, type, 0, null);
+    return;
+  }
+  const tall = type === 'moosie' || hasPainterlyTower(type);
+  const spr = bakeSprite('ti:' + type, tall ? 128 : 112, tall ? 140 : 120, tall ? 64 : 56, tall ? 96 : 80, dpr, (g) => drawTower(g, type, 0, null));
   ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h);
 }
 
@@ -731,6 +759,7 @@ export function spriteCacheStats(withKeys = false) { const o = { parts: partCach
 export function bakedStats() { return sprStats(); }
 export function clearBaked() { partCache.clear(); partBytes = 0; partClipped = 0; partHits = 0; partMisses = 0; clearSpriteCache(); clearBakeCache(); clearSprites(); } // QA3 only: a cold start // v0.8.1 QA3
 export function clearTowerCache() { partCache.clear(); partBytes = 0; clearSpriteCache(); clearBakeCache(); } // v0.8.14: also drop ant sprites + menu/map bakes on DPR / layout / Low Graphics
+export function clearPainterlyCaches() { clearPainterlyRuntime(); clearSpriteCache(); clearBakeCache(); preloadPainterly(); }
 function devScale(ctx) {
   let sc = 1;
   if (ctx.getTransform) { const m = ctx.getTransform(); sc = Math.hypot(m.a, m.b); }
@@ -801,6 +830,7 @@ function moosieImage() {
     let src = moosieImg, h = moosieImg.naturalHeight;
     while (h / 2 >= 240) { const cv = makeCanvas(Math.round(src.width / 2), Math.round(src.height / 2)); const g = cv.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, cv.width, cv.height); src = cv; h = cv.height; }
     moosieBase = { img: src, k: src.width / moosieImg.naturalWidth };
+    invalidateAsyncArtCaches(); // first-frame icon bakes must not stick after the PNG arrives
   };
   moosieImg.src = './img/moosie-crumb-muncher.png';
   return moosieBase;
@@ -922,6 +952,19 @@ export function drawTower(ctx, type, t = 0, tw = null) {
   const lvl = tw ? tw.lvl || 1 : 1;
   const lk = lvKey(lvl);
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; BODYK = 1;
+  if (hasPainterlyTower(type) && painterlyReady('tower', type)) {
+    if (MOTION.hop) ctx.translate(0, -MOTION.hop);
+    if (lvl > 1) ctx.scale(1 + 0.03 * (lvl - 1), 1 + 0.03 * (lvl - 1));
+    drawPainterlyTower(ctx, type, t, tw, { aim, play: !!tw, lowGraphics: MOTION.lowGraphics, reduced: MOTION.reduced });
+    if (lvl >= 6) {
+      ctx.save(); ctx.translate(12, -28);
+      ctx.beginPath(); ctx.moveTo(-5, 3); ctx.lineTo(-6, -4); ctx.lineTo(-2.5, -1); ctx.lineTo(0, -6); ctx.lineTo(2.5, -1); ctx.lineTo(6, -4); ctx.lineTo(5, 3); ctx.closePath();
+      ctx.fillStyle = '#ffd45e'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+    return;
+  }
   BOBV = (C.ART81 && MOTION.bobTowers && tw && !MOTION.reduced && !(tw.fireFx > 0)) ? Math.sin(Math.PI * 2 * t / 2.4 + (tw.id || 0) * 0.83) : null; // v0.8.1 G6: idle bob (body only, never while firing, never for path items - they do not call bodyScale)
   // upgraded towers look fancier: gold trim ring (L2+), a bit bigger each level, and (v0.6 research item 8) every level adds
   // visible parts that change the silhouette: L2 + L3 tower-specific parts, L4 a studded stone plinth, L5 a third part,
@@ -1924,10 +1967,11 @@ export function fxSparkle(ctx, x, y, r, col, k) {
 
 // ---------------- MAP BACKGROUND ----------------
 export const THEMES = [
-  { name: 'gingham', a: '#f7d3ca', b: '#f1c7bd', check: 'rgba(222,112,122,0.10)', grout: 'rgba(200,160,130,0.18)', trail: '#fff8ec', edge: '#d9a08c', dot: '#e7a3a3' },
-  { name: 'wood', a: '#ead1a8', b: '#e1c49b', grain: 'rgba(120,80,40,0.16)', grout: 'rgba(120,80,45,0.3)', trail: '#fffaf0', edge: '#c49766', dot: '#c9a074' },
-  { name: 'midnight', a: '#d2cbee', b: '#c7bfe7', grout: 'rgba(120,110,175,0.3)', trail: '#fffaf2', edge: '#a89fd8', dot: '#b9aee6', moon: true },
-  { name: 'picnic', a: '#c9e6b2', b: '#bddca3', check: 'rgba(80,160,100,0.19)', grout: 'rgba(100,150,90,0.2)', trail: '#fffdf2', edge: '#98c283', dot: '#a6d18c' },
+  // World 1 (and the shared W2 boards): path vs ground WCAG contrast >= 1.6 so painterly sprites stay readable.
+  { name: 'gingham', a: '#e8b2be', b: '#e0a8b6', check: 'rgba(196,90,110,0.10)', grout: 'rgba(180,120,120,0.18)', trail: '#fff8ec', edge: '#c47a88', dot: '#d48a98' },
+  { name: 'wood', a: '#ddc49a', b: '#d4b890', grain: 'rgba(120,80,40,0.16)', grout: 'rgba(120,80,45,0.3)', trail: '#fffaf0', edge: '#c49766', dot: '#c9a074' },
+  { name: 'midnight', a: '#c8c0e4', b: '#beb6dc', grout: 'rgba(120,110,175,0.3)', trail: '#fffaf2', edge: '#a89fd8', dot: '#b9aee6', moon: true },
+  { name: 'picnic', a: '#b4d09e', b: '#abc894', check: 'rgba(80,160,100,0.19)', grout: 'rgba(100,150,90,0.2)', trail: '#fffdf2', edge: '#98c283', dot: '#a6d18c' },
   // v0.7.7 world 3 (Crumb Design palettes-W3-W10.json, the first three): butter, blueberry, crust. Checked by the A1-A7/A10 contrast pass on every W3 map.
   { name: 'W3 butter', a: '#ecd37f', b: '#e5c974', grout: 'rgba(160,130,50,0.25)', trail: '#fffaf0', edge: '#c9a64f', dot: '#d9bb60' },
   { name: 'W3 blueberry', a: '#bcd5ef', b: '#b0cbea', check: 'rgba(90,130,200,0.14)', grout: 'rgba(90,120,170,0.22)', trail: '#fffaf2', edge: '#86a9d6', dot: '#9dbde4' },

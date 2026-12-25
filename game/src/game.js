@@ -91,6 +91,7 @@ function resize() {
   S.bgCache = {}; S.bdCache = {};
   A.clearTowerCache(); // v0.6.1: tower sprites are baked at the device scale -> rebuild after a DPR / size change
   A.setBakeEnv(pxRatio, lowGraphics());
+  A.preloadPainterly();
 }
 window.addEventListener('resize', resize);
 // v0.7.3 (review P1): the safe-area inset can change after the first layout (edge-to-edge applied late, rotation, gesture <-> 3-button navigation, WebView
@@ -905,7 +906,7 @@ function renderSettings() {
   drawButton(x + 24, y + 154, w - 48, 46, hap ? 'Haptics: On' : 'Haptics: Off', hap ? '#9fe0b5' : '#fff3e6', { size: 16 });
   button('setHaptics', x + 24, y + 152, w - 48, 50, () => setS('haptics', !hap));
   drawButton(x + 24, y + 206, w - 48, 46, lg ? 'Low Graphics: On' : 'Low Graphics: Off', lg ? '#9fe0b5' : '#fff3e6', { size: 15 });
-  button('setLowGfx', x + 24, y + 204, w - 48, 50, () => { setS('lowGraphics', !lg); A.MOTION.lowGraphics = !lg; resize(); }); // v0.8.14: apply immediately (DPR cap 2, rebuild caches)
+  button('setLowGfx', x + 24, y + 204, w - 48, 50, () => { setS('lowGraphics', !lg); A.MOTION.lowGraphics = !lg; A.clearTowerCache(); resize(); }); // v0.8.14: apply immediately (DPR cap 2, rebuild caches)
   const sure = S.confirmReset > S.t;
   drawButton(x + 24, y + 258, w - 48, 46, sure ? 'Sure? Tap again' : 'Reset progress', '#ffb3b3', { size: sure ? 15 : 16 });
   button('setReset', x + 24, y + 256, w - 48, 50, () => {

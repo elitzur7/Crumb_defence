@@ -15717,6 +15717,190 @@ function battleFxCap(speed, lowGraphics2) {
   return lowGraphics2 ? speed >= 4 ? 100 : 140 : speed >= 4 ? 220 : 300;
 }
 
+// src/sprites.js
+var PAINTERLY_MANIFEST = {
+  version: 1,
+  ants: {
+    worker: {
+      id: "worker",
+      kind: "ant",
+      src: "./img/w1-worker-ant.webp",
+      anchor: { x: 0.4345, y: 0.9922 },
+      scale: 1,
+      playH: 36,
+      bookH: 46,
+      facing: 1,
+      shadow: { rx: 15, ry: 4.6, a: 0.22 },
+      motion: "walk",
+      poses: null
+    }
+  },
+  towers: {
+    slingshot: {
+      id: "slingshot",
+      kind: "tower",
+      src: "./img/w1-slingshot.webp",
+      anchor: { x: 0.4884, y: 0.994 },
+      scale: 1,
+      playH: 54,
+      bookH: 56,
+      facing: 1,
+      ownBase: !0,
+      shadow: { rx: 18, ry: 5.6, a: 0.24 },
+      motion: "tower",
+      poses: null
+    }
+  }
+};
+function painterlyAnt(type) {
+  return PAINTERLY_MANIFEST.ants && PAINTERLY_MANIFEST.ants[type] || null;
+}
+function painterlyTower(type) {
+  return PAINTERLY_MANIFEST.towers && PAINTERLY_MANIFEST.towers[type] || null;
+}
+function hasPainterlyAnt(type) {
+  return !!painterlyAnt(type);
+}
+function hasPainterlyTower(type) {
+  return !!painterlyTower(type);
+}
+function poseCount(entry) {
+  return entry ? Array.isArray(entry.poses) && entry.poses.length ? entry.poses.length : 1 : 0;
+}
+function pickPoseIndex(entry, phase = 0) {
+  let n = poseCount(entry);
+  if (n <= 1) return 0;
+  let p = (phase % 1 + 1) % 1;
+  return Math.min(n - 1, Math.floor(p * n));
+}
+function poseSource(entry, phase = 0) {
+  return entry ? Array.isArray(entry.poses) && entry.poses.length ? entry.poses[pickPoseIndex(entry, phase)] : entry : null;
+}
+function validateAtlasSize(w, h) {
+  let W2 = w || 0, H2 = h || 0;
+  return W2 <= 0 || H2 <= 0 ? { ok: !1, reason: "empty" } : W2 > 2048 || H2 > 2048 ? { ok: !1, reason: "over-max" } : { ok: !0, std: W2 <= 1024 && H2 <= 1024 };
+}
+function spriteDrawSize(entry, play = !1) {
+  if (!entry) return { w: 0, h: 0 };
+  let h = (play ? entry.playH : entry.bookH) * (entry.scale || 1), src = poseSource(entry, 0) || entry, sw = src.frame && src.frame.w || entry.natW || 1, sh = src.frame && src.frame.h || entry.natH || 1, aspect = sw / Math.max(1, sh);
+  return { w: h * aspect, h };
+}
+function walkMotion(phase, opt = {}) {
+  if (opt.lowGraphics || opt.reduced) return { bob: 0, tilt: 0, sx: 1, sy: 1 };
+  let P = phase * Math.PI * 2, hop = Math.abs(Math.sin(P));
+  return {
+    bob: -hop * (opt.play ? 1.15 : 1.6),
+    tilt: Math.sin(P) * (opt.play ? 0.045 : 0.06),
+    sx: 1 + hop * 0.035,
+    sy: 1 - hop * 0.045
+  };
+}
+function towerMotion(t, tw, opt = {}) {
+  let low = !!opt.lowGraphics, reduced = !!opt.reduced, fx = tw && tw.fireFx > 0 ? tw.fireFx : 0, aim = tw && tw.aim != null ? tw.aim : opt.aim != null ? opt.aim : -0.6, face = Math.cos(aim) >= 0 ? 1 : -1;
+  if (low && !(fx > 0)) return { bob: 0, tilt: 0, sx: 1, sy: 1, face, recoil: 0 };
+  let idle = reduced || low ? 0 : Math.sin((t || 0) * Math.PI * 2 / 2.4 + (tw && tw.id || 0) * 0.83), recoil = fx > 0 ? Math.min(1, fx / 0.12) : 0;
+  return {
+    bob: idle * 1.15 - recoil * 1.4,
+    tilt: (reduced ? 0 : Math.sin(aim) * 0.05) + recoil * 0.04 * face,
+    sx: 1 + recoil * 0.08,
+    sy: 1 - recoil * 0.07,
+    face,
+    recoil
+  };
+}
+function shouldBakeTowerIcon(type, ready) {
+  return type === "moosie" || hasPainterlyTower(type) ? !!ready : !0;
+}
+var images = /* @__PURE__ */ new Map(), readyListeners = [], preloadStarted = !1;
+function onPainterlyReady(fn) {
+  typeof fn == "function" && readyListeners.push(fn);
+}
+function emitReady(id) {
+  for (let fn of readyListeners) try {
+    fn(id);
+  } catch {
+  }
+}
+function poseEntry(entry, poseIdx = 0) {
+  return entry && Array.isArray(entry.poses) && entry.poses[poseIdx] ? entry.poses[poseIdx] : entry;
+}
+function imageKey(entry, poseIdx = 0) {
+  let src = poseEntry(entry, poseIdx), frame2 = src && src.frame;
+  return (src && (src.src || src.atlas) || entry.src || "") + "#" + poseIdx + (frame2 ? `:${frame2.x},${frame2.y},${frame2.w},${frame2.h}` : "");
+}
+function loadOne(entry, poseIdx = 0) {
+  if (!entry || typeof Image > "u") return null;
+  let key = imageKey(entry, poseIdx), rec = images.get(key);
+  if (rec) return rec;
+  let src = poseEntry(entry, poseIdx) || entry, url = src.atlas || src.src || entry.src;
+  rec = { key, url, img: null, ready: !1, failed: !1, natW: 0, natH: 0, frame: src.frame || null }, images.set(key, rec);
+  let img = new Image();
+  return rec.img = img, img.onload = () => {
+    if (rec.natW = img.naturalWidth, rec.natH = img.naturalHeight, !!(src.atlas || entry.atlas) && !validateAtlasSize(rec.natW, rec.natH).ok) {
+      rec.failed = !0, rec.ready = !1;
+      return;
+    }
+    rec.ready = !0, entry.natW = rec.frame ? rec.frame.w : rec.natW, entry.natH = rec.frame ? rec.frame.h : rec.natH, emitReady(entry.id);
+  }, img.onerror = () => {
+    rec.failed = !0, rec.ready = !1, emitReady(entry.id);
+  }, img.src = url, rec;
+}
+function preloadPainterly() {
+  if (!(preloadStarted || typeof Image > "u")) {
+    preloadStarted = !0;
+    for (let entry of Object.values(PAINTERLY_MANIFEST.ants)) {
+      let n = poseCount(entry);
+      for (let i = 0; i < n; i++) loadOne(entry, i);
+    }
+    for (let entry of Object.values(PAINTERLY_MANIFEST.towers)) {
+      let n = poseCount(entry);
+      for (let i = 0; i < n; i++) loadOne(entry, i);
+    }
+  }
+}
+function painterlyRecord(kind, id, phase = 0) {
+  let entry = kind === "tower" ? painterlyTower(id) : painterlyAnt(id);
+  return entry ? (preloadPainterly(), loadOne(entry, pickPoseIndex(entry, phase))) : null;
+}
+function painterlyReady(kind, id) {
+  let entry = kind === "tower" ? painterlyTower(id) : painterlyAnt(id);
+  if (!entry || typeof Image > "u") return !1;
+  let n = poseCount(entry);
+  for (let i = 0; i < n; i++) {
+    let rec = loadOne(entry, i);
+    if (!rec || !rec.ready) return !1;
+  }
+  return !0;
+}
+function drawContactShadow(ctx2, x, y, shadow2, lowGraphics2) {
+  if (!shadow2) return;
+  let rx = shadow2.rx || 14, ry = shadow2.ry || 4.5, a = lowGraphics2 ? (shadow2.a || 0.2) * 0.7 : shadow2.a || 0.2;
+  ctx2.save(), ctx2.translate(x, y), ctx2.scale(1, ry / Math.max(rx, 0.01));
+  let g = ctx2.createRadialGradient(0, 0, 0, 0, 0, rx * 1.15);
+  g.addColorStop(0, `rgba(74,40,60,${a * 1.25})`), g.addColorStop(0.55, `rgba(74,40,60,${a * 0.85})`), g.addColorStop(1, "rgba(74,40,60,0)"), ctx2.beginPath(), ctx2.arc(0, 0, rx * 1.15, 0, Math.PI * 2), ctx2.fillStyle = g, ctx2.fill(), ctx2.restore();
+}
+function blitPainterly(ctx2, rec, entry, dw, dh) {
+  if (!rec || !rec.ready || !rec.img) return !1;
+  let fr = rec.frame;
+  return ctx2.imageSmoothingEnabled = !0, ctx2.imageSmoothingQuality = "high", fr ? ctx2.drawImage(rec.img, fr.x, fr.y, fr.w, fr.h, -dw * entry.anchor.x, -dh * entry.anchor.y, dw, dh) : ctx2.drawImage(rec.img, -dw * entry.anchor.x, -dh * entry.anchor.y, dw, dh), !0;
+}
+function drawPainterlyAnt(ctx2, type, phase = 0, opt = {}) {
+  let entry = painterlyAnt(type);
+  if (!entry) return !1;
+  let rec = painterlyRecord("ant", type, phase);
+  if (!rec || !rec.ready) return !1;
+  let play = !!opt.play, size = spriteDrawSize(entry, play), motion = walkMotion(phase, { play, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
+  return ctx2.save(), opt.grey && (ctx2.globalAlpha *= 0.55), opt.noShadow || drawContactShadow(ctx2, 0, play ? 7.5 : 10, entry.shadow, !!opt.lowGraphics), ctx2.translate(0, motion.bob), ctx2.rotate(motion.tilt), ctx2.scale(motion.sx, motion.sy), blitPainterly(ctx2, rec, entry, size.w, size.h), ctx2.restore(), !0;
+}
+function drawPainterlyTower(ctx2, type, t = 0, tw = null, opt = {}) {
+  let entry = painterlyTower(type);
+  if (!entry) return !1;
+  let rec = painterlyRecord("tower", type, 0);
+  if (!rec || !rec.ready) return !1;
+  let play = opt.play !== !1 && !!tw, size = spriteDrawSize(entry, play || !tw), motion = towerMotion(t, tw, { aim: opt.aim, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
+  return ctx2.save(), opt.noShadow || drawContactShadow(ctx2, 0, 11, entry.shadow, !!opt.lowGraphics), ctx2.translate(0, 11 + motion.bob), ctx2.rotate(motion.tilt), ctx2.scale(motion.face * motion.sx, motion.sy), ctx2.translate(0, -11), blitPainterly(ctx2, rec, entry, size.w, size.h), ctx2.restore(), !0;
+}
+
 // src/art.js
 var CRUMB_OUTLINE = "#2e1a12", FONT = FONT_BODY;
 function rr(ctx2, x, y, w, h, r) {
@@ -15958,6 +16142,10 @@ function plusShape(ctx2, x, y, s, fill, lw = 1.5) {
   ctx2.beginPath(), ctx2.moveTo(x - a, y - t), ctx2.lineTo(x + a, y - t), ctx2.lineTo(x + a, y - a), ctx2.lineTo(x + t, y - a), ctx2.lineTo(x + t, y + a), ctx2.lineTo(x + a, y + a), ctx2.lineTo(x + a, y + t), ctx2.lineTo(x - a, y + t), ctx2.lineTo(x - a, y + a), ctx2.lineTo(x - t, y + a), ctx2.lineTo(x - t, y - a), ctx2.lineTo(x - a, y - a), ctx2.closePath(), ctx2.fillStyle = fill, ctx2.fill(), lw > 0 && (ctx2.lineWidth = lw, ctx2.strokeStyle = INK, ctx2.stroke());
 }
 function drawAnt(ctx2, type, phase = 0, opt = {}) {
+  if (hasPainterlyAnt(type) && drawPainterlyAnt(ctx2, type, phase, { ...opt, lowGraphics: MOTION.lowGraphics, reduced: MOTION.reduced })) {
+    opt.carrying && crumbIcon(ctx2, -10.5, opt.play ? -9 : -12.5, opt.play ? 1.05 : 1.4, !0);
+    return;
+  }
   let S2 = ANTS[type].size, LW = Math.min(3, Math.max(1.8, 2.2 * S2)) / S2, orig = type, black = orig === "black_small" || orig === "black_worker" || orig === "black_flyer";
   type = ANT_LOOK[type] || type;
   let hue = black ? 0 : opt.hue || 0, col0 = ANT_COL[orig] || ANT_COL[type], col = hue ? mixHex(col0, hue > 0 ? "#ffe0b0" : "#ffc0cc", Math.min(0.22, Math.abs(hue) / 28)) : col0, legCol = black ? "#6d6878" : shade(col, -0.18), farCol = black ? "#524e5c" : shade(col, -0.32);
@@ -16216,10 +16404,10 @@ function spriteCachePut(key, s) {
   return spriteCache.has(key) && (spriteBytes -= spriteEntryBytes(spriteCache.get(key)), spriteCache.delete(key)), spriteCache.set(key, s), spriteBytes += spriteEntryBytes(s), trimSpriteCache(), s;
 }
 function antSprite(type, frame2, carrying, dpr2, variant = "", opt = {}) {
-  let play = !!(opt && opt.play), hue = opt && opt.hue || 0, key = type + frame2 + (carrying ? "c" : "") + dpr2 + variant + (play ? "P" : "") + (hue ? "h" + hue : ""), s = spriteCache.get(key);
+  let play = !!(opt && opt.play), hue = opt && opt.hue || 0, key = type + frame2 + (carrying ? "c" : "") + dpr2 + variant + (play ? "P" : "") + (hue ? "h" + hue : "") + (hasPainterlyAnt(type) && painterlyReady("ant", type) ? "W" : ""), s = spriteCache.get(key);
   if (s)
     return spriteCache.delete(key), spriteCache.set(key, s), s;
-  let S2 = ANTS[type].size, w = Math.ceil(80 * S2), h = Math.ceil(84 * S2), cv = makeCanvas(Math.ceil(w * dpr2), Math.ceil(h * dpr2)), g = cv.getContext("2d");
+  let S2 = ANTS[type].size, painterly = hasPainterlyAnt(type) && painterlyReady("ant", type), w = Math.ceil((painterly ? 100 : 80) * S2), h = Math.ceil((painterly ? 100 : 84) * S2), cv = makeCanvas(Math.ceil(w * dpr2), Math.ceil(h * dpr2)), g = cv.getContext("2d");
   return g.scale(dpr2, dpr2), g.translate(w / 2, h * 0.66), drawAnt(g, type, frame2 / ANT_FRAMES, { carrying, blink: frame2 === 7 && !isQueen(type), grey: variant === "g", mood: variant === "h" ? "hurt" : variant === "d" ? "dizzy" : "", pose: variant === "cheer" ? "cheer" : "", play, hue }), s = { cv, w, h, ox: w / 2, oy: h * 0.66 }, spriteCachePut(key, s);
 }
 function makeCanvas(w, h) {
@@ -16235,6 +16423,11 @@ function setBakeEnv(dpr2, low) {
 function clearBakeCache() {
   bakeCache.clear();
 }
+function invalidateAsyncArtCaches() {
+  clearBakeCache(), clearSpriteCache();
+}
+onPainterlyReady(() => invalidateAsyncArtCaches());
+preloadPainterly();
 function bakeSprite(key, w, h, ox, oy, dpr2, draw) {
   let k = key + "@" + dpr2 + (bakeLow ? "L" : ""), s = bakeCache.get(k);
   if (s)
@@ -16248,8 +16441,15 @@ function drawMapNodeCached(ctx2, x, y, i, st, t = 0, dpr2 = bakeDpr) {
   let key = "mn:" + i + ":" + (st.open ? 1 : 0) + (st.cleared ? 1 : 0) + (st.boss ? 1 : 0) + ((st.stars || 0) >= 3 ? 1 : 0), spr = bakeSprite(key, 96, 100, 48, 52, dpr2, (g) => mapNode(g, 0, 0, i, { ...st, next: !1 }, 0));
   ctx2.drawImage(spr.cv, x - spr.ox, y - spr.oy, spr.w, spr.h);
 }
+function towerIconReady(type) {
+  return type === "moosie" ? moosieArtReady() : hasPainterlyTower(type) ? painterlyReady("tower", type) : !0;
+}
 function drawTowerIcon(ctx2, type, dpr2 = bakeDpr) {
-  let spr = bakeSprite("ti:" + type, 112, 120, 56, 80, dpr2, (g) => drawTower(g, type, 0, null));
+  if (!shouldBakeTowerIcon(type, towerIconReady(type))) {
+    drawTower(ctx2, type, 0, null);
+    return;
+  }
+  let tall = type === "moosie" || hasPainterlyTower(type), spr = bakeSprite("ti:" + type, tall ? 128 : 112, tall ? 140 : 120, tall ? 64 : 56, tall ? 96 : 80, dpr2, (g) => drawTower(g, type, 0, null));
   ctx2.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h);
 }
 var CARD_COLORS = Object.fromEntries(Object.entries(TOWERS).map(([k, v]) => [k, v.color])), HERO_GLOSS = { spray: [-5.5, -16, 2.6, 6.2], sound: [-9, -19, 5.5, 2.2], heart: [-4, -16, 2, 5], zapper: [-5.4, -29, 2.2, 6], tractor: [-8, -21.5, 5, 2], slingshot: [-5.6, -14, 1.5, 4.5], ball: [-5, -34, 2.2, 3.6], gate: [-2, -20, 1.2, 5], fan: [-7, -19, 3, 5], laser: [-4, -22, 3.6, 2.2], lizard: null, glue: null, lava: null, moosie: null };
@@ -16355,8 +16555,11 @@ function moosieImage() {
       let cv = makeCanvas(Math.round(src.width / 2), Math.round(src.height / 2)), g = cv.getContext("2d");
       g.imageSmoothingEnabled = !0, g.imageSmoothingQuality = "high", g.drawImage(src, 0, 0, cv.width, cv.height), src = cv, h = cv.height;
     }
-    moosieBase = { img: src, k: src.width / moosieImg.naturalWidth };
+    moosieBase = { img: src, k: src.width / moosieImg.naturalWidth }, invalidateAsyncArtCaches();
   }, moosieImg.src = "./img/moosie-crumb-muncher.png"), moosieBase;
+}
+function moosieArtReady() {
+  return !!moosieImage();
 }
 function moosieBlit(ctx2, dx, dy, dw, dh) {
   let b = moosieImage();
@@ -16473,7 +16676,11 @@ function drawTower(ctx2, type, t = 0, tw = null) {
   let T = TOWERS[type], aim = tw ? tw.aim : -0.6, fx = tw ? tw.fireFx : 0;
   MOTION.lowGraphics && !(fx > 0) && (t = 0);
   let lvl = tw && tw.lvl || 1, lk = lvKey(lvl);
-  switch (ctx2.save(), ctx2.lineJoin = "round", ctx2.lineCap = "round", BODYK = 1, BOBV = ART81 && MOTION.bobTowers && tw && !MOTION.reduced && !(tw.fireFx > 0) ? Math.sin(Math.PI * 2 * t / 2.4 + (tw.id || 0) * 0.83) : null, T.place === "side" && baked(ctx2, "ring76", (g) => {
+  if (ctx2.save(), ctx2.lineJoin = "round", ctx2.lineCap = "round", BODYK = 1, hasPainterlyTower(type) && painterlyReady("tower", type)) {
+    MOTION.hop && ctx2.translate(0, -MOTION.hop), lvl > 1 && ctx2.scale(1 + 0.03 * (lvl - 1), 1 + 0.03 * (lvl - 1)), drawPainterlyTower(ctx2, type, t, tw, { aim, play: !!tw, lowGraphics: MOTION.lowGraphics, reduced: MOTION.reduced }), lvl >= 6 && (ctx2.save(), ctx2.translate(12, -28), ctx2.beginPath(), ctx2.moveTo(-5, 3), ctx2.lineTo(-6, -4), ctx2.lineTo(-2.5, -1), ctx2.lineTo(0, -6), ctx2.lineTo(2.5, -1), ctx2.lineTo(6, -4), ctx2.lineTo(5, 3), ctx2.closePath(), ctx2.fillStyle = "#ffd45e", ctx2.fill(), ctx2.lineWidth = 1.6, ctx2.strokeStyle = INK, ctx2.stroke(), ctx2.restore()), ctx2.restore();
+    return;
+  }
+  switch (BOBV = ART81 && MOTION.bobTowers && tw && !MOTION.reduced && !(tw.fireFx > 0) ? Math.sin(Math.PI * 2 * t / 2.4 + (tw.id || 0) * 0.83) : null, T.place === "side" && baked(ctx2, "ring76", (g) => {
     g.beginPath(), g.ellipse(0, 10.2, 19.2, 9.6, 0, 0, 7), g.fillStyle = "#7d5a40", g.fill(), g.lineWidth = 3, g.strokeStyle = INK, g.stroke(), drawGlossyBlob(g, 0, 9, 19.5, 10.5, "#a67c5c", { lw: 2.6, gloss: 0.5 });
   }), lvl >= 4 && T.place === "side" && baked(ctx2, "plinth", plinthPaths), lvl >= 2 && T.place === "side" && (baked(ctx2, "trim", (g) => {
     g.beginPath(), g.ellipse(0, 8.1, 19, 10.5, 0, 0, Math.PI), g.lineWidth = 3.2, g.strokeStyle = "#b8700a", g.stroke(), g.beginPath(), g.ellipse(0, 7, 19, 10.5, 0, 0, 7), g.lineWidth = 3.2, g.strokeStyle = "#f4b632", g.stroke(), g.beginPath(), g.ellipse(0, 6.6, 19, 10.5, 0, Math.PI * 1.05, Math.PI * 1.75), g.lineWidth = 1.3, g.strokeStyle = "#ffe566", g.stroke();
@@ -17430,10 +17637,11 @@ function fxSparkle(ctx2, x, y, r, col, k) {
   sparkle(ctx2, x, y, Math.max(0.8, r * sc), col, rm ? 0 : 0.6 * k);
 }
 var THEMES = [
-  { name: "gingham", a: "#f7d3ca", b: "#f1c7bd", check: "rgba(222,112,122,0.10)", grout: "rgba(200,160,130,0.18)", trail: "#fff8ec", edge: "#d9a08c", dot: "#e7a3a3" },
-  { name: "wood", a: "#ead1a8", b: "#e1c49b", grain: "rgba(120,80,40,0.16)", grout: "rgba(120,80,45,0.3)", trail: "#fffaf0", edge: "#c49766", dot: "#c9a074" },
-  { name: "midnight", a: "#d2cbee", b: "#c7bfe7", grout: "rgba(120,110,175,0.3)", trail: "#fffaf2", edge: "#a89fd8", dot: "#b9aee6", moon: !0 },
-  { name: "picnic", a: "#c9e6b2", b: "#bddca3", check: "rgba(80,160,100,0.19)", grout: "rgba(100,150,90,0.2)", trail: "#fffdf2", edge: "#98c283", dot: "#a6d18c" },
+  // World 1 (and the shared W2 boards): path vs ground WCAG contrast >= 1.6 so painterly sprites stay readable.
+  { name: "gingham", a: "#e8b2be", b: "#e0a8b6", check: "rgba(196,90,110,0.10)", grout: "rgba(180,120,120,0.18)", trail: "#fff8ec", edge: "#c47a88", dot: "#d48a98" },
+  { name: "wood", a: "#ddc49a", b: "#d4b890", grain: "rgba(120,80,40,0.16)", grout: "rgba(120,80,45,0.3)", trail: "#fffaf0", edge: "#c49766", dot: "#c9a074" },
+  { name: "midnight", a: "#c8c0e4", b: "#beb6dc", grout: "rgba(120,110,175,0.3)", trail: "#fffaf2", edge: "#a89fd8", dot: "#b9aee6", moon: !0 },
+  { name: "picnic", a: "#b4d09e", b: "#abc894", check: "rgba(80,160,100,0.19)", grout: "rgba(100,150,90,0.2)", trail: "#fffdf2", edge: "#98c283", dot: "#a6d18c" },
   // v0.7.7 world 3 (Crumb Design palettes-W3-W10.json, the first three): butter, blueberry, crust. Checked by the A1-A7/A10 contrast pass on every W3 map.
   { name: "W3 butter", a: "#ecd37f", b: "#e5c974", grout: "rgba(160,130,50,0.25)", trail: "#fffaf0", edge: "#c9a64f", dot: "#d9bb60" },
   { name: "W3 blueberry", a: "#bcd5ef", b: "#b0cbea", check: "rgba(90,130,200,0.14)", grout: "rgba(90,120,170,0.22)", trail: "#fffaf2", edge: "#86a9d6", dot: "#9dbde4" },
@@ -18225,7 +18433,7 @@ function resize() {
     window.scrollTo(0, 0);
   } catch {
   }
-  applyLayout(), S.bgCache = {}, S.bdCache = {}, clearTowerCache(), setBakeEnv(pxRatio, lowGraphics());
+  applyLayout(), S.bgCache = {}, S.bdCache = {}, clearTowerCache(), setBakeEnv(pxRatio, lowGraphics()), preloadPainterly();
 }
 window.addEventListener("resize", resize);
 function refreshInset() {
@@ -19151,7 +19359,7 @@ function renderSettings() {
   drawButton(x + 24, y + 50, w - 48, 46, muted2 ? "Sound: Off" : "Sound: On", muted2 ? "#fff3e6" : "#9fe0b5", { size: 16 }), button("setSound", x + 24, y + 48, w - 48, 50, () => {
     S.save.settings = { ...S.save.settings || {}, muted: !muted2 }, setMuted(!muted2), persist(), sfx("tap");
   }), drawButton(x + 24, y + 102, w - 48, 46, "Reduce motion: " + (rmv === "on" ? "On" : rmv === "off" ? "Off" : "Auto"), rmv === "on" ? "#9fe0b5" : "#fff3e6", { size: 15 }), button("setReduce", x + 24, y + 100, w - 48, 50, () => setS("reduceMotion", rmv === "auto" ? "on" : rmv === "on" ? "off" : "auto")), drawButton(x + 24, y + 154, w - 48, 46, hap ? "Haptics: On" : "Haptics: Off", hap ? "#9fe0b5" : "#fff3e6", { size: 16 }), button("setHaptics", x + 24, y + 152, w - 48, 50, () => setS("haptics", !hap)), drawButton(x + 24, y + 206, w - 48, 46, lg ? "Low Graphics: On" : "Low Graphics: Off", lg ? "#9fe0b5" : "#fff3e6", { size: 15 }), button("setLowGfx", x + 24, y + 204, w - 48, 50, () => {
-    setS("lowGraphics", !lg), MOTION.lowGraphics = !lg, resize();
+    setS("lowGraphics", !lg), MOTION.lowGraphics = !lg, clearTowerCache(), resize();
   });
   let sure = S.confirmReset > S.t;
   drawButton(x + 24, y + 258, w - 48, 46, sure ? "Sure? Tap again" : "Reset progress", "#ffb3b3", { size: sure ? 15 : 16 }), button("setReset", x + 24, y + 256, w - 48, 50, () => {

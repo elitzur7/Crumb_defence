@@ -1,0 +1,324 @@
+// Painterly sprite / atlas pipeline for World 1 and later art drops.
+// Add a remaining World 1 sprite by dropping a WebP/PNG in img/ and adding one manifest row.
+// Single sprites and 1024px atlases (max 2048px) are both supported. Missing or still-loading
+// art falls back to the existing procedural Canvas 2D drawing.
+
+export const ATLAS_STD = 1024;
+export const ATLAS_MAX = 2048;
+export const WORLD1_THEME_INDEXES = [0, 1, 2, 3];
+export const PATH_GROUND_MIN = 1.6;
+
+// Remaining World 1 drop-in ids (no asset yet -> procedural fallback):
+//   ants:   small (Scout), flyer, queen
+//   towers: spray, sound   (Moosie stays on its existing PNG path)
+export const PAINTERLY_MANIFEST = {
+  version: 1,
+  ants: {
+    worker: {
+      id: 'worker',
+      kind: 'ant',
+      src: './img/w1-worker-ant.webp',
+      anchor: { x: 0.4345, y: 0.9922 },
+      scale: 1,
+      playH: 36,
+      bookH: 46,
+      facing: 1,
+      shadow: { rx: 15, ry: 4.6, a: 0.22 },
+      motion: 'walk',
+      poses: null,
+    },
+  },
+  towers: {
+    slingshot: {
+      id: 'slingshot',
+      kind: 'tower',
+      src: './img/w1-slingshot.webp',
+      anchor: { x: 0.4884, y: 0.994 },
+      scale: 1,
+      playH: 54,
+      bookH: 56,
+      facing: 1,
+      ownBase: true,
+      shadow: { rx: 18, ry: 5.6, a: 0.24 },
+      motion: 'tower',
+      poses: null,
+    },
+  },
+};
+
+export function painterlyAnt(type) {
+  return (PAINTERLY_MANIFEST.ants && PAINTERLY_MANIFEST.ants[type]) || null;
+}
+export function painterlyTower(type) {
+  return (PAINTERLY_MANIFEST.towers && PAINTERLY_MANIFEST.towers[type]) || null;
+}
+export function hasPainterlyAnt(type) { return !!painterlyAnt(type); }
+export function hasPainterlyTower(type) { return !!painterlyTower(type); }
+
+export function resolveArt(kind, id, ready = false) {
+  const entry = kind === 'tower' ? painterlyTower(id) : painterlyAnt(id);
+  if (!entry) return { mode: 'fallback', reason: 'missing', entry: null };
+  if (!ready) return { mode: 'fallback', reason: 'loading', entry };
+  return { mode: 'painterly', reason: 'ready', entry };
+}
+
+export function poseCount(entry) {
+  if (!entry) return 0;
+  if (Array.isArray(entry.poses) && entry.poses.length) return entry.poses.length;
+  return 1;
+}
+
+export function pickPoseIndex(entry, phase = 0) {
+  const n = poseCount(entry);
+  if (n <= 1) return 0;
+  const p = ((phase % 1) + 1) % 1;
+  return Math.min(n - 1, Math.floor(p * n));
+}
+
+export function poseSource(entry, phase = 0) {
+  if (!entry) return null;
+  if (Array.isArray(entry.poses) && entry.poses.length) return entry.poses[pickPoseIndex(entry, phase)];
+  return entry;
+}
+
+export function validateAtlasSize(w, h) {
+  const W = w || 0, H = h || 0;
+  if (W <= 0 || H <= 0) return { ok: false, reason: 'empty' };
+  if (W > ATLAS_MAX || H > ATLAS_MAX) return { ok: false, reason: 'over-max' };
+  return { ok: true, std: W <= ATLAS_STD && H <= ATLAS_STD };
+}
+
+export function spriteDrawSize(entry, play = false) {
+  if (!entry) return { w: 0, h: 0 };
+  const h = (play ? entry.playH : entry.bookH) * (entry.scale || 1);
+  const src = poseSource(entry, 0) || entry;
+  const sw = (src.frame && src.frame.w) || entry.natW || 1;
+  const sh = (src.frame && src.frame.h) || entry.natH || 1;
+  const aspect = sw / Math.max(1, sh);
+  return { w: h * aspect, h };
+}
+
+export function walkMotion(phase, opt = {}) {
+  if (opt.lowGraphics || opt.reduced) return { bob: 0, tilt: 0, sx: 1, sy: 1 };
+  const P = phase * Math.PI * 2;
+  const hop = Math.abs(Math.sin(P));
+  return {
+    bob: -hop * (opt.play ? 1.15 : 1.6),
+    tilt: Math.sin(P) * (opt.play ? 0.045 : 0.06),
+    sx: 1 + hop * 0.035,
+    sy: 1 - hop * 0.045,
+  };
+}
+
+export function towerMotion(t, tw, opt = {}) {
+  const low = !!opt.lowGraphics, reduced = !!opt.reduced;
+  const fx = tw && tw.fireFx > 0 ? tw.fireFx : 0;
+  const aim = tw && tw.aim != null ? tw.aim : (opt.aim != null ? opt.aim : -0.6);
+  const face = Math.cos(aim) >= 0 ? 1 : -1;
+  if (low && !(fx > 0)) return { bob: 0, tilt: 0, sx: 1, sy: 1, face, recoil: 0 };
+  const idle = reduced || low ? 0 : Math.sin((t || 0) * Math.PI * 2 / 2.4 + ((tw && tw.id) || 0) * 0.83);
+  const recoil = fx > 0 ? Math.min(1, fx / 0.12) : 0;
+  return {
+    bob: idle * 1.15 - recoil * 1.4,
+    tilt: (reduced ? 0 : Math.sin(aim) * 0.05) + recoil * 0.04 * face,
+    sx: 1 + recoil * 0.08,
+    sy: 1 - recoil * 0.07,
+    face,
+    recoil,
+  };
+}
+
+export function wcagChannel(v) {
+  v /= 255;
+  return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+}
+export function wcagLum(hex) {
+  let c = String(hex || '').replace('#', '');
+  if (c.length === 3) c = c.split('').map((x) => x + x).join('');
+  const n = parseInt(c, 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return 0.2126 * wcagChannel(r) + 0.7152 * wcagChannel(g) + 0.0722 * wcagChannel(b);
+}
+export function contrastRatio(a, b) {
+  const L1 = wcagLum(a), L2 = wcagLum(b);
+  const hi = Math.max(L1, L2), lo = Math.min(L1, L2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+export function pathGroundContrast(theme) {
+  if (!theme || !theme.trail || !theme.a || !theme.b) return 0;
+  return Math.min(contrastRatio(theme.trail, theme.a), contrastRatio(theme.trail, theme.b));
+}
+export function world1PathGroundReport(themes) {
+  return WORLD1_THEME_INDEXES.map((i) => {
+    const th = themes[i];
+    const ratio = pathGroundContrast(th);
+    return { theme: i, name: th && th.name, ratio: +ratio.toFixed(3), ok: ratio >= PATH_GROUND_MIN };
+  });
+}
+
+export function shouldBakeTowerIcon(type, ready) {
+  if (type === 'moosie') return !!ready;
+  if (hasPainterlyTower(type)) return !!ready;
+  return true;
+}
+
+export function createAsyncIconCache() {
+  const store = new Map();
+  return {
+    get(key, ready, bake) {
+      if (!ready) return { cached: false, value: bake() };
+      if (store.has(key)) return { cached: true, value: store.get(key) };
+      const value = bake();
+      store.set(key, value);
+      return { cached: true, value };
+    },
+    invalidate(key) { if (key) store.delete(key); else store.clear(); },
+    size() { return store.size; },
+  };
+}
+
+// ---------------- runtime loader (no-ops in node) ----------------
+const images = new Map();
+const readyListeners = [];
+let preloadStarted = false;
+
+export function onPainterlyReady(fn) { if (typeof fn === 'function') readyListeners.push(fn); }
+function emitReady(id) { for (const fn of readyListeners) try { fn(id); } catch (e) { /* listener errors stay local */ } }
+
+function poseEntry(entry, poseIdx = 0) {
+  if (entry && Array.isArray(entry.poses) && entry.poses[poseIdx]) return entry.poses[poseIdx];
+  return entry;
+}
+
+function imageKey(entry, poseIdx = 0) {
+  const src = poseEntry(entry, poseIdx);
+  const frame = src && src.frame;
+  return (src && (src.src || src.atlas) || entry.src || '') + '#' + poseIdx + (frame ? `:${frame.x},${frame.y},${frame.w},${frame.h}` : '');
+}
+
+function loadOne(entry, poseIdx = 0) {
+  if (!entry || typeof Image === 'undefined') return null;
+  const key = imageKey(entry, poseIdx);
+  let rec = images.get(key);
+  if (rec) return rec;
+  const src = poseEntry(entry, poseIdx) || entry;
+  const url = src.atlas || src.src || entry.src;
+  rec = { key, url, img: null, ready: false, failed: false, natW: 0, natH: 0, frame: src.frame || null };
+  images.set(key, rec);
+  const img = new Image();
+  rec.img = img;
+  img.onload = () => {
+    rec.natW = img.naturalWidth; rec.natH = img.naturalHeight;
+    const atlas = !!(src.atlas || entry.atlas);
+    if (atlas) {
+      const chk = validateAtlasSize(rec.natW, rec.natH);
+      if (!chk.ok) { rec.failed = true; rec.ready = false; return; }
+    }
+    rec.ready = true;
+    entry.natW = rec.frame ? rec.frame.w : rec.natW;
+    entry.natH = rec.frame ? rec.frame.h : rec.natH;
+    emitReady(entry.id);
+  };
+  img.onerror = () => { rec.failed = true; rec.ready = false; emitReady(entry.id); };
+  img.src = url;
+  return rec;
+}
+
+export function preloadPainterly() {
+  if (preloadStarted || typeof Image === 'undefined') return;
+  preloadStarted = true;
+  for (const entry of Object.values(PAINTERLY_MANIFEST.ants)) {
+    const n = poseCount(entry);
+    for (let i = 0; i < n; i++) loadOne(entry, i);
+  }
+  for (const entry of Object.values(PAINTERLY_MANIFEST.towers)) {
+    const n = poseCount(entry);
+    for (let i = 0; i < n; i++) loadOne(entry, i);
+  }
+}
+
+export function painterlyRecord(kind, id, phase = 0) {
+  const entry = kind === 'tower' ? painterlyTower(id) : painterlyAnt(id);
+  if (!entry) return null;
+  preloadPainterly();
+  return loadOne(entry, pickPoseIndex(entry, phase));
+}
+
+export function painterlyReady(kind, id) {
+  const entry = kind === 'tower' ? painterlyTower(id) : painterlyAnt(id);
+  if (!entry) return false;
+  if (typeof Image === 'undefined') return false;
+  const n = poseCount(entry);
+  for (let i = 0; i < n; i++) {
+    const rec = loadOne(entry, i);
+    if (!rec || !rec.ready) return false;
+  }
+  return true;
+}
+
+export function clearPainterlyRuntime() {
+  images.clear();
+  preloadStarted = false;
+}
+
+export function drawContactShadow(ctx, x, y, shadow, lowGraphics) {
+  if (!shadow) return;
+  const rx = shadow.rx || 14, ry = shadow.ry || 4.5, a = lowGraphics ? (shadow.a || 0.2) * 0.7 : (shadow.a || 0.2);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, ry / Math.max(rx, 0.01));
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * 1.15);
+  g.addColorStop(0, `rgba(74,40,60,${a * 1.25})`);
+  g.addColorStop(0.55, `rgba(74,40,60,${a * 0.85})`);
+  g.addColorStop(1, 'rgba(74,40,60,0)');
+  ctx.beginPath(); ctx.arc(0, 0, rx * 1.15, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+  ctx.restore();
+}
+
+export function blitPainterly(ctx, rec, entry, dw, dh) {
+  if (!rec || !rec.ready || !rec.img) return false;
+  const fr = rec.frame;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  if (fr) ctx.drawImage(rec.img, fr.x, fr.y, fr.w, fr.h, -dw * entry.anchor.x, -dh * entry.anchor.y, dw, dh);
+  else ctx.drawImage(rec.img, -dw * entry.anchor.x, -dh * entry.anchor.y, dw, dh);
+  return true;
+}
+
+export function drawPainterlyAnt(ctx, type, phase = 0, opt = {}) {
+  const entry = painterlyAnt(type);
+  if (!entry) return false;
+  const rec = painterlyRecord('ant', type, phase);
+  if (!rec || !rec.ready) return false;
+  const play = !!opt.play;
+  const size = spriteDrawSize(entry, play);
+  const motion = walkMotion(phase, { play, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
+  ctx.save();
+  if (opt.grey) ctx.globalAlpha *= 0.55;
+  if (!opt.noShadow) drawContactShadow(ctx, 0, play ? 7.5 : 10, entry.shadow, !!opt.lowGraphics);
+  ctx.translate(0, motion.bob);
+  ctx.rotate(motion.tilt);
+  ctx.scale(motion.sx, motion.sy);
+  blitPainterly(ctx, rec, entry, size.w, size.h);
+  ctx.restore();
+  return true;
+}
+
+export function drawPainterlyTower(ctx, type, t = 0, tw = null, opt = {}) {
+  const entry = painterlyTower(type);
+  if (!entry) return false;
+  const rec = painterlyRecord('tower', type, 0);
+  if (!rec || !rec.ready) return false;
+  const play = opt.play !== false && !!tw;
+  const size = spriteDrawSize(entry, play || !tw);
+  const motion = towerMotion(t, tw, { aim: opt.aim, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
+  ctx.save();
+  if (!opt.noShadow) drawContactShadow(ctx, 0, 11, entry.shadow, !!opt.lowGraphics);
+  ctx.translate(0, 11 + motion.bob);
+  ctx.rotate(motion.tilt);
+  ctx.scale(motion.face * motion.sx, motion.sy);
+  ctx.translate(0, -11);
+  blitPainterly(ctx, rec, entry, size.w, size.h);
+  ctx.restore();
+  return true;
+}
