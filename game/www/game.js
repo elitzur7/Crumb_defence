@@ -15789,6 +15789,36 @@ var PAINTERLY_MANIFEST = {
       shadow: { rx: 18, ry: 5.6, a: 0.24 },
       motion: "tower",
       poses: null
+    },
+    spray: {
+      id: "spray",
+      kind: "tower",
+      src: "./img/w1-spray.webp",
+      anchor: { x: 0.4991, y: 0.9949 },
+      scale: 1,
+      playH: 56,
+      bookH: 58,
+      facing: 1,
+      ownBase: !0,
+      shadow: { rx: 20, ry: 5.6, a: 0.24 },
+      motion: "tower",
+      muzzle: { x: 0.442, y: 0.078 },
+      poses: null
+    },
+    laser: {
+      id: "laser",
+      kind: "tower",
+      src: "./img/w1-laser.webp",
+      anchor: { x: 0.503, y: 0.9973 },
+      scale: 1,
+      playH: 72,
+      bookH: 76,
+      facing: 1,
+      ownBase: !0,
+      shadow: { rx: 21, ry: 5.8, a: 0.24 },
+      motion: "tower",
+      muzzle: { x: 0.858, y: 0.012 },
+      poses: null
     }
   }
 };
@@ -15824,6 +15854,15 @@ function spriteDrawSize(entry, play = !1) {
   if (!entry) return { w: 0, h: 0 };
   let h = (play ? entry.playH : entry.bookH) * (entry.scale || 1), src = poseSource(entry, 0) || entry, sw = src.frame && src.frame.w || entry.natW || 1, sh = src.frame && src.frame.h || entry.natH || 1, aspect = sw / Math.max(1, sh);
   return { w: h * aspect, h };
+}
+function painterlyFxOrigin(type, x, y, aim = -0.6, play = !0) {
+  let entry = painterlyTower(type);
+  if (!entry || !entry.muzzle) return { x, y };
+  let face = Math.cos(aim) >= 0 ? 1 : -1, size = spriteDrawSize(entry, play);
+  return {
+    x: x + (entry.muzzle.x - entry.anchor.x) * size.w * face,
+    y: y + (entry.muzzle.y - entry.anchor.y) * size.h
+  };
 }
 var PAINTERLY_ICON_BOX = { w: 50, h: 52, padX: 5, padTop: 6, padBot: 5, feetY: 15 };
 function painterlyIconFit(entry, box = PAINTERLY_ICON_BOX) {
@@ -19068,9 +19107,11 @@ function consumeEvents() {
         }
         killFx(e);
         break;
-      case "beam":
-        addFx({ k: "beam", ...e, life: 0.09, max: 0.09 }), towerImpact("laser", e.tx, e.ty - 4, "sparkle", { life: 0.14 }), sfx("laser");
+      case "beam": {
+        let tw = S.battle && S.battle.towers.find((t) => t.type === "laser" && Math.abs(t.x - e.x) < 1.5 && Math.abs(t.y - (e.y + 10)) < 1.5), o = tw && painterlyReady("tower", "laser") ? painterlyFxOrigin("laser", tw.x, tw.y, tw.aim) : { x: e.x, y: e.y };
+        addFx({ k: "beam", ...e, x: o.x, y: o.y, life: 0.09, max: 0.09 }), towerImpact("laser", e.tx, e.ty - 4, "sparkle", { life: 0.14 }), sfx("laser");
         break;
+      }
       case "zap":
         addFx({ k: "zap", ...e, life: 0.14, max: 0.14 }), towerImpact("zapper", e.tx, e.ty - 6, "sparks2", { life: 0.16 }), sfx("zap");
         break;
@@ -19111,9 +19152,11 @@ function consumeEvents() {
         for (let i = 0; i < 6; i++) addFx({ k: "wisp", x: e.x, y: e.y - 16, a: e.ang + (Math.random() - 0.5) * 0.8, d: 10 + Math.random() * 10, life: 0.5, max: 0.5 });
         sfx("gust");
         break;
-      case "spray":
-        addFx({ k: "mist", ...e, life: 0.3, max: 0.3 }), towerImpact("spray", e.tx, e.ty - 4, "ring", { life: 0.18 });
+      case "spray": {
+        let tw = S.battle && S.battle.towers.find((t) => t.type === "spray" && Math.abs(t.x - e.x) < 1.5 && Math.abs(t.y - e.y) < 1.5), o = tw && painterlyReady("tower", "spray") ? painterlyFxOrigin("spray", tw.x, tw.y, tw.aim) : { x: e.x, y: e.y - 20 };
+        addFx({ k: "mist", ...e, x: o.x, y: o.y + 20, life: 0.3, max: 0.3 }), towerImpact("spray", e.tx, e.ty - 4, "ring", { life: 0.18 });
         break;
+      }
       case "swat": {
         reducedMotion() ? swatHitFx(e) : S.swatQ.push({ at: swatHitTime(b), swat: e });
         break;

@@ -7,32 +7,43 @@ import {
   PAINTERLY_MANIFEST, ATLAS_STD, ATLAS_MAX, PATH_GROUND_MIN,
   hasPainterlyAnt, hasPainterlyTower, resolveArt, poseCount, pickPoseIndex,
   validateAtlasSize, walkMotion, flyMotion, towerMotion, shouldBakeTowerIcon, createAsyncIconCache,
-  world1PathGroundReport, pathGroundContrast, painterlyIconFit, painterlyIconFits, PAINTERLY_ICON_BOX,
+  world1PathGroundReport, pathGroundContrast, painterlyIconFit, painterlyIconFits, PAINTERLY_ICON_BOX, painterlyFxOrigin, spriteDrawSize,
 } from '../src/sprites.js';
 
 const rd = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
-test('painterly manifest lists the approved World 1 ants and the Slingshot sample', () => {
+test('painterly manifest lists the approved World 1 ants and towers', () => {
   assert.equal(PAINTERLY_MANIFEST.version, 1);
   assert.equal(hasPainterlyAnt('worker'), true);
   assert.equal(hasPainterlyAnt('small'), true);
   assert.equal(hasPainterlyAnt('flyer'), true);
   assert.equal(hasPainterlyAnt('queen'), true);
   assert.equal(hasPainterlyTower('slingshot'), true);
+  assert.equal(hasPainterlyTower('spray'), true);
+  assert.equal(hasPainterlyTower('laser'), true);
   assert.equal(PAINTERLY_MANIFEST.ants.worker.src, './img/w1-worker-ant.webp');
   assert.equal(PAINTERLY_MANIFEST.ants.small.src, './img/w1-scout-ant.webp');
   assert.equal(PAINTERLY_MANIFEST.ants.flyer.src, './img/w1-flyer-ant.webp');
   assert.equal(PAINTERLY_MANIFEST.ants.queen.src, './img/w1-queen-ant.webp');
   assert.equal(PAINTERLY_MANIFEST.towers.slingshot.src, './img/w1-slingshot.webp');
+  assert.equal(PAINTERLY_MANIFEST.towers.spray.src, './img/w1-spray.webp');
+  assert.equal(PAINTERLY_MANIFEST.towers.laser.src, './img/w1-laser.webp');
   assert.equal(PAINTERLY_MANIFEST.ants.small.motion, 'walk');
   assert.equal(PAINTERLY_MANIFEST.ants.flyer.motion, 'fly');
   assert.equal(PAINTERLY_MANIFEST.ants.queen.motion, 'walk');
+  assert.equal(PAINTERLY_MANIFEST.towers.spray.motion, 'tower');
+  assert.equal(PAINTERLY_MANIFEST.towers.laser.motion, 'tower');
   assert.ok(PAINTERLY_MANIFEST.ants.small.playH < PAINTERLY_MANIFEST.ants.worker.playH);
   assert.ok(PAINTERLY_MANIFEST.ants.queen.playH > PAINTERLY_MANIFEST.ants.worker.playH);
+  assert.ok(PAINTERLY_MANIFEST.towers.laser.playH > PAINTERLY_MANIFEST.towers.spray.playH);
   assert.ok(PAINTERLY_MANIFEST.ants.worker.anchor.y > 0.9);
   assert.ok(PAINTERLY_MANIFEST.towers.slingshot.anchor.y > 0.9);
+  assert.ok(PAINTERLY_MANIFEST.towers.spray.anchor.y > 0.9);
+  assert.ok(PAINTERLY_MANIFEST.towers.laser.anchor.y > 0.9);
   assert.equal(PAINTERLY_MANIFEST.towers.slingshot.ownBase, true);
-  for (const f of ['w1-worker-ant.webp', 'w1-scout-ant.webp', 'w1-flyer-ant.webp', 'w1-queen-ant.webp', 'w1-slingshot.webp']) {
+  assert.equal(PAINTERLY_MANIFEST.towers.spray.ownBase, true);
+  assert.equal(PAINTERLY_MANIFEST.towers.laser.ownBase, true);
+  for (const f of ['w1-worker-ant.webp', 'w1-scout-ant.webp', 'w1-flyer-ant.webp', 'w1-queen-ant.webp', 'w1-slingshot.webp', 'w1-spray.webp', 'w1-laser.webp']) {
     assert.ok(existsSync(new URL('../img/' + f, import.meta.url)), f);
   }
 });
@@ -45,7 +56,7 @@ test('ants and towers without a painterly asset stay on the procedural fallback'
   assert.equal(resolveArt('ant', 'small', true).mode, 'painterly');
   assert.equal(resolveArt('ant', 'flyer', true).mode, 'painterly');
   assert.equal(resolveArt('ant', 'queen', true).mode, 'painterly');
-  for (const id of ['spray', 'sound', 'moosie', 'fan']) {
+  for (const id of ['sound', 'moosie', 'fan']) {
     assert.equal(hasPainterlyTower(id), false, id);
     assert.equal(resolveArt('tower', id, true).mode, 'fallback');
   }
@@ -53,6 +64,8 @@ test('ants and towers without a painterly asset stay on the procedural fallback'
   assert.equal(resolveArt('ant', 'worker', false).reason, 'loading');
   assert.equal(resolveArt('ant', 'worker', true).mode, 'painterly');
   assert.equal(resolveArt('tower', 'slingshot', true).mode, 'painterly');
+  assert.equal(resolveArt('tower', 'spray', true).mode, 'painterly');
+  assert.equal(resolveArt('tower', 'laser', true).mode, 'painterly');
 });
 
 test('pose arrays and atlas size limits are ready for later World 1 drops', () => {
@@ -99,11 +112,15 @@ test('World 1 path-vs-ground luminance contrast is at least 1.6:1', () => {
 });
 
 test('async icon cache does not store a bake until the image is ready, and invalidates on load', () => {
-  assert.equal(shouldBakeTowerIcon('spray', false), true);
+  assert.equal(shouldBakeTowerIcon('sound', false), true);
   assert.equal(shouldBakeTowerIcon('moosie', false), false);
   assert.equal(shouldBakeTowerIcon('moosie', true), true);
   assert.equal(shouldBakeTowerIcon('slingshot', false), false);
   assert.equal(shouldBakeTowerIcon('slingshot', true), true);
+  assert.equal(shouldBakeTowerIcon('spray', false), false);
+  assert.equal(shouldBakeTowerIcon('spray', true), true);
+  assert.equal(shouldBakeTowerIcon('laser', false), false);
+  assert.equal(shouldBakeTowerIcon('laser', true), true);
 
   const cache = createAsyncIconCache();
   let bakes = 0;
@@ -129,14 +146,39 @@ test('async icon cache does not store a bake until the image is ready, and inval
 
 test('painterly tower card icons fit tall / own-base sprites with padding', () => {
   const sling = { ...PAINTERLY_MANIFEST.towers.slingshot, natW: 566, natH: 750 };
-  const fit = painterlyIconFit(sling);
-  assert.equal(painterlyIconFits(fit), true);
-  assert.ok(fit.top >= -PAINTERLY_ICON_BOX.h / 2 + PAINTERLY_ICON_BOX.padTop);
-  assert.ok(fit.bottom <= PAINTERLY_ICON_BOX.h / 2 - PAINTERLY_ICON_BOX.padBot);
+  const spray = { ...PAINTERLY_MANIFEST.towers.spray, natW: 686, natH: 880 };
+  const laser = { ...PAINTERLY_MANIFEST.towers.laser, natW: 1088, natH: 1647 };
+  for (const entry of [sling, spray, laser]) {
+    const fit = painterlyIconFit(entry);
+    assert.equal(painterlyIconFits(fit), true, entry.id);
+    assert.ok(fit.top >= -PAINTERLY_ICON_BOX.h / 2 + PAINTERLY_ICON_BOX.padTop, entry.id + ' top');
+    assert.ok(fit.bottom <= PAINTERLY_ICON_BOX.h / 2 - PAINTERLY_ICON_BOX.padBot, entry.id + ' bottom');
+  }
   const tall = { ownBase: true, natW: 400, natH: 900, anchor: { x: 0.5, y: 0.99 }, bookH: 60, shadow: { rx: 16, ry: 5, a: 0.22 } };
   assert.equal(painterlyIconFits(painterlyIconFit(tall)), true);
   assert.match(rd('src/art.js'), /ti:fit:/);
   assert.match(rd('src/art.js'), /drawPainterlyTowerIcon/);
+});
+
+test('painterly spray and laser FX originate from the nozzle and crystal tip', () => {
+  const spray = PAINTERLY_MANIFEST.towers.spray;
+  const laser = PAINTERLY_MANIFEST.towers.laser;
+  spray.natW = 686; spray.natH = 880;
+  laser.natW = 1088; laser.natH = 1647;
+  const spraySize = spriteDrawSize(spray, true);
+  const laserSize = spriteDrawSize(laser, true);
+  const sprayRight = painterlyFxOrigin('spray', 100, 80, 0.2, true);
+  const sprayLeft = painterlyFxOrigin('spray', 100, 80, Math.PI - 0.2, true);
+  const laserRight = painterlyFxOrigin('laser', 100, 80, 0.2, true);
+  const laserLeft = painterlyFxOrigin('laser', 100, 80, Math.PI - 0.2, true);
+  assert.ok(sprayRight.y < 80 - spraySize.h * 0.7, 'spray mist starts near the nozzle');
+  assert.ok(laserRight.y < 80 - laserSize.h * 0.85, 'laser beam starts near the crystal tip');
+  assert.ok(sprayRight.x < 100, 'spray nozzle sits left of the cookie centre');
+  assert.ok(Math.abs((sprayRight.x - 100) + (sprayLeft.x - 100)) < 1e-6, 'spray muzzle flips with facing');
+  assert.ok(laserRight.x > 100, 'laser crystal tip sits right of the cookie centre');
+  assert.ok(Math.abs((laserRight.x - 100) + (laserLeft.x - 100)) < 1e-6, 'laser muzzle flips with facing');
+  assert.match(rd('src/game.js'), /painterlyFxOrigin\('laser'/);
+  assert.match(rd('src/game.js'), /painterlyFxOrigin\('spray'/);
 });
 
 test('Moosie and painterly loaders invalidate bake / sprite caches, and Low Graphics clears them', () => {

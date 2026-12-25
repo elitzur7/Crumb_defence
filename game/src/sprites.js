@@ -9,7 +9,7 @@ export const WORLD1_THEME_INDEXES = [0, 1, 2, 3];
 export const PATH_GROUND_MIN = 1.6;
 
 // Remaining World 1 drop-in ids (no asset yet -> procedural fallback):
-//   towers: spray, sound   (Moosie stays on its existing PNG path)
+//   towers: sound   (Moosie stays on its existing PNG path)
 export const PAINTERLY_MANIFEST = {
   version: 1,
   ants: {
@@ -82,6 +82,36 @@ export const PAINTERLY_MANIFEST = {
       motion: 'tower',
       poses: null,
     },
+    spray: {
+      id: 'spray',
+      kind: 'tower',
+      src: './img/w1-spray.webp',
+      anchor: { x: 0.4991, y: 0.9949 },
+      scale: 1,
+      playH: 56,
+      bookH: 58,
+      facing: 1,
+      ownBase: true,
+      shadow: { rx: 20, ry: 5.6, a: 0.24 },
+      motion: 'tower',
+      muzzle: { x: 0.442, y: 0.078 },
+      poses: null,
+    },
+    laser: {
+      id: 'laser',
+      kind: 'tower',
+      src: './img/w1-laser.webp',
+      anchor: { x: 0.503, y: 0.9973 },
+      scale: 1,
+      playH: 72,
+      bookH: 76,
+      facing: 1,
+      ownBase: true,
+      shadow: { rx: 21, ry: 5.8, a: 0.24 },
+      motion: 'tower',
+      muzzle: { x: 0.858, y: 0.012 },
+      poses: null,
+    },
   },
 };
 
@@ -135,6 +165,18 @@ export function spriteDrawSize(entry, play = false) {
   const sh = (src.frame && src.frame.h) || entry.natH || 1;
   const aspect = sw / Math.max(1, sh);
   return { w: h * aspect, h };
+}
+
+// Local muzzle offset from the tower origin, after play/book scale and facing flip.
+export function painterlyFxOrigin(type, x, y, aim = -0.6, play = true) {
+  const entry = painterlyTower(type);
+  if (!entry || !entry.muzzle) return { x, y };
+  const face = Math.cos(aim) >= 0 ? 1 : -1;
+  const size = spriteDrawSize(entry, play);
+  return {
+    x: x + (entry.muzzle.x - entry.anchor.x) * size.w * face,
+    y: y + (entry.muzzle.y - entry.anchor.y) * size.h,
+  };
 }
 
 // Card icons clip a short window above the tower origin. Tall / own-base painterly

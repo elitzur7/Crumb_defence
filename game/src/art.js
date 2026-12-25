@@ -7,10 +7,11 @@ import { SPRITE_CACHE_BUDGET } from './gfx.js';
 import {
   PAINTERLY_MANIFEST, hasPainterlyAnt, hasPainterlyTower, painterlyReady, preloadPainterly, onPainterlyReady,
   drawPainterlyAnt, drawPainterlyTower, drawPainterlyTowerIcon, shouldBakeTowerIcon, clearPainterlyRuntime,
+  painterlyFxOrigin,
 } from './sprites.js';
 export {
   PAINTERLY_MANIFEST, hasPainterlyAnt, hasPainterlyTower, painterlyReady, preloadPainterly,
-  shouldBakeTowerIcon, world1PathGroundReport, pathGroundContrast, contrastRatio,
+  shouldBakeTowerIcon, world1PathGroundReport, pathGroundContrast, contrastRatio, painterlyFxOrigin,
 } from './sprites.js';
 export * from './recipes.js'; // v0.8.0: the shared candy recipes (ramp, drawGlossyBlob, drawBeveledTile, drawPillButton, drawChunkyText, contactShadow, lightBurst, coin / pile, ...)
 

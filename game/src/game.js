@@ -522,7 +522,11 @@ function consumeEvents() {
         }
         killFx(e); break;
 
-      case 'beam': addFx({ k: 'beam', ...e, life: 0.09, max: 0.09 }); towerImpact('laser', e.tx, e.ty - 4, 'sparkle', { life: 0.14 }); sfx('laser'); break;
+      case 'beam': {
+        const tw = S.battle && S.battle.towers.find((t) => t.type === 'laser' && Math.abs(t.x - e.x) < 1.5 && Math.abs(t.y - (e.y + 10)) < 1.5);
+        const o = tw && A.painterlyReady('tower', 'laser') ? A.painterlyFxOrigin('laser', tw.x, tw.y, tw.aim) : { x: e.x, y: e.y };
+        addFx({ k: 'beam', ...e, x: o.x, y: o.y, life: 0.09, max: 0.09 }); towerImpact('laser', e.tx, e.ty - 4, 'sparkle', { life: 0.14 }); sfx('laser'); break;
+      }
       case 'zap': addFx({ k: 'zap', ...e, life: 0.14, max: 0.14 }); towerImpact('zapper', e.tx, e.ty - 6, 'sparks2', { life: 0.16 }); sfx('zap'); break;
       case 'roast': towerImpact('lava', e.x, e.y - 6, 'bubbles', { life: 0.3 }); for (let i = 0; i < 5; i++) addFx({ k: 'ember', x: e.x + (Math.random() - 0.5) * 14, y: e.y - 4, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 30, life: 0.7, max: 0.7 }); break; // v0.4 item 7
       case 'tongue': addFx({ k: 'tongue', ...e, life: 0.25, max: 0.25 }); towerImpact('lizard', e.tx, e.ty - 6, 'spoke3', { life: 0.16 }); break;
@@ -543,7 +547,11 @@ function consumeEvents() {
       case 'burp': addFx({ k: 'ring', ...e, life: 0.45, max: 0.45, col: '#d4a373' }); sfx('pulse'); break;
       case 'vortex': addFx({ k: 'ring', ...e, life: 0.8, max: 0.8, col: '#6b4c9a' }); break;
       case 'gust': for (let i = 0; i < 6; i++) addFx({ k: 'wisp', x: e.x, y: e.y - 16, a: e.ang + (Math.random() - 0.5) * 0.8, d: 10 + Math.random() * 10, life: 0.5, max: 0.5 }); sfx('gust'); break;
-      case 'spray': addFx({ k: 'mist', ...e, life: 0.3, max: 0.3 }); towerImpact('spray', e.tx, e.ty - 4, 'ring', { life: 0.18 }); break;
+      case 'spray': {
+        const tw = S.battle && S.battle.towers.find((t) => t.type === 'spray' && Math.abs(t.x - e.x) < 1.5 && Math.abs(t.y - e.y) < 1.5);
+        const o = tw && A.painterlyReady('tower', 'spray') ? A.painterlyFxOrigin('spray', tw.x, tw.y, tw.aim) : { x: e.x, y: e.y - 20 };
+        addFx({ k: 'mist', ...e, x: o.x, y: o.y + 20, life: 0.3, max: 0.3 }); towerImpact('spray', e.tx, e.ty - 4, 'ring', { life: 0.18 }); break;
+      }
       case 'swat': { // v0.7.2 C13: the swatter's slap lands 0.17 s into its 0.5 s swing: spark + hit flash on the ant, a soft thwap (v0.7.3: queued on the battle clock)
         if (reducedMotion()) swatHitFx(e); else S.swatQ.push({ at: swatHitTime(b), swat: e });
         break;
