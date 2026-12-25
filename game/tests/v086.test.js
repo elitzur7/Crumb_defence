@@ -103,14 +103,14 @@ test('EX1: card power Q is 1.08 to the level, and a world does not clamp the car
   assert.ok(Math.abs(cardPowerQ(10) - Math.pow(1.08, 9)) < 1e-9);
   const b = new Battle({ levelIndex: 0, deck: ['slingshot'], cardLevels: { slingshot: 10 }, seed: 1 });
   assert.equal(b.cardLevels.slingshot, 10);
-  assert.equal(C.MERGE.coinCost[2], 40);
+  assert.equal(C.MERGE.coinCost[2], 20);
 });
 
 test('version is 0.8.12 or later (versionCode 38+)', () => { assert.ok(C.VERSION >= '0.8.12'); });
 
-test('DX1: diamond prices follow the world ladder', () => {
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('battle', w)), [30, 35, 35, 35, 40, 40, 40, 40]);
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('shop', w)), [20, 25, 25, 25, 25, 25, 30, 30]);
+test('DX1: crumb and move diamond prices follow the world ladder; boosters stay flat', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('battle', w)), [30, 30, 30, 30, 30, 30, 30, 30]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('shop', w)), [20, 20, 20, 20, 20, 20, 20, 20]);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('crumbs', w)), [15, 20, 20, 20, 20, 20, 20, 20]);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((w) => M.diamondQuote('move', w)), [2, 3, 3, 3, 3, 3, 3, 3]);
   assert.equal(M.crumbPrice(1, 1), 30);

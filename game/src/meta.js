@@ -136,8 +136,8 @@ export function grantBooster(save, id, count = 1) {
 const q5 = (x) => 5 * Math.ceil(x / 5 - 1e-9);
 export function diamondQuote(kind, world = 1) {
   const f = Math.pow(1.04, Math.max(1, world) - 1);
-  if (kind === 'battle') return q5(30 * f);
-  if (kind === 'shop') return q5(20 * f);
+  if (kind === 'battle') return 30; // v0.8.15: flat booster price in battle, every world
+  if (kind === 'shop') return 20; // v0.8.15: flat booster price in the Shop, every world
   if (kind === 'crumbs') return q5(15 * f);
   return Math.ceil(2 * f - 1e-9);
 }
@@ -241,7 +241,7 @@ export function claimZapperGift(save, rng = Math.random) {
   save.onboard.zapperGift = 'done';
   return { got, zapper: z, zapperOwned };
 }
-// v0.8.12: every booster costs 20 diamonds in the shop at World 1 (later worlds follow the diamond ladder).
+// v0.8.15: every booster costs 20 diamonds in the Shop in every world.
 export function buyBonus(save, type) {
   const price = diamondQuote('shop', highestWorld(save));
   if ((save.diamonds || 0) < price) return false;

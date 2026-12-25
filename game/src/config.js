@@ -181,7 +181,7 @@ export const TARGET_MODE_TEXT = { // v0.8.1: Front retired (M3); Healer (M1, lev
 // v0.8.2 R4: levels (1-based) where a bot sim measured a >= +5 point gain from the mode named by the hint (M12 regenerates this list). flyer = any level (rule is deck based); drone = the Syrup Queen level.
 export const HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }; // M12 (qa/v0.8.3/mode-evidence.json: v0.8.2 28 levels + L59 and drone L60 re-measured, 540 battles each): gain >= +5 points vs weak mode
 export const ART81 = !(typeof __TEST_HOOKS__ !== 'undefined' && __TEST_HOOKS__ && typeof location !== 'undefined' && /[?&]art81=0/.test(location.search)); // v0.8.1 RG1 kill-switch: every v0.8.1 art/UI/motion item is gated on it (the A13 identity batch runs with it on and off; test builds accept ?art81=0)
-export const VERSION = '0.8.14'; // keep in step with package.json and android versionName
+export const VERSION = '0.8.15'; // keep in step with package.json and android versionName
 export const TEST_GRANTS = true; // v0.8.6 TG1: the battle diamond chip can grant test diamonds. Set this false for a public build.
 export const MARBLE_R = 13; // v0.8.6 MB1: collision radius is fixed. It is not a player-facing stat.
 export const ANT_SIZES = { ...TUNING.antSizes };
@@ -335,7 +335,7 @@ export const ECONOMY = {
     cardPack: 80,              // v0.8.6 EX1: five cards
     packPity: 0,               // v0.8.6 SH1: pity is gone. packsSinceNew is historical only.
     cardPackSize: 5,
-    // v0.8.12: boosters are bought with DIAMONDS: 20 in the Shop, 30 in battle (World 1; later worlds follow the diamond ladder).
+    // v0.8.15: boosters stay 20 diamonds in the Shop and 30 in battle in every world.
     boosterDiamonds: 20,       // diamonds per booster in the Shop
     // v0.6.2 item 12: unlocking a tower you don't own yet (any time, not tied to stages) costs a TIERED price by base power
     // (tuning.json shop.unlockPrice: 100 Boombox/Perfume/Lava, 200 Gecko/E-Gate/Zapper, 400 Laser/Tractor). Replaces the flat 60c.
@@ -350,7 +350,7 @@ export const ECONOMY = {
     crumbPack: 50,             // crumbs per in-battle purchase
     crumbPriceStart: 10,       // 10 -> 20 -> 40 -> 80 -> 160 ...
     crumbPriceMul: 2,
-    boosterPriceStart: 30,     // v0.8.12: 30 diamonds per booster in battle at World 1, no escalation
+    boosterPriceStart: 30,     // v0.8.15: 30 diamonds per booster in battle in every world, no escalation
     boosterPriceStep: 0,       // was 10 (20, 30, 40 ...) in v0.3
     perBooster: false,
     moveTower: 1,              // v0.5 item 11: move a placed tower to another cell in battle (swapping two towers is free)
@@ -421,7 +421,7 @@ export const TREATS = Object.fromEntries(WORLDS.map((w) => [w.id, w.treat]));
 // 3 cards of the same level -> 1 card of the next level, paying coinCost[next level] coins. (Merge costs as built in v0.5.)
 export const MERGE = {
   cardsPerMerge: 3,
-  coinCost: [0, 0, 40, 130, 423, 1373, 4463, 14504, 47137, 153195, 497883], // v0.8.6 EX1: round(40*3.25^(L-2)) for L2..L10
+  coinCost: [0, 0, 20, 30, 40, 50, 60, 70, 80, 90, 100], // v0.8.15: linear +10 coins per level, L1→L2 = 20
 };
 export const MAX_CARD_LEVEL = 10;
 
