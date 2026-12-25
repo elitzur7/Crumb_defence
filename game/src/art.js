@@ -7,7 +7,7 @@ import { SPRITE_CACHE_BUDGET } from './gfx.js';
 import {
   PAINTERLY_MANIFEST, hasPainterlyAnt, hasPainterlyTower, painterlyReady, preloadPainterly, onPainterlyReady,
   drawPainterlyAnt, drawPainterlyTower, drawPainterlyTowerIcon, shouldBakeTowerIcon, clearPainterlyRuntime,
-  painterlyFxOrigin,
+  painterlyFxOrigin, painterlyCarryReady,
 } from './sprites.js';
 export {
   PAINTERLY_MANIFEST, hasPainterlyAnt, hasPainterlyTower, painterlyReady, preloadPainterly,
@@ -277,7 +277,7 @@ export function plusShape(ctx, x, y, s, fill, lw = 1.5) {
 }
 export function drawAnt(ctx, type, phase = 0, opt = {}) {
   if (hasPainterlyAnt(type) && drawPainterlyAnt(ctx, type, phase, { ...opt, lowGraphics: MOTION.lowGraphics, reduced: MOTION.reduced })) {
-    if (opt.carrying) crumbIcon(ctx, -10.5, opt.play ? -9 : -12.5, opt.play ? 1.05 : 1.4, true);
+    if (opt.carrying && !painterlyCarryReady(type)) crumbIcon(ctx, -10.5, opt.play ? -9 : -12.5, opt.play ? 1.05 : 1.4, true);
     return;
   }
   const S = C.ANTS[type].size;
@@ -658,7 +658,7 @@ export function spriteCachePut(key, s) {
 }
 export function antSprite(type, frame, carrying, dpr, variant = '', opt = {}) {
   const play = !!(opt && opt.play), hue = (opt && opt.hue) || 0;
-  const key = type + frame + (carrying ? 'c' : '') + dpr + variant + (play ? 'P' : '') + (hue ? 'h' + hue : '') + (hasPainterlyAnt(type) && painterlyReady('ant', type) ? 'W' : ''); // v0.7.9 grey cap; v0.8.4 P = soft play ant; W = painterly
+  const key = type + frame + (carrying ? 'c' : '') + dpr + variant + (play ? 'P' : '') + (hue ? 'h' + hue : '') + (hasPainterlyAnt(type) && painterlyReady('ant', type) ? 'W' : '') + (MOTION.lowGraphics ? 'L' : ''); // v0.7.9 grey cap; v0.8.4 P = soft play ant; W = painterly; L = Low Graphics pose
   let s = spriteCache.get(key);
   if (s) { spriteCache.delete(key); spriteCache.set(key, s); return s; } // LRU touch
   const S = C.ANTS[type].size;

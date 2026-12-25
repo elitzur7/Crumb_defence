@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import * as A from '../src/art.js';
 import {
   PAINTERLY_MANIFEST, ATLAS_STD, ATLAS_MAX, PATH_GROUND_MIN,
-  hasPainterlyAnt, hasPainterlyTower, resolveArt, poseCount, pickPoseIndex,
+  hasPainterlyAnt, hasPainterlyTower, resolveArt, poseCount, pickPoseIndex, towerPoseIndex, hasPainterlyCarry,
   validateAtlasSize, walkMotion, flyMotion, towerMotion, shouldBakeTowerIcon, createAsyncIconCache,
   world1PathGroundReport, pathGroundContrast, painterlyIconFit, painterlyIconFits, PAINTERLY_ICON_BOX, painterlyFxOrigin, spriteDrawSize,
 } from '../src/sprites.js';
@@ -21,6 +21,7 @@ test('painterly manifest lists the approved World 1 ants and towers', () => {
   assert.equal(hasPainterlyTower('slingshot'), true);
   assert.equal(hasPainterlyTower('spray'), true);
   assert.equal(hasPainterlyTower('laser'), true);
+  assert.equal(hasPainterlyTower('sound'), true);
   assert.equal(PAINTERLY_MANIFEST.ants.worker.src, './img/w1-worker-ant.webp');
   assert.equal(PAINTERLY_MANIFEST.ants.small.src, './img/w1-scout-ant.webp');
   assert.equal(PAINTERLY_MANIFEST.ants.flyer.src, './img/w1-flyer-ant.webp');
@@ -28,6 +29,7 @@ test('painterly manifest lists the approved World 1 ants and towers', () => {
   assert.equal(PAINTERLY_MANIFEST.towers.slingshot.src, './img/w1-slingshot.webp');
   assert.equal(PAINTERLY_MANIFEST.towers.spray.src, './img/w1-spray.webp');
   assert.equal(PAINTERLY_MANIFEST.towers.laser.src, './img/w1-laser.webp');
+  assert.equal(PAINTERLY_MANIFEST.towers.sound.src, './img/w1-sound.webp');
   assert.equal(PAINTERLY_MANIFEST.ants.small.motion, 'walk');
   assert.equal(PAINTERLY_MANIFEST.ants.flyer.motion, 'fly');
   assert.equal(PAINTERLY_MANIFEST.ants.queen.motion, 'walk');
@@ -43,7 +45,9 @@ test('painterly manifest lists the approved World 1 ants and towers', () => {
   assert.equal(PAINTERLY_MANIFEST.towers.slingshot.ownBase, true);
   assert.equal(PAINTERLY_MANIFEST.towers.spray.ownBase, true);
   assert.equal(PAINTERLY_MANIFEST.towers.laser.ownBase, true);
-  for (const f of ['w1-worker-ant.webp', 'w1-scout-ant.webp', 'w1-flyer-ant.webp', 'w1-queen-ant.webp', 'w1-slingshot.webp', 'w1-spray.webp', 'w1-laser.webp']) {
+  assert.equal(PAINTERLY_MANIFEST.towers.sound.ownBase, true);
+  assert.ok(PAINTERLY_MANIFEST.towers.sound.anchor.y > 0.9);
+  for (const f of ['w1-worker-ant.webp', 'w1-worker-walk-b.webp', 'w1-worker-carry.webp', 'w1-scout-ant.webp', 'w1-flyer-ant.webp', 'w1-queen-ant.webp', 'w1-slingshot.webp', 'w1-slingshot-pulled.webp', 'w1-slingshot-fired.webp', 'w1-spray.webp', 'w1-laser.webp', 'w1-sound.webp']) {
     assert.ok(existsSync(new URL('../img/' + f, import.meta.url)), f);
   }
 });
@@ -56,10 +60,11 @@ test('ants and towers without a painterly asset stay on the procedural fallback'
   assert.equal(resolveArt('ant', 'small', true).mode, 'painterly');
   assert.equal(resolveArt('ant', 'flyer', true).mode, 'painterly');
   assert.equal(resolveArt('ant', 'queen', true).mode, 'painterly');
-  for (const id of ['sound', 'moosie', 'fan']) {
+  for (const id of ['moosie', 'fan']) {
     assert.equal(hasPainterlyTower(id), false, id);
     assert.equal(resolveArt('tower', id, true).mode, 'fallback');
   }
+  assert.equal(resolveArt('tower', 'sound', true).mode, 'painterly');
   assert.equal(resolveArt('ant', 'worker', false).mode, 'fallback');
   assert.equal(resolveArt('ant', 'worker', false).reason, 'loading');
   assert.equal(resolveArt('ant', 'worker', true).mode, 'painterly');
@@ -69,8 +74,10 @@ test('ants and towers without a painterly asset stay on the procedural fallback'
 });
 
 test('pose arrays and atlas size limits are ready for later World 1 drops', () => {
-  assert.equal(poseCount(PAINTERLY_MANIFEST.ants.worker), 1);
-  assert.equal(pickPoseIndex(PAINTERLY_MANIFEST.ants.worker, 0.7), 0);
+  assert.equal(poseCount(PAINTERLY_MANIFEST.ants.worker), 2);
+  assert.equal(pickPoseIndex(PAINTERLY_MANIFEST.ants.worker, 0.2), 0);
+  assert.equal(pickPoseIndex(PAINTERLY_MANIFEST.ants.worker, 0.7), 1);
+  assert.equal(pickPoseIndex(PAINTERLY_MANIFEST.ants.worker, 0.7, { lowGraphics: true }), 0);
   const queen = { poses: [{ src: 'a' }, { src: 'b' }, { src: 'c' }, { src: 'd' }] };
   assert.equal(poseCount(queen), 4);
   assert.equal(pickPoseIndex(queen, 0), 0);
@@ -112,7 +119,8 @@ test('World 1 path-vs-ground luminance contrast is at least 1.6:1', () => {
 });
 
 test('async icon cache does not store a bake until the image is ready, and invalidates on load', () => {
-  assert.equal(shouldBakeTowerIcon('sound', false), true);
+  assert.equal(shouldBakeTowerIcon('sound', false), false);
+  assert.equal(shouldBakeTowerIcon('sound', true), true);
   assert.equal(shouldBakeTowerIcon('moosie', false), false);
   assert.equal(shouldBakeTowerIcon('moosie', true), true);
   assert.equal(shouldBakeTowerIcon('slingshot', false), false);
@@ -148,7 +156,8 @@ test('painterly tower card icons fit tall / own-base sprites with padding', () =
   const sling = { ...PAINTERLY_MANIFEST.towers.slingshot, natW: 566, natH: 750 };
   const spray = { ...PAINTERLY_MANIFEST.towers.spray, natW: 686, natH: 880 };
   const laser = { ...PAINTERLY_MANIFEST.towers.laser, natW: 1088, natH: 1647 };
-  for (const entry of [sling, spray, laser]) {
+  const sound = { ...PAINTERLY_MANIFEST.towers.sound, natW: 1400, natH: 1300 };
+  for (const entry of [sling, spray, laser, sound]) {
     const fit = painterlyIconFit(entry);
     assert.equal(painterlyIconFits(fit), true, entry.id);
     assert.ok(fit.top >= -PAINTERLY_ICON_BOX.h / 2 + PAINTERLY_ICON_BOX.padTop, entry.id + ' top');
@@ -179,6 +188,32 @@ test('painterly spray and laser FX originate from the nozzle and crystal tip', (
   assert.ok(Math.abs((laserRight.x - 100) + (laserLeft.x - 100)) < 1e-6, 'laser muzzle flips with facing');
   assert.match(rd('src/game.js'), /painterlyFxOrigin\('laser'/);
   assert.match(rd('src/game.js'), /painterlyFxOrigin\('spray'/);
+});
+
+test('Worker walk, carry, and Slingshot firing poses follow battle state', () => {
+  const worker = PAINTERLY_MANIFEST.ants.worker;
+  assert.equal(worker.poses[0].src, './img/w1-worker-ant.webp');
+  assert.equal(worker.poses[1].src, './img/w1-worker-walk-b.webp');
+  assert.equal(hasPainterlyCarry('worker'), true);
+  assert.equal(worker.carrySrc, './img/w1-worker-carry.webp');
+  assert.equal(hasPainterlyCarry('small'), false);
+  assert.match(rd('src/art.js'), /painterlyCarryReady/);
+  assert.match(rd('src/art.js'), /opt\.carrying && !painterlyCarryReady/);
+
+  const sling = PAINTERLY_MANIFEST.towers.slingshot;
+  assert.equal(poseCount(sling), 3);
+  assert.equal(sling.poses[0].src, './img/w1-slingshot.webp');
+  assert.equal(sling.poses[1].src, './img/w1-slingshot-pulled.webp');
+  assert.equal(sling.poses[2].src, './img/w1-slingshot-fired.webp');
+  assert.equal(towerPoseIndex(sling, null), 0);
+  assert.equal(towerPoseIndex(sling, { cd: 0.4, fireFx: 0 }), 1);
+  assert.equal(towerPoseIndex(sling, { cd: 0.2, fireFx: 0.12 }), 2);
+  assert.equal(towerPoseIndex(sling, { cd: 0, fireFx: 0 }), 0);
+  assert.equal(towerPoseIndex(sling, { cd: 0.4, fireFx: 0.1 }, { lowGraphics: true }), 0);
+  assert.equal(towerPoseIndex(sling, { cd: 0.4, fireFx: 0 }, { icon: true }), 0);
+  assert.match(rd('src/sprites.js'), /w1-slingshot-pulled\.webp/);
+  assert.match(rd('src/sprites.js'), /w1-worker-walk-b\.webp/);
+  assert.match(rd('src/sprites.js'), /w1-sound\.webp/);
 });
 
 test('Moosie and painterly loaders invalidate bake / sprite caches, and Low Graphics clears them', () => {

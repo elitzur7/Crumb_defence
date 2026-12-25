@@ -15732,7 +15732,13 @@ var PAINTERLY_MANIFEST = {
       facing: 1,
       shadow: { rx: 15, ry: 4.6, a: 0.22 },
       motion: "walk",
-      poses: null
+      poses: [
+        { src: "./img/w1-worker-ant.webp", anchor: { x: 0.4345, y: 0.9922 } },
+        { src: "./img/w1-worker-walk-b.webp", anchor: { x: 0.5197, y: 0.9878 } }
+      ],
+      carrySrc: "./img/w1-worker-carry.webp",
+      carryAnchor: { x: 0.4607, y: 0.9892 },
+      carryScale: 1.344
     },
     small: {
       id: "small",
@@ -15788,7 +15794,11 @@ var PAINTERLY_MANIFEST = {
       ownBase: !0,
       shadow: { rx: 18, ry: 5.6, a: 0.24 },
       motion: "tower",
-      poses: null
+      poses: [
+        { id: "idle", src: "./img/w1-slingshot.webp", anchor: { x: 0.4884, y: 0.994 } },
+        { id: "pulled", src: "./img/w1-slingshot-pulled.webp", anchor: { x: 0.4944, y: 0.9921 }, scale: 1.29 },
+        { id: "fired", src: "./img/w1-slingshot-fired.webp", anchor: { x: 0.4912, y: 0.9921 }, scale: 1.311 }
+      ]
     },
     spray: {
       id: "spray",
@@ -15819,6 +15829,20 @@ var PAINTERLY_MANIFEST = {
       motion: "tower",
       muzzle: { x: 0.858, y: 0.012 },
       poses: null
+    },
+    sound: {
+      id: "sound",
+      kind: "tower",
+      src: "./img/w1-sound.webp",
+      anchor: { x: 0.4947, y: 0.9935 },
+      scale: 1,
+      playH: 48,
+      bookH: 52,
+      facing: 1,
+      ownBase: !0,
+      shadow: { rx: 22, ry: 6, a: 0.24 },
+      motion: "tower",
+      poses: null
     }
   }
 };
@@ -15837,22 +15861,25 @@ function hasPainterlyTower(type) {
 function poseCount(entry) {
   return entry ? Array.isArray(entry.poses) && entry.poses.length ? entry.poses.length : 1 : 0;
 }
-function pickPoseIndex(entry, phase = 0) {
+function pickPoseIndex(entry, phase = 0, opt = {}) {
   let n = poseCount(entry);
-  if (n <= 1) return 0;
+  if (n <= 1 || opt.lowGraphics || opt.reduced) return 0;
   let p = (phase % 1 + 1) % 1;
   return Math.min(n - 1, Math.floor(p * n));
 }
-function poseSource(entry, phase = 0) {
-  return entry ? Array.isArray(entry.poses) && entry.poses.length ? entry.poses[pickPoseIndex(entry, phase)] : entry : null;
+function poseSource(entry, phase = 0, opt = {}) {
+  return entry ? Array.isArray(entry.poses) && entry.poses.length ? entry.poses[pickPoseIndex(entry, phase, opt)] : entry : null;
+}
+function towerPoseIndex(entry, tw = null, opt = {}) {
+  return !entry || !Array.isArray(entry.poses) || entry.poses.length < 2 || opt.icon || opt.lowGraphics || !tw || entry.id !== "slingshot" ? 0 : tw.fireFx > 0 ? Math.min(2, entry.poses.length - 1) : tw.cd > 0 ? 1 : 0;
 }
 function validateAtlasSize(w, h) {
   let W2 = w || 0, H2 = h || 0;
   return W2 <= 0 || H2 <= 0 ? { ok: !1, reason: "empty" } : W2 > 2048 || H2 > 2048 ? { ok: !1, reason: "over-max" } : { ok: !0, std: W2 <= 1024 && H2 <= 1024 };
 }
-function spriteDrawSize(entry, play = !1) {
+function spriteDrawSize(entry, play = !1, pose = null) {
   if (!entry) return { w: 0, h: 0 };
-  let h = (play ? entry.playH : entry.bookH) * (entry.scale || 1), src = poseSource(entry, 0) || entry, sw = src.frame && src.frame.w || entry.natW || 1, sh = src.frame && src.frame.h || entry.natH || 1, aspect = sw / Math.max(1, sh);
+  let src = pose || poseSource(entry, 0) || entry, h = (play ? entry.playH : entry.bookH) * (entry.scale || 1) * (src && src.scale || 1), sw = src.frame && src.frame.w || src.natW || entry.natW || 1, sh = src.frame && src.frame.h || src.natH || entry.natH || 1, aspect = sw / Math.max(1, sh);
   return { w: h * aspect, h };
 }
 function painterlyFxOrigin(type, x, y, aim = -0.6, play = !0) {
@@ -15866,7 +15893,7 @@ function painterlyFxOrigin(type, x, y, aim = -0.6, play = !0) {
 }
 var PAINTERLY_ICON_BOX = { w: 50, h: 52, padX: 5, padTop: 6, padBot: 5, feetY: 15 };
 function painterlyIconFit(entry, box = PAINTERLY_ICON_BOX) {
-  let src = poseSource(entry, 0) || entry || {}, sw = src.frame && src.frame.w || entry && entry.natW || 566, sh = src.frame && src.frame.h || entry && entry.natH || 750, aspect = sw / Math.max(1, sh), anchorX = entry && entry.anchor && entry.anchor.x || 0.5, anchorY = entry && entry.anchor && entry.anchor.y || 0.99, shadowRy = entry && entry.shadow && entry.shadow.ry || 5, topLimit = -box.h / 2 + box.padTop, botLimit = box.h / 2 - box.padBot, shadow2 = Math.max(2.5, shadowRy * 0.7), feetY = Math.min(box.feetY, botLimit - shadow2), maxH = Math.min(box.h - box.padTop - box.padBot, (feetY - topLimit) / Math.max(anchorY, 0.01)), maxW = box.w - box.padX * 2, h = maxH, w = h * aspect;
+  let src = poseSource(entry, 0) || entry || {}, sw = src.frame && src.frame.w || src.natW || entry && entry.natW || 566, sh = src.frame && src.frame.h || src.natH || entry && entry.natH || 750, aspect = sw / Math.max(1, sh), anchorX = entry && entry.anchor && entry.anchor.x || 0.5, anchorY = entry && entry.anchor && entry.anchor.y || 0.99, shadowRy = entry && entry.shadow && entry.shadow.ry || 5, topLimit = -box.h / 2 + box.padTop, botLimit = box.h / 2 - box.padBot, shadow2 = Math.max(2.5, shadowRy * 0.7), feetY = Math.min(box.feetY, botLimit - shadow2), maxH = Math.min(box.h - box.padTop - box.padBot, (feetY - topLimit) / Math.max(anchorY, 0.01)), maxW = box.w - box.padX * 2, h = maxH, w = h * aspect;
   w > maxW && (w = maxW, h = w / Math.max(aspect, 0.01));
   let top = feetY - h * anchorY, bottom = feetY + shadow2, dx = (anchorX - 0.5) * w;
   return { w, h, feetY, top, bottom, aspect, dx, box };
@@ -15923,23 +15950,31 @@ function emitReady(id) {
 function poseEntry(entry, poseIdx = 0) {
   return entry && Array.isArray(entry.poses) && entry.poses[poseIdx] ? entry.poses[poseIdx] : entry;
 }
+function carryPose(entry) {
+  return !entry || !entry.carrySrc ? null : (entry._carryPose || (entry._carryPose = {
+    src: entry.carrySrc,
+    anchor: entry.carryAnchor || entry.anchor,
+    scale: entry.carryScale || 1,
+    carry: !0
+  }), entry._carryPose);
+}
 function imageKey(entry, poseIdx = 0) {
-  let src = poseEntry(entry, poseIdx), frame2 = src && src.frame;
+  let src = poseIdx === "carry" ? carryPose(entry) : poseEntry(entry, poseIdx), frame2 = src && src.frame;
   return (src && (src.src || src.atlas) || entry.src || "") + "#" + poseIdx + (frame2 ? `:${frame2.x},${frame2.y},${frame2.w},${frame2.h}` : "");
 }
 function loadOne(entry, poseIdx = 0) {
   if (!entry || typeof Image > "u") return null;
   let key = imageKey(entry, poseIdx), rec = images.get(key);
   if (rec) return rec;
-  let src = poseEntry(entry, poseIdx) || entry, url = src.atlas || src.src || entry.src;
-  rec = { key, url, img: null, ready: !1, failed: !1, natW: 0, natH: 0, frame: src.frame || null }, images.set(key, rec);
+  let src = (poseIdx === "carry" ? carryPose(entry) : poseEntry(entry, poseIdx)) || entry, url = src.atlas || src.src || entry.src;
+  rec = { key, url, img: null, ready: !1, failed: !1, natW: 0, natH: 0, frame: src.frame || null, pose: src }, images.set(key, rec);
   let img = new Image();
   return rec.img = img, img.onload = () => {
     if (rec.natW = img.naturalWidth, rec.natH = img.naturalHeight, !!(src.atlas || entry.atlas) && !validateAtlasSize(rec.natW, rec.natH).ok) {
       rec.failed = !0, rec.ready = !1;
       return;
     }
-    rec.ready = !0, entry.natW = rec.frame ? rec.frame.w : rec.natW, entry.natH = rec.frame ? rec.frame.h : rec.natH, emitReady(entry.id);
+    rec.ready = !0, src.natW = rec.frame ? rec.frame.w : rec.natW, src.natH = rec.frame ? rec.frame.h : rec.natH, poseIdx === 0 && (entry.natW = src.natW, entry.natH = src.natH), emitReady(entry.id);
   }, img.onerror = () => {
     rec.failed = !0, rec.ready = !1, emitReady(entry.id);
   }, img.src = url, rec;
@@ -15950,6 +15985,7 @@ function preloadPainterly() {
     for (let entry of Object.values(PAINTERLY_MANIFEST.ants)) {
       let n = poseCount(entry);
       for (let i = 0; i < n; i++) loadOne(entry, i);
+      entry.carrySrc && loadOne(entry, "carry");
     }
     for (let entry of Object.values(PAINTERLY_MANIFEST.towers)) {
       let n = poseCount(entry);
@@ -15957,9 +15993,22 @@ function preloadPainterly() {
     }
   }
 }
-function painterlyRecord(kind, id, phase = 0) {
+function painterlyCarryReady(type) {
+  let entry = painterlyAnt(type);
+  if (!entry || !entry.carrySrc || typeof Image > "u") return !1;
+  preloadPainterly();
+  let rec = loadOne(entry, "carry");
+  return !!(rec && rec.ready);
+}
+function painterlyRecord(kind, id, phase = 0, opt = {}) {
   let entry = kind === "tower" ? painterlyTower(id) : painterlyAnt(id);
-  return entry ? (preloadPainterly(), loadOne(entry, pickPoseIndex(entry, phase))) : null;
+  if (!entry) return null;
+  if (preloadPainterly(), kind === "ant" && opt.carrying && entry.carrySrc) {
+    let carry = loadOne(entry, "carry");
+    if (carry && carry.ready) return carry;
+  }
+  let idx = kind === "tower" ? towerPoseIndex(entry, opt.tw, opt) : pickPoseIndex(entry, phase, opt);
+  return loadOne(entry, idx);
 }
 function painterlyReady(kind, id) {
   let entry = kind === "tower" ? painterlyTower(id) : painterlyAnt(id);
@@ -15980,21 +16029,21 @@ function drawContactShadow(ctx2, x, y, shadow2, lowGraphics2) {
 }
 function blitPainterly(ctx2, rec, entry, dw, dh) {
   if (!rec || !rec.ready || !rec.img) return !1;
-  let fr = rec.frame;
-  return ctx2.imageSmoothingEnabled = !0, ctx2.imageSmoothingQuality = "high", fr ? ctx2.drawImage(rec.img, fr.x, fr.y, fr.w, fr.h, -dw * entry.anchor.x, -dh * entry.anchor.y, dw, dh) : ctx2.drawImage(rec.img, -dw * entry.anchor.x, -dh * entry.anchor.y, dw, dh), !0;
+  let fr = rec.frame, anchor = rec.pose && rec.pose.anchor || entry.anchor || { x: 0.5, y: 0.99 };
+  return ctx2.imageSmoothingEnabled = !0, ctx2.imageSmoothingQuality = "high", fr ? ctx2.drawImage(rec.img, fr.x, fr.y, fr.w, fr.h, -dw * anchor.x, -dh * anchor.y, dw, dh) : ctx2.drawImage(rec.img, -dw * anchor.x, -dh * anchor.y, dw, dh), !0;
 }
 function drawPainterlyAnt(ctx2, type, phase = 0, opt = {}) {
   let entry = painterlyAnt(type);
   if (!entry) return !1;
-  let rec = painterlyRecord("ant", type, phase);
+  let rec = painterlyRecord("ant", type, phase, opt);
   if (!rec || !rec.ready) return !1;
-  let play = !!opt.play, size = spriteDrawSize(entry, play), motion = antMotion(entry, phase, { play, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced }), flying = !!(entry.flying || entry.motion === "fly");
+  let play = !!opt.play, pose = rec.pose || entry, size = spriteDrawSize(entry, play, pose), motion = antMotion(entry, phase, { play, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced }), flying = !!(entry.flying || entry.motion === "fly");
   return ctx2.save(), opt.grey && (ctx2.globalAlpha *= 0.55), opt.noShadow || drawContactShadow(ctx2, 0, flying ? play ? 14 : 18 : play ? 7.5 : 10, entry.shadow, !!opt.lowGraphics), ctx2.translate(0, motion.bob), ctx2.rotate(motion.tilt), ctx2.scale(motion.sx, motion.sy), blitPainterly(ctx2, rec, entry, size.w, size.h), ctx2.restore(), !0;
 }
 function drawPainterlyTowerIcon(ctx2, type, opt = {}) {
   let entry = painterlyTower(type);
   if (!entry) return !1;
-  let rec = painterlyRecord("tower", type, 0);
+  let rec = painterlyRecord("tower", type, 0, { icon: !0, lowGraphics: !!opt.lowGraphics });
   if (!rec || !rec.ready) return !1;
   let fit = painterlyIconFit(entry), shadow2 = entry.shadow ? {
     rx: Math.max(10, (entry.shadow.rx || 16) * fit.h / Math.max(entry.bookH || fit.h, 1)),
@@ -16006,9 +16055,9 @@ function drawPainterlyTowerIcon(ctx2, type, opt = {}) {
 function drawPainterlyTower(ctx2, type, t = 0, tw = null, opt = {}) {
   let entry = painterlyTower(type);
   if (!entry) return !1;
-  let rec = painterlyRecord("tower", type, 0);
+  let rec = painterlyRecord("tower", type, 0, { tw, lowGraphics: !!opt.lowGraphics, icon: !tw });
   if (!rec || !rec.ready) return !1;
-  let play = opt.play !== !1 && !!tw, size = spriteDrawSize(entry, play || !tw), motion = towerMotion(t, tw, { aim: opt.aim, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
+  let play = opt.play !== !1 && !!tw, pose = rec.pose || entry, size = spriteDrawSize(entry, play || !tw, pose), motion = towerMotion(t, tw, { aim: opt.aim, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
   return ctx2.save(), opt.noShadow || drawContactShadow(ctx2, 0, 11, entry.shadow, !!opt.lowGraphics), ctx2.translate(0, 11 + motion.bob), ctx2.rotate(motion.tilt), ctx2.scale(motion.face * motion.sx, motion.sy), ctx2.translate(0, -11), blitPainterly(ctx2, rec, entry, size.w, size.h), ctx2.restore(), !0;
 }
 
@@ -16254,7 +16303,7 @@ function plusShape(ctx2, x, y, s, fill, lw = 1.5) {
 }
 function drawAnt(ctx2, type, phase = 0, opt = {}) {
   if (hasPainterlyAnt(type) && drawPainterlyAnt(ctx2, type, phase, { ...opt, lowGraphics: MOTION.lowGraphics, reduced: MOTION.reduced })) {
-    opt.carrying && crumbIcon(ctx2, -10.5, opt.play ? -9 : -12.5, opt.play ? 1.05 : 1.4, !0);
+    opt.carrying && !painterlyCarryReady(type) && crumbIcon(ctx2, -10.5, opt.play ? -9 : -12.5, opt.play ? 1.05 : 1.4, !0);
     return;
   }
   let S2 = ANTS[type].size, LW = Math.min(3, Math.max(1.8, 2.2 * S2)) / S2, orig = type, black = orig === "black_small" || orig === "black_worker" || orig === "black_flyer";
@@ -16515,7 +16564,7 @@ function spriteCachePut(key, s) {
   return spriteCache.has(key) && (spriteBytes -= spriteEntryBytes(spriteCache.get(key)), spriteCache.delete(key)), spriteCache.set(key, s), spriteBytes += spriteEntryBytes(s), trimSpriteCache(), s;
 }
 function antSprite(type, frame2, carrying, dpr2, variant = "", opt = {}) {
-  let play = !!(opt && opt.play), hue = opt && opt.hue || 0, key = type + frame2 + (carrying ? "c" : "") + dpr2 + variant + (play ? "P" : "") + (hue ? "h" + hue : "") + (hasPainterlyAnt(type) && painterlyReady("ant", type) ? "W" : ""), s = spriteCache.get(key);
+  let play = !!(opt && opt.play), hue = opt && opt.hue || 0, key = type + frame2 + (carrying ? "c" : "") + dpr2 + variant + (play ? "P" : "") + (hue ? "h" + hue : "") + (hasPainterlyAnt(type) && painterlyReady("ant", type) ? "W" : "") + (MOTION.lowGraphics ? "L" : ""), s = spriteCache.get(key);
   if (s)
     return spriteCache.delete(key), spriteCache.set(key, s), s;
   let S2 = ANTS[type].size, painterly = hasPainterlyAnt(type) && painterlyReady("ant", type), w = Math.ceil((painterly ? 100 : 80) * S2), h = Math.ceil((painterly ? 100 : 84) * S2), cv = makeCanvas(Math.ceil(w * dpr2), Math.ceil(h * dpr2)), g = cv.getContext("2d");

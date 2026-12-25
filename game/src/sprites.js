@@ -8,8 +8,7 @@ export const ATLAS_MAX = 2048;
 export const WORLD1_THEME_INDEXES = [0, 1, 2, 3];
 export const PATH_GROUND_MIN = 1.6;
 
-// Remaining World 1 drop-in ids (no asset yet -> procedural fallback):
-//   towers: sound   (Moosie stays on its existing PNG path)
+// Moosie stays on its existing PNG path. Every World 1 tower now has a painterly idle sprite.
 export const PAINTERLY_MANIFEST = {
   version: 1,
   ants: {
@@ -24,7 +23,13 @@ export const PAINTERLY_MANIFEST = {
       facing: 1,
       shadow: { rx: 15, ry: 4.6, a: 0.22 },
       motion: 'walk',
-      poses: null,
+      poses: [
+        { src: './img/w1-worker-ant.webp', anchor: { x: 0.4345, y: 0.9922 } },
+        { src: './img/w1-worker-walk-b.webp', anchor: { x: 0.5197, y: 0.9878 } },
+      ],
+      carrySrc: './img/w1-worker-carry.webp',
+      carryAnchor: { x: 0.4607, y: 0.9892 },
+      carryScale: 1.344,
     },
     small: {
       id: 'small',
@@ -80,7 +85,11 @@ export const PAINTERLY_MANIFEST = {
       ownBase: true,
       shadow: { rx: 18, ry: 5.6, a: 0.24 },
       motion: 'tower',
-      poses: null,
+      poses: [
+        { id: 'idle', src: './img/w1-slingshot.webp', anchor: { x: 0.4884, y: 0.994 } },
+        { id: 'pulled', src: './img/w1-slingshot-pulled.webp', anchor: { x: 0.4944, y: 0.9921 }, scale: 1.29 },
+        { id: 'fired', src: './img/w1-slingshot-fired.webp', anchor: { x: 0.4912, y: 0.9921 }, scale: 1.311 },
+      ],
     },
     spray: {
       id: 'spray',
@@ -112,6 +121,20 @@ export const PAINTERLY_MANIFEST = {
       muzzle: { x: 0.858, y: 0.012 },
       poses: null,
     },
+    sound: {
+      id: 'sound',
+      kind: 'tower',
+      src: './img/w1-sound.webp',
+      anchor: { x: 0.4947, y: 0.9935 },
+      scale: 1,
+      playH: 48,
+      bookH: 52,
+      facing: 1,
+      ownBase: true,
+      shadow: { rx: 22, ry: 6, a: 0.24 },
+      motion: 'tower',
+      poses: null,
+    },
   },
 };
 
@@ -137,17 +160,33 @@ export function poseCount(entry) {
   return 1;
 }
 
-export function pickPoseIndex(entry, phase = 0) {
+export function pickPoseIndex(entry, phase = 0, opt = {}) {
   const n = poseCount(entry);
-  if (n <= 1) return 0;
+  if (n <= 1 || opt.lowGraphics || opt.reduced) return 0;
   const p = ((phase % 1) + 1) % 1;
   return Math.min(n - 1, Math.floor(p * n));
 }
 
-export function poseSource(entry, phase = 0) {
+export function poseSource(entry, phase = 0, opt = {}) {
   if (!entry) return null;
-  if (Array.isArray(entry.poses) && entry.poses.length) return entry.poses[pickPoseIndex(entry, phase)];
+  if (Array.isArray(entry.poses) && entry.poses.length) return entry.poses[pickPoseIndex(entry, phase, opt)];
   return entry;
+}
+
+export function hasPainterlyCarry(type) {
+  const entry = painterlyAnt(type);
+  return !!(entry && entry.carrySrc);
+}
+
+// Battle slingshot: pulled while winding up / reloading, fired during recoil, idle otherwise.
+// Cards, Shop, icons, and Low Graphics stay on the idle pose.
+export function towerPoseIndex(entry, tw = null, opt = {}) {
+  if (!entry || !Array.isArray(entry.poses) || entry.poses.length < 2) return 0;
+  if (opt.icon || opt.lowGraphics || !tw) return 0;
+  if (entry.id !== 'slingshot') return 0;
+  if (tw.fireFx > 0) return Math.min(2, entry.poses.length - 1);
+  if (tw.cd > 0) return 1;
+  return 0;
 }
 
 export function validateAtlasSize(w, h) {
@@ -157,12 +196,12 @@ export function validateAtlasSize(w, h) {
   return { ok: true, std: W <= ATLAS_STD && H <= ATLAS_STD };
 }
 
-export function spriteDrawSize(entry, play = false) {
+export function spriteDrawSize(entry, play = false, pose = null) {
   if (!entry) return { w: 0, h: 0 };
-  const h = (play ? entry.playH : entry.bookH) * (entry.scale || 1);
-  const src = poseSource(entry, 0) || entry;
-  const sw = (src.frame && src.frame.w) || entry.natW || 1;
-  const sh = (src.frame && src.frame.h) || entry.natH || 1;
+  const src = pose || poseSource(entry, 0) || entry;
+  const h = (play ? entry.playH : entry.bookH) * (entry.scale || 1) * ((src && src.scale) || 1);
+  const sw = (src.frame && src.frame.w) || src.natW || entry.natW || 1;
+  const sh = (src.frame && src.frame.h) || src.natH || entry.natH || 1;
   const aspect = sw / Math.max(1, sh);
   return { w: h * aspect, h };
 }
@@ -185,8 +224,8 @@ export const PAINTERLY_ICON_BOX = { w: 50, h: 52, padX: 5, padTop: 6, padBot: 5,
 
 export function painterlyIconFit(entry, box = PAINTERLY_ICON_BOX) {
   const src = poseSource(entry, 0) || entry || {};
-  const sw = (src.frame && src.frame.w) || (entry && entry.natW) || 566;
-  const sh = (src.frame && src.frame.h) || (entry && entry.natH) || 750;
+  const sw = (src.frame && src.frame.w) || src.natW || (entry && entry.natW) || 566;
+  const sh = (src.frame && src.frame.h) || src.natH || (entry && entry.natH) || 750;
   const aspect = sw / Math.max(1, sh);
   const anchorX = (entry && entry.anchor && entry.anchor.x) || 0.5;
   const anchorY = (entry && entry.anchor && entry.anchor.y) || 0.99;
@@ -319,8 +358,21 @@ function poseEntry(entry, poseIdx = 0) {
   return entry;
 }
 
+function carryPose(entry) {
+  if (!entry || !entry.carrySrc) return null;
+  if (!entry._carryPose) {
+    entry._carryPose = {
+      src: entry.carrySrc,
+      anchor: entry.carryAnchor || entry.anchor,
+      scale: entry.carryScale || 1,
+      carry: true,
+    };
+  }
+  return entry._carryPose;
+}
+
 function imageKey(entry, poseIdx = 0) {
-  const src = poseEntry(entry, poseIdx);
+  const src = poseIdx === 'carry' ? carryPose(entry) : poseEntry(entry, poseIdx);
   const frame = src && src.frame;
   return (src && (src.src || src.atlas) || entry.src || '') + '#' + poseIdx + (frame ? `:${frame.x},${frame.y},${frame.w},${frame.h}` : '');
 }
@@ -330,9 +382,9 @@ function loadOne(entry, poseIdx = 0) {
   const key = imageKey(entry, poseIdx);
   let rec = images.get(key);
   if (rec) return rec;
-  const src = poseEntry(entry, poseIdx) || entry;
+  const src = (poseIdx === 'carry' ? carryPose(entry) : poseEntry(entry, poseIdx)) || entry;
   const url = src.atlas || src.src || entry.src;
-  rec = { key, url, img: null, ready: false, failed: false, natW: 0, natH: 0, frame: src.frame || null };
+  rec = { key, url, img: null, ready: false, failed: false, natW: 0, natH: 0, frame: src.frame || null, pose: src };
   images.set(key, rec);
   const img = new Image();
   rec.img = img;
@@ -344,8 +396,12 @@ function loadOne(entry, poseIdx = 0) {
       if (!chk.ok) { rec.failed = true; rec.ready = false; return; }
     }
     rec.ready = true;
-    entry.natW = rec.frame ? rec.frame.w : rec.natW;
-    entry.natH = rec.frame ? rec.frame.h : rec.natH;
+    src.natW = rec.frame ? rec.frame.w : rec.natW;
+    src.natH = rec.frame ? rec.frame.h : rec.natH;
+    if (poseIdx === 0) {
+      entry.natW = src.natW;
+      entry.natH = src.natH;
+    }
     emitReady(entry.id);
   };
   img.onerror = () => { rec.failed = true; rec.ready = false; emitReady(entry.id); };
@@ -359,6 +415,7 @@ export function preloadPainterly() {
   for (const entry of Object.values(PAINTERLY_MANIFEST.ants)) {
     const n = poseCount(entry);
     for (let i = 0; i < n; i++) loadOne(entry, i);
+    if (entry.carrySrc) loadOne(entry, 'carry');
   }
   for (const entry of Object.values(PAINTERLY_MANIFEST.towers)) {
     const n = poseCount(entry);
@@ -366,11 +423,24 @@ export function preloadPainterly() {
   }
 }
 
-export function painterlyRecord(kind, id, phase = 0) {
+export function painterlyCarryReady(type) {
+  const entry = painterlyAnt(type);
+  if (!entry || !entry.carrySrc || typeof Image === 'undefined') return false;
+  preloadPainterly();
+  const rec = loadOne(entry, 'carry');
+  return !!(rec && rec.ready);
+}
+
+export function painterlyRecord(kind, id, phase = 0, opt = {}) {
   const entry = kind === 'tower' ? painterlyTower(id) : painterlyAnt(id);
   if (!entry) return null;
   preloadPainterly();
-  return loadOne(entry, pickPoseIndex(entry, phase));
+  if (kind === 'ant' && opt.carrying && entry.carrySrc) {
+    const carry = loadOne(entry, 'carry');
+    if (carry && carry.ready) return carry;
+  }
+  const idx = kind === 'tower' ? towerPoseIndex(entry, opt.tw, opt) : pickPoseIndex(entry, phase, opt);
+  return loadOne(entry, idx);
 }
 
 export function painterlyReady(kind, id) {
@@ -407,20 +477,22 @@ export function drawContactShadow(ctx, x, y, shadow, lowGraphics) {
 export function blitPainterly(ctx, rec, entry, dw, dh) {
   if (!rec || !rec.ready || !rec.img) return false;
   const fr = rec.frame;
+  const anchor = (rec.pose && rec.pose.anchor) || entry.anchor || { x: 0.5, y: 0.99 };
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  if (fr) ctx.drawImage(rec.img, fr.x, fr.y, fr.w, fr.h, -dw * entry.anchor.x, -dh * entry.anchor.y, dw, dh);
-  else ctx.drawImage(rec.img, -dw * entry.anchor.x, -dh * entry.anchor.y, dw, dh);
+  if (fr) ctx.drawImage(rec.img, fr.x, fr.y, fr.w, fr.h, -dw * anchor.x, -dh * anchor.y, dw, dh);
+  else ctx.drawImage(rec.img, -dw * anchor.x, -dh * anchor.y, dw, dh);
   return true;
 }
 
 export function drawPainterlyAnt(ctx, type, phase = 0, opt = {}) {
   const entry = painterlyAnt(type);
   if (!entry) return false;
-  const rec = painterlyRecord('ant', type, phase);
+  const rec = painterlyRecord('ant', type, phase, opt);
   if (!rec || !rec.ready) return false;
   const play = !!opt.play;
-  const size = spriteDrawSize(entry, play);
+  const pose = rec.pose || entry;
+  const size = spriteDrawSize(entry, play, pose);
   const motion = antMotion(entry, phase, { play, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
   const flying = !!(entry.flying || entry.motion === 'fly');
   ctx.save();
@@ -437,7 +509,7 @@ export function drawPainterlyAnt(ctx, type, phase = 0, opt = {}) {
 export function drawPainterlyTowerIcon(ctx, type, opt = {}) {
   const entry = painterlyTower(type);
   if (!entry) return false;
-  const rec = painterlyRecord('tower', type, 0);
+  const rec = painterlyRecord('tower', type, 0, { icon: true, lowGraphics: !!opt.lowGraphics });
   if (!rec || !rec.ready) return false;
   const fit = painterlyIconFit(entry);
   const shadow = entry.shadow ? {
@@ -456,10 +528,11 @@ export function drawPainterlyTowerIcon(ctx, type, opt = {}) {
 export function drawPainterlyTower(ctx, type, t = 0, tw = null, opt = {}) {
   const entry = painterlyTower(type);
   if (!entry) return false;
-  const rec = painterlyRecord('tower', type, 0);
+  const rec = painterlyRecord('tower', type, 0, { tw, lowGraphics: !!opt.lowGraphics, icon: !tw });
   if (!rec || !rec.ready) return false;
   const play = opt.play !== false && !!tw;
-  const size = spriteDrawSize(entry, play || !tw);
+  const pose = rec.pose || entry;
+  const size = spriteDrawSize(entry, play || !tw, pose);
   const motion = towerMotion(t, tw, { aim: opt.aim, lowGraphics: !!opt.lowGraphics, reduced: !!opt.reduced });
   ctx.save();
   if (!opt.noShadow) drawContactShadow(ctx, 0, 11, entry.shadow, !!opt.lowGraphics);
