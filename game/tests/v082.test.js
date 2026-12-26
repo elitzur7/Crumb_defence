@@ -82,8 +82,8 @@ test('PP7: the ten W6 levels carry the plan hp multipliers and 1 s spawn interva
   const L = C.LEVELS.slice(50, 60); assert.deepEqual(L.map((x) => x.hpMul), W6_HP); assert.ok(L.every((x) => x.interval === 1 || x.interval === undefined || x.interval === 1.0));
   assert.equal(L[4].hpMul, 4.84); assert.equal(L[8].hpMul, 4.12); // L59 is the F11 mirrored value (was 4.05 on the unmirrored grid)
 });
-test('PP6: ten W6 maps, theme 9, route counts 1,1,1,1,2,1,2,1,2,1, # counts and buildable tiles within the source maps', () => {
-  const routes = [1, 1, 1, 1, 2, 1, 2, 1, 2, 1], hash = [31, 45, 27, 47, 22, 26, 29, 40, 27, 28], dots = [85, 71, 88, 69, 93, 90, 87, 76, 88, 87];
+test('PP6: ten W6 maps, theme 9, route counts 1,9,2,1,2,1,2,1,3,1, # counts and buildable tiles within the source maps', () => {
+  const routes = [1, 9, 2, 1, 2, 1, 2, 1, 3, 1], hash = [30, 69, 28, 43, 27, 26, 29, 35, 41, 28], dots = [88, 49, 90, 75, 90, 92, 89, 83, 75, 90];
   const ids = new Set();
   for (let k = 0; k < 10; k++) {
     const L = C.LEVELS[50 + k]; ids.add(L.map); const m = TUNING.maps[L.map]; assert.equal(m.theme, 9, L.map);
