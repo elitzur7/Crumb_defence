@@ -196,10 +196,13 @@ const ALW = 2.4; // ant outline width (v0.3: thinner = softer)
 export const PLAY_ANT_SCALE = 0.72; // v0.8.5 ANT4: play-field draw scale only. Book, prep and result stay full size.
 let _play = null;
 let _wp = false; // Plan v3 Phase A: painterly surface on the Worker only (orig === 'worker')
-let _workerGrain = null, _workerGrainTried = false;
+let _workerGrain = null, _workerGrainTried = false, _grainPatCtx = null, _grainPat = null;
 export function workerGrainCanvas() { return bakeWorkerGrain(); }
 function workerInk(col) {
   return col ? mixHex(shade(col, -0.42), '#6a3424', 0.48) : '#6a3a2c';
+}
+function workerPlayEdge(col) {
+  return mixHex(shade(col, -0.16), '#e0a060', 0.34);
 }
 function bakeWorkerGrain() {
   if (_workerGrainTried) return _workerGrain;
@@ -218,51 +221,68 @@ function bakeWorkerGrain() {
   } catch (e) { _workerGrain = null; }
   return _workerGrain;
 }
+function workerGrainPattern(ctx) {
+  const grain = bakeWorkerGrain();
+  if (!grain) return null;
+  if (_grainPatCtx !== ctx || !_grainPat) { _grainPatCtx = ctx; _grainPat = ctx.createPattern(grain, 'repeat'); }
+  return _grainPat;
+}
+function workerSoftHighlight(ctx, x, y, rx, ry, gloss) {
+  const hx = x - rx * 0.28, hy = y - ry * 0.4, rad = Math.max(rx, ry) * 0.62;
+  const g = ctx.createRadialGradient(hx, hy, 0.15, hx + rx * 0.04, hy + ry * 0.06, rad);
+  g.addColorStop(0, `rgba(255,246,226,${0.7 * gloss})`);
+  g.addColorStop(0.38, `rgba(255,214,158,${0.32 * gloss})`);
+  g.addColorStop(1, 'rgba(255,196,130,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(hx, hy, rx * 0.52, ry * 0.36, -0.42, 0, Math.PI * 2); ctx.fill();
+}
 function workerPlayEye(ctx, x, y, rx, ry) {
   ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fillStyle = '#fff8ee'; ctx.fill();
   ctx.beginPath(); ctx.ellipse(x + rx * 0.12, y + ry * 0.08, rx * 0.55, ry * 0.55, 0, 0, 7); ctx.fillStyle = '#2a1814'; ctx.fill();
-  ctx.beginPath(); ctx.arc(x - rx * 0.22, y - ry * 0.28, Math.max(0.55, rx * 0.18), 0, 7); ctx.fillStyle = '#fffaf2'; ctx.fill();
+  const hg = ctx.createRadialGradient(x - rx * 0.22, y - ry * 0.28, 0.1, x - rx * 0.18, y - ry * 0.22, Math.max(0.7, rx * 0.28));
+  hg.addColorStop(0, 'rgba(255,250,240,0.95)'); hg.addColorStop(1, 'rgba(255,230,190,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x - rx * 0.2, y - ry * 0.24, Math.max(0.7, rx * 0.26), 0, 7); ctx.fill();
   ctx.beginPath(); ctx.arc(x + rx * 0.2, y + ry * 0.22, Math.max(0.4, rx * 0.1), 0, 7); ctx.fillStyle = 'rgba(255,220,170,0.7)'; ctx.fill();
 }
 function workerPaintBlob(ctx, x, y, rx, ry, col, lw = ALW, gloss = 1) {
   const play = !!_play, low = !!MOTION.lowGraphics, m = Math.min(rx, ry);
-  const warm = mixHex(col, '#ffd7a0', 0.16), lit = mixHex(warm, '#fff4d8', 0.38), deep = shade(mixHex(col, '#c45428', 0.22), -0.2);
-  const g = ctx.createRadialGradient(x - rx * 0.38, y - ry * 0.48, Math.max(0.45, m * 0.08), x + rx * 0.06, y + ry * 0.1, Math.max(rx, ry) * 1.16);
-  g.addColorStop(0, lit); g.addColorStop(0.36, warm); g.addColorStop(0.7, col); g.addColorStop(1, deep);
+  const apricot = mixHex(col, '#ffc48a', play ? 0.36 : 0.28);
+  const lit = mixHex(apricot, '#fff1d2', play ? 0.46 : 0.4);
+  const terra = shade(mixHex(col, '#c44a22', play ? 0.4 : 0.32), -0.1);
+  const deep = shade(mixHex(col, '#8a3218', 0.26), -0.2);
+  const g = ctx.createRadialGradient(x - rx * 0.4, y - ry * 0.5, Math.max(0.4, m * 0.06), x + rx * 0.1, y + ry * 0.16, Math.max(rx, ry) * 1.2);
+  g.addColorStop(0, lit); g.addColorStop(0.28, apricot); g.addColorStop(0.58, mixHex(col, '#f0a050', 0.12)); g.addColorStop(0.82, terra); g.addColorStop(1, deep);
   ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
   ctx.save();
   ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
   if (!low) {
-    const sh = ctx.createRadialGradient(x + rx * 0.38, y + ry * 0.42, m * 0.08, x + rx * 0.12, y + ry * 0.18, Math.max(rx, ry) * 1.12);
-    sh.addColorStop(0, 'rgba(148,68,34,0.26)'); sh.addColorStop(0.55, 'rgba(148,68,34,0.08)'); sh.addColorStop(1, 'rgba(148,68,34,0)');
+    const sh = ctx.createRadialGradient(x + rx * 0.4, y + ry * 0.44, m * 0.06, x + rx * 0.1, y + ry * 0.16, Math.max(rx, ry) * 1.14);
+    sh.addColorStop(0, 'rgba(168,72,32,0.34)'); sh.addColorStop(0.5, 'rgba(168,72,32,0.12)'); sh.addColorStop(1, 'rgba(168,72,32,0)');
     ctx.fillStyle = sh; ctx.fillRect(x - rx - 1, y - ry - 1, rx * 2 + 2, ry * 2 + 2);
-    ctx.beginPath(); ctx.ellipse(x - rx * 0.08, y + ry * 0.52, rx * 0.72, ry * 0.28, 0.1, 0, Math.PI * 2);
-    ctx.fillStyle = mixHex(col, '#ffcc88', 0.35); ctx.globalAlpha = 0.22; ctx.fill(); ctx.globalAlpha = 1;
+    const bounce = ctx.createRadialGradient(x - rx * 0.05, y + ry * 0.55, 0.2, x, y + ry * 0.42, Math.max(rx, ry) * 0.7);
+    bounce.addColorStop(0, 'rgba(255,196,120,0.34)'); bounce.addColorStop(1, 'rgba(255,196,120,0)');
+    ctx.fillStyle = bounce; ctx.fillRect(x - rx - 1, y - ry - 1, rx * 2 + 2, ry * 2 + 2);
   }
-  if (gloss > 0 && m >= 2.4) {
-    ctx.beginPath(); ctx.ellipse(x - rx * 0.3, y - ry * 0.42, Math.max(1.1, rx * 0.34), Math.max(0.7, ry * 0.18), -0.48, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff6e4'; ctx.globalAlpha = (low ? 0.42 : 0.58) * gloss; ctx.fill();
-    if (!low && m >= 4) { ctx.beginPath(); ctx.arc(x - rx * 0.52, y - ry * 0.16, Math.max(0.7, m * 0.07), 0, Math.PI * 2); ctx.globalAlpha = 0.8 * gloss; ctx.fillStyle = '#fffaf0'; ctx.fill(); }
-    ctx.globalAlpha = 1;
-  }
+  if (gloss > 0 && m >= 2.2) workerSoftHighlight(ctx, x, y, rx, ry, (low ? 0.72 : 1) * gloss);
   if (!low) {
-    const grain = bakeWorkerGrain();
-    if (grain) {
-      ctx.globalAlpha = play ? 0.13 : 0.18; ctx.globalCompositeOperation = 'multiply';
-      ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.fillRect(x - rx - 1, y - ry - 1, rx * 2 + 2, ry * 2 + 2);
+    const pat = workerGrainPattern(ctx);
+    if (pat) {
+      ctx.globalAlpha = play ? 0.16 : 0.18; ctx.globalCompositeOperation = 'multiply';
+      ctx.fillStyle = pat; ctx.fillRect(x - rx - 1, y - ry - 1, rx * 2 + 2, ry * 2 + 2);
     }
   }
   ctx.restore();
   if (!low) {
-    ctx.beginPath(); ctx.ellipse(x, y, rx * 0.84, ry * 0.84, 0, Math.PI * 0.1, Math.PI * 0.58);
-    ctx.lineWidth = Math.max(1, m * 0.13); ctx.lineCap = 'round'; ctx.strokeStyle = mixHex(col, '#fff1c4', 0.5); ctx.globalAlpha = 0.48; ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.beginPath(); ctx.ellipse(x, y, rx * 0.9, ry * 0.9, 0, Math.PI * 1.08, Math.PI * 1.52);
-    ctx.lineWidth = Math.max(0.9, m * 0.1); ctx.strokeStyle = 'rgba(255,244,220,0.55)'; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, y, rx * 0.86, ry * 0.86, 0, Math.PI * 0.08, Math.PI * 0.6);
+    ctx.lineWidth = Math.max(1.05, m * 0.15); ctx.lineCap = 'round'; ctx.strokeStyle = mixHex(col, '#ffe2a8', 0.58); ctx.globalAlpha = play ? 0.42 : 0.5; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.ellipse(x, y, rx * 0.92, ry * 0.92, 0, Math.PI * 1.06, Math.PI * 1.54);
+    ctx.lineWidth = Math.max(0.9, m * 0.11); ctx.strokeStyle = 'rgba(255,232,196,0.5)'; ctx.stroke();
   }
-  const outline = play ? workerInk(col) : mixHex(INK, '#7a4030', 0.42);
   ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  ctx.lineWidth = play ? Math.max(1.05, (lw || 1.15) * 0.62) : (lw || ALW);
-  ctx.strokeStyle = outline; ctx.globalAlpha = play ? 0.78 : 0.94; ctx.stroke(); ctx.globalAlpha = 1;
+  if (play) {
+    ctx.lineWidth = 1; ctx.strokeStyle = workerPlayEdge(col); ctx.globalAlpha = 0.24; ctx.stroke(); ctx.globalAlpha = 1;
+  } else {
+    ctx.lineWidth = lw || ALW; ctx.strokeStyle = mixHex(INK, '#7a4030', 0.42); ctx.globalAlpha = 0.94; ctx.stroke(); ctx.globalAlpha = 1;
+  }
 }
 function playSegment(ctx, x, y, rx, ry, col) {
   // v0.8.5 ANT5b: radial volume. Highlight up-left, terminator on the far side. No ink.
@@ -298,7 +318,7 @@ function glossyEye(ctx, x, y, rx, ry, blink, mood = '', side = 1) {
   if (mood === 'cheer') { ctx.beginPath(); ctx.moveTo(x - rx, y + ry * 0.25); ctx.quadraticCurveTo(x, y - ry * 0.95, x + rx, y + ry * 0.25); ctx.lineWidth = 2.3; ctx.strokeStyle = INK; ctx.stroke(); return; }
   if (blink) {
     ctx.beginPath(); ctx.moveTo(x - rx, y + 0.5); ctx.quadraticCurveTo(x, y + ry * 0.9, x + rx, y + 0.5);
-    ctx.lineWidth = 1.9; ctx.strokeStyle = _wp ? workerInk(null) : INK; ctx.stroke(); return;
+    ctx.lineWidth = 1.9; ctx.strokeStyle = _wp && !_play ? workerInk(null) : INK; ctx.stroke(); return;
   }
   ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7);
   const g = ctx.createLinearGradient(0, y - ry, 0, y + ry);
@@ -377,7 +397,7 @@ export function drawAnt(ctx, type, phase = 0, opt = {}) {
     const ss = ctx.strokeStyle;
     if (ss !== INK && ss !== '#523c4b') { _stroke.call(ctx); return; }
     const lw = ctx.lineWidth, al = ctx.globalAlpha;
-    ctx.strokeStyle = black ? BLACK_RIM : (_wp ? workerInk(col) : shade(col, -0.22)); ctx.globalAlpha = black ? al * 0.9 : (_wp ? al * 0.72 : al * 0.5); ctx.lineWidth = black ? 1.4 : (_wp ? 1.15 : 1); _stroke.call(ctx);
+    ctx.strokeStyle = black ? BLACK_RIM : (_wp ? workerPlayEdge(col) : shade(col, -0.22)); ctx.globalAlpha = black ? al * 0.9 : al * 0.5; ctx.lineWidth = black ? 1.4 : 1; _stroke.call(ctx);
     ctx.strokeStyle = ss; ctx.globalAlpha = al; ctx.lineWidth = lw;
   };
   const endAnt = () => { ctx.stroke = _stroke; _play = null; _rim = null; _wp = false; ctx.restore(); };
@@ -507,7 +527,7 @@ export function drawAnt(ctx, type, phase = 0, opt = {}) {
       const tx0 = hx - 4.5 + k * 10 + bob * (k ? 1 : -0.6), ty0 = hy - hr - 4.5 + k * 0.5 - Math.abs(bob) * 0.5;
       const tx = bx0 + (tx0 - bx0) * 1.2, ty = by0 + (ty0 - by0) * 1.2; // v0.8.1 F11: 20% longer, thinner (x0.7) with a 2 px tip bead - reads as an antenna, not a teddy ear
       ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.quadraticCurveTo(bx0 + (k ? 3 : -2), ty + 3, tx, ty);
-      if (_play) { ctx.lineWidth = 1.5; ctx.strokeStyle = _wp ? workerInk(col) : legCol; ctx.stroke(); if (_wp) workerPaintBlob(ctx, tx, ty, 1.8, 1.8, shade(col, 0.25), 1.1, 0.4); else blob(ctx, tx, ty, 1.8, 1.8, shade(col, 0.25), 0, 0, { gloss: 0.4 }); }
+      if (_play) { ctx.lineWidth = 1.5; ctx.strokeStyle = legCol; ctx.stroke(); if (_wp) workerPaintBlob(ctx, tx, ty, 1.8, 1.8, shade(col, 0.25), 1.1, 0.4); else blob(ctx, tx, ty, 1.8, 1.8, shade(col, 0.25), 0, 0, { gloss: 0.4 }); }
       else { ctx.lineWidth = 3.2; ctx.strokeStyle = _wp ? workerInk(col) : INK; ctx.stroke(); ctx.lineWidth = 1.5; ctx.strokeStyle = legCol; ctx.stroke(); if (_wp) workerPaintBlob(ctx, tx, ty, 2, 2, shade(col, 0.25), 1.5, 0.6); else blob(ctx, tx, ty, 2, 2, shade(col, 0.25), 1.5, 0, { gloss: 0.6 }); }
     }
   }
@@ -565,20 +585,25 @@ export function drawAnt(ctx, type, phase = 0, opt = {}) {
   const top = hy - hr;
   if (type === 'worker') {
     ctx.beginPath(); ctx.ellipse(hx, hy - 3.6, hr * 0.98, hr * 0.78, 0, Math.PI, 0); ctx.closePath();
-    const g = ctx.createLinearGradient(0, top - 1, 0, hy - 3);
-    if (_wp) { g.addColorStop(0, '#fff6c0'); g.addColorStop(0.45, '#ffe27a'); g.addColorStop(1, '#e8ae32'); }
+    const g = _wp
+      ? ctx.createRadialGradient(hx - 4.2, top + 2.2, 0.6, hx, hy - 4.2, hr * 1.15)
+      : ctx.createLinearGradient(0, top - 1, 0, hy - 3);
+    if (_wp) { g.addColorStop(0, '#fff8d4'); g.addColorStop(0.38, '#ffe08a'); g.addColorStop(0.72, '#f0b83a'); g.addColorStop(1, '#d49228'); }
     else { g.addColorStop(0, '#fff3a3'); g.addColorStop(1, '#f6c33a'); }
-    ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = _wp ? workerInk('#f6c33a') : INK; ctx.stroke();
+    ctx.fillStyle = g; ctx.fill();
+    if (_wp && !_play) { ctx.save(); ctx.beginPath(); ctx.ellipse(hx, hy - 3.6, hr * 0.98, hr * 0.78, 0, Math.PI, 0); ctx.closePath(); ctx.clip(); workerSoftHighlight(ctx, hx, hy - 5.2, hr * 0.7, hr * 0.42, 0.7); ctx.restore(); }
+    else if (_wp && _play && !MOTION.lowGraphics) { ctx.save(); ctx.beginPath(); ctx.ellipse(hx, hy - 3.6, hr * 0.98, hr * 0.78, 0, Math.PI, 0); ctx.closePath(); ctx.clip(); workerSoftHighlight(ctx, hx, hy - 5.4, hr * 0.62, hr * 0.36, 0.62); ctx.restore(); }
+    ctx.lineWidth = 2.5; ctx.strokeStyle = _wp && !_play ? mixHex(INK, '#7a4030', 0.42) : INK; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(hx - 1, top + 0.5); ctx.quadraticCurveTo(hx, hy - 7, hx - 0.5, hy - 3.8); ctx.lineWidth = 2.2; ctx.strokeStyle = '#e2a521'; ctx.stroke();
     rr(ctx, hx - hr - 1.5, hy - 5.2, hr * 2 + 5, 3.6, 1.8);
-    if (_wp) { const bg = ctx.createLinearGradient(0, hy - 5.2, 0, hy - 1.6); bg.addColorStop(0, '#ffe58a'); bg.addColorStop(1, '#e0a82c'); ctx.fillStyle = bg; }
+    if (_wp) { const bg = ctx.createLinearGradient(0, hy - 5.2, 0, hy - 1.6); bg.addColorStop(0, '#ffe9a0'); bg.addColorStop(0.55, '#f0bc42'); bg.addColorStop(1, '#d49828'); ctx.fillStyle = bg; }
     else ctx.fillStyle = '#f6c33a';
-    ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = _wp ? workerInk('#f6c33a') : INK; ctx.stroke();
+    ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = _wp && !_play ? mixHex(INK, '#7a4030', 0.42) : INK; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(hx - 4, top + 3.5, 2.5, 1.3, -0.5, 0, 7); ctx.fillStyle = _wp ? 'rgba(255,248,230,0.78)' : 'rgba(255,255,255,0.7)'; ctx.fill();
     if (_wp && !MOTION.lowGraphics) {
       ctx.save(); ctx.beginPath(); ctx.ellipse(hx, hy - 3.6, hr * 0.98, hr * 0.78, 0, Math.PI, 0); ctx.closePath(); ctx.clip();
-      const grain = bakeWorkerGrain();
-      if (grain) { ctx.globalAlpha = 0.12; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.fillRect(hx - hr - 2, top - 2, hr * 2 + 4, hr); }
+      const pat = workerGrainPattern(ctx);
+      if (pat) { ctx.globalAlpha = _play ? 0.14 : 0.12; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = pat; ctx.fillRect(hx - hr - 2, top - 2, hr * 2 + 4, hr); }
       ctx.restore();
     }
   } else if (type === 'small') { // propeller beanie

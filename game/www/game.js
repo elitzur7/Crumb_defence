@@ -15897,9 +15897,12 @@ function mapNode(ctx2, x, y, i, st, t = 0) {
 function starShape(ctx2, x, y, r, fill, lw = 2) {
   candyStar(ctx2, x, y, r, fill, lw);
 }
-var ANT_COL = { small: "#f8b05b", worker: "#f58f36", big: "#de6f2a", gasmask: "#f58f36", armored: "#e98031", flyer: "#f9a655", queen: "#fa7171", queen2: "#b17cfa", sprinter: "#f58f36", heavy: "#be5022", greasy: "#f3972e", mama: "#de6b36", queen3: "#eeaa46", nurse: "#f79872", queen4: "#f990ab", glazed: "#f6c271", queen5: "#ed5a89", drone: "#ed9f2b", queen6: "#ce7625", shieldbearer: "#7b52dc", queen7: "#d046df", sugarcube: "#efe6ff", queen8: "#7ec8e8", dropcarrier: "#f0c36a", crate: "#e0a060", black_small: "#3a3544", black_worker: "#2a2632", black_flyer: "#322e3c" }, BLACK_RIM = "#f4efe4", ALW = 2.4, PLAY_ANT_SCALE = 0.72, _play = null, _wp = !1, _workerGrain = null, _workerGrainTried = !1;
+var ANT_COL = { small: "#f8b05b", worker: "#f58f36", big: "#de6f2a", gasmask: "#f58f36", armored: "#e98031", flyer: "#f9a655", queen: "#fa7171", queen2: "#b17cfa", sprinter: "#f58f36", heavy: "#be5022", greasy: "#f3972e", mama: "#de6b36", queen3: "#eeaa46", nurse: "#f79872", queen4: "#f990ab", glazed: "#f6c271", queen5: "#ed5a89", drone: "#ed9f2b", queen6: "#ce7625", shieldbearer: "#7b52dc", queen7: "#d046df", sugarcube: "#efe6ff", queen8: "#7ec8e8", dropcarrier: "#f0c36a", crate: "#e0a060", black_small: "#3a3544", black_worker: "#2a2632", black_flyer: "#322e3c" }, BLACK_RIM = "#f4efe4", ALW = 2.4, PLAY_ANT_SCALE = 0.72, _play = null, _wp = !1, _workerGrain = null, _workerGrainTried = !1, _grainPatCtx = null, _grainPat = null;
 function workerInk(col) {
   return col ? mixHex(shade(col, -0.42), "#6a3424", 0.48) : "#6a3a2c";
+}
+function workerPlayEdge(col) {
+  return mixHex(shade(col, -0.16), "#e0a060", 0.34);
 }
 function bakeWorkerGrain() {
   if (_workerGrainTried) return _workerGrain;
@@ -15918,22 +15921,32 @@ function bakeWorkerGrain() {
   }
   return _workerGrain;
 }
+function workerGrainPattern(ctx2) {
+  let grain = bakeWorkerGrain();
+  return grain ? ((_grainPatCtx !== ctx2 || !_grainPat) && (_grainPatCtx = ctx2, _grainPat = ctx2.createPattern(grain, "repeat")), _grainPat) : null;
+}
+function workerSoftHighlight(ctx2, x, y, rx, ry, gloss) {
+  let hx2 = x - rx * 0.28, hy = y - ry * 0.4, rad = Math.max(rx, ry) * 0.62, g = ctx2.createRadialGradient(hx2, hy, 0.15, hx2 + rx * 0.04, hy + ry * 0.06, rad);
+  g.addColorStop(0, `rgba(255,246,226,${0.7 * gloss})`), g.addColorStop(0.38, `rgba(255,214,158,${0.32 * gloss})`), g.addColorStop(1, "rgba(255,196,130,0)"), ctx2.fillStyle = g, ctx2.beginPath(), ctx2.ellipse(hx2, hy, rx * 0.52, ry * 0.36, -0.42, 0, Math.PI * 2), ctx2.fill();
+}
 function workerPlayEye(ctx2, x, y, rx, ry) {
-  ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, 7), ctx2.fillStyle = "#fff8ee", ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(x + rx * 0.12, y + ry * 0.08, rx * 0.55, ry * 0.55, 0, 0, 7), ctx2.fillStyle = "#2a1814", ctx2.fill(), ctx2.beginPath(), ctx2.arc(x - rx * 0.22, y - ry * 0.28, Math.max(0.55, rx * 0.18), 0, 7), ctx2.fillStyle = "#fffaf2", ctx2.fill(), ctx2.beginPath(), ctx2.arc(x + rx * 0.2, y + ry * 0.22, Math.max(0.4, rx * 0.1), 0, 7), ctx2.fillStyle = "rgba(255,220,170,0.7)", ctx2.fill();
+  ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, 7), ctx2.fillStyle = "#fff8ee", ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(x + rx * 0.12, y + ry * 0.08, rx * 0.55, ry * 0.55, 0, 0, 7), ctx2.fillStyle = "#2a1814", ctx2.fill();
+  let hg = ctx2.createRadialGradient(x - rx * 0.22, y - ry * 0.28, 0.1, x - rx * 0.18, y - ry * 0.22, Math.max(0.7, rx * 0.28));
+  hg.addColorStop(0, "rgba(255,250,240,0.95)"), hg.addColorStop(1, "rgba(255,230,190,0)"), ctx2.fillStyle = hg, ctx2.beginPath(), ctx2.arc(x - rx * 0.2, y - ry * 0.24, Math.max(0.7, rx * 0.26), 0, 7), ctx2.fill(), ctx2.beginPath(), ctx2.arc(x + rx * 0.2, y + ry * 0.22, Math.max(0.4, rx * 0.1), 0, 7), ctx2.fillStyle = "rgba(255,220,170,0.7)", ctx2.fill();
 }
 function workerPaintBlob(ctx2, x, y, rx, ry, col, lw = ALW, gloss = 1) {
-  let play = !!_play, low = !!MOTION.lowGraphics, m = Math.min(rx, ry), warm = mixHex(col, "#ffd7a0", 0.16), lit = mixHex(warm, "#fff4d8", 0.38), deep = shade(mixHex(col, "#c45428", 0.22), -0.2), g = ctx2.createRadialGradient(x - rx * 0.38, y - ry * 0.48, Math.max(0.45, m * 0.08), x + rx * 0.06, y + ry * 0.1, Math.max(rx, ry) * 1.16);
-  if (g.addColorStop(0, lit), g.addColorStop(0.36, warm), g.addColorStop(0.7, col), g.addColorStop(1, deep), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.fillStyle = g, ctx2.fill(), ctx2.save(), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.clip(), !low) {
-    let sh = ctx2.createRadialGradient(x + rx * 0.38, y + ry * 0.42, m * 0.08, x + rx * 0.12, y + ry * 0.18, Math.max(rx, ry) * 1.12);
-    sh.addColorStop(0, "rgba(148,68,34,0.26)"), sh.addColorStop(0.55, "rgba(148,68,34,0.08)"), sh.addColorStop(1, "rgba(148,68,34,0)"), ctx2.fillStyle = sh, ctx2.fillRect(x - rx - 1, y - ry - 1, rx * 2 + 2, ry * 2 + 2), ctx2.beginPath(), ctx2.ellipse(x - rx * 0.08, y + ry * 0.52, rx * 0.72, ry * 0.28, 0.1, 0, Math.PI * 2), ctx2.fillStyle = mixHex(col, "#ffcc88", 0.35), ctx2.globalAlpha = 0.22, ctx2.fill(), ctx2.globalAlpha = 1;
+  let play = !!_play, low = !!MOTION.lowGraphics, m = Math.min(rx, ry), apricot = mixHex(col, "#ffc48a", play ? 0.36 : 0.28), lit = mixHex(apricot, "#fff1d2", play ? 0.46 : 0.4), terra = shade(mixHex(col, "#c44a22", play ? 0.4 : 0.32), -0.1), deep = shade(mixHex(col, "#8a3218", 0.26), -0.2), g = ctx2.createRadialGradient(x - rx * 0.4, y - ry * 0.5, Math.max(0.4, m * 0.06), x + rx * 0.1, y + ry * 0.16, Math.max(rx, ry) * 1.2);
+  if (g.addColorStop(0, lit), g.addColorStop(0.28, apricot), g.addColorStop(0.58, mixHex(col, "#f0a050", 0.12)), g.addColorStop(0.82, terra), g.addColorStop(1, deep), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.fillStyle = g, ctx2.fill(), ctx2.save(), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.clip(), !low) {
+    let sh = ctx2.createRadialGradient(x + rx * 0.4, y + ry * 0.44, m * 0.06, x + rx * 0.1, y + ry * 0.16, Math.max(rx, ry) * 1.14);
+    sh.addColorStop(0, "rgba(168,72,32,0.34)"), sh.addColorStop(0.5, "rgba(168,72,32,0.12)"), sh.addColorStop(1, "rgba(168,72,32,0)"), ctx2.fillStyle = sh, ctx2.fillRect(x - rx - 1, y - ry - 1, rx * 2 + 2, ry * 2 + 2);
+    let bounce = ctx2.createRadialGradient(x - rx * 0.05, y + ry * 0.55, 0.2, x, y + ry * 0.42, Math.max(rx, ry) * 0.7);
+    bounce.addColorStop(0, "rgba(255,196,120,0.34)"), bounce.addColorStop(1, "rgba(255,196,120,0)"), ctx2.fillStyle = bounce, ctx2.fillRect(x - rx - 1, y - ry - 1, rx * 2 + 2, ry * 2 + 2);
   }
-  if (gloss > 0 && m >= 2.4 && (ctx2.beginPath(), ctx2.ellipse(x - rx * 0.3, y - ry * 0.42, Math.max(1.1, rx * 0.34), Math.max(0.7, ry * 0.18), -0.48, 0, Math.PI * 2), ctx2.fillStyle = "#fff6e4", ctx2.globalAlpha = (low ? 0.42 : 0.58) * gloss, ctx2.fill(), !low && m >= 4 && (ctx2.beginPath(), ctx2.arc(x - rx * 0.52, y - ry * 0.16, Math.max(0.7, m * 0.07), 0, Math.PI * 2), ctx2.globalAlpha = 0.8 * gloss, ctx2.fillStyle = "#fffaf0", ctx2.fill()), ctx2.globalAlpha = 1), !low) {
-    let grain = bakeWorkerGrain();
-    grain && (ctx2.globalAlpha = play ? 0.13 : 0.18, ctx2.globalCompositeOperation = "multiply", ctx2.fillStyle = ctx2.createPattern(grain, "repeat"), ctx2.fillRect(x - rx - 1, y - ry - 1, rx * 2 + 2, ry * 2 + 2));
+  if (gloss > 0 && m >= 2.2 && workerSoftHighlight(ctx2, x, y, rx, ry, (low ? 0.72 : 1) * gloss), !low) {
+    let pat = workerGrainPattern(ctx2);
+    pat && (ctx2.globalAlpha = play ? 0.16 : 0.18, ctx2.globalCompositeOperation = "multiply", ctx2.fillStyle = pat, ctx2.fillRect(x - rx - 1, y - ry - 1, rx * 2 + 2, ry * 2 + 2));
   }
-  ctx2.restore(), low || (ctx2.beginPath(), ctx2.ellipse(x, y, rx * 0.84, ry * 0.84, 0, Math.PI * 0.1, Math.PI * 0.58), ctx2.lineWidth = Math.max(1, m * 0.13), ctx2.lineCap = "round", ctx2.strokeStyle = mixHex(col, "#fff1c4", 0.5), ctx2.globalAlpha = 0.48, ctx2.stroke(), ctx2.globalAlpha = 1, ctx2.beginPath(), ctx2.ellipse(x, y, rx * 0.9, ry * 0.9, 0, Math.PI * 1.08, Math.PI * 1.52), ctx2.lineWidth = Math.max(0.9, m * 0.1), ctx2.strokeStyle = "rgba(255,244,220,0.55)", ctx2.stroke());
-  let outline = play ? workerInk(col) : mixHex(INK, "#7a4030", 0.42);
-  ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.lineWidth = play ? Math.max(1.05, (lw || 1.15) * 0.62) : lw || ALW, ctx2.strokeStyle = outline, ctx2.globalAlpha = play ? 0.78 : 0.94, ctx2.stroke(), ctx2.globalAlpha = 1;
+  ctx2.restore(), low || (ctx2.beginPath(), ctx2.ellipse(x, y, rx * 0.86, ry * 0.86, 0, Math.PI * 0.08, Math.PI * 0.6), ctx2.lineWidth = Math.max(1.05, m * 0.15), ctx2.lineCap = "round", ctx2.strokeStyle = mixHex(col, "#ffe2a8", 0.58), ctx2.globalAlpha = play ? 0.42 : 0.5, ctx2.stroke(), ctx2.globalAlpha = 1, ctx2.beginPath(), ctx2.ellipse(x, y, rx * 0.92, ry * 0.92, 0, Math.PI * 1.06, Math.PI * 1.54), ctx2.lineWidth = Math.max(0.9, m * 0.11), ctx2.strokeStyle = "rgba(255,232,196,0.5)", ctx2.stroke()), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), play ? (ctx2.lineWidth = 1, ctx2.strokeStyle = workerPlayEdge(col), ctx2.globalAlpha = 0.24, ctx2.stroke(), ctx2.globalAlpha = 1) : (ctx2.lineWidth = lw || ALW, ctx2.strokeStyle = mixHex(INK, "#7a4030", 0.42), ctx2.globalAlpha = 0.94, ctx2.stroke(), ctx2.globalAlpha = 1);
 }
 function playSegment(ctx2, x, y, rx, ry, col) {
   if (_wp) {
@@ -15980,7 +15993,7 @@ function glossyEye(ctx2, x, y, rx, ry, blink, mood = "", side = 1) {
     return;
   }
   if (blink) {
-    ctx2.beginPath(), ctx2.moveTo(x - rx, y + 0.5), ctx2.quadraticCurveTo(x, y + ry * 0.9, x + rx, y + 0.5), ctx2.lineWidth = 1.9, ctx2.strokeStyle = _wp ? workerInk(null) : INK, ctx2.stroke();
+    ctx2.beginPath(), ctx2.moveTo(x - rx, y + 0.5), ctx2.quadraticCurveTo(x, y + ry * 0.9, x + rx, y + 0.5), ctx2.lineWidth = 1.9, ctx2.strokeStyle = _wp && !_play ? workerInk(null) : INK, ctx2.stroke();
     return;
   }
   ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, 7);
@@ -16021,7 +16034,7 @@ function drawAnt(ctx2, type, phase = 0, opt = {}) {
       return;
     }
     let lw = ctx2.lineWidth, al = ctx2.globalAlpha;
-    ctx2.strokeStyle = black ? BLACK_RIM : _wp ? workerInk(col) : shade(col, -0.22), ctx2.globalAlpha = black ? al * 0.9 : _wp ? al * 0.72 : al * 0.5, ctx2.lineWidth = black ? 1.4 : _wp ? 1.15 : 1, _stroke.call(ctx2), ctx2.strokeStyle = ss, ctx2.globalAlpha = al, ctx2.lineWidth = lw;
+    ctx2.strokeStyle = black ? BLACK_RIM : _wp ? workerPlayEdge(col) : shade(col, -0.22), ctx2.globalAlpha = black ? al * 0.9 : al * 0.5, ctx2.lineWidth = black ? 1.4 : 1, _stroke.call(ctx2), ctx2.strokeStyle = ss, ctx2.globalAlpha = al, ctx2.lineWidth = lw;
   });
   let endAnt = () => {
     ctx2.stroke = _stroke, _play = null, _rim = null, _wp = !1, ctx2.restore();
@@ -16103,7 +16116,7 @@ function drawAnt(ctx2, type, phase = 0, opt = {}) {
   if (type !== "armored" && type !== "heavy" && type !== "small")
     for (let k of [0, 1]) {
       let bx0 = hx2 - 3 + k * 6, by0 = hy - hr + 3, tx0 = hx2 - 4.5 + k * 10 + bob * (k ? 1 : -0.6), ty0 = hy - hr - 4.5 + k * 0.5 - Math.abs(bob) * 0.5, tx = bx0 + (tx0 - bx0) * 1.2, ty = by0 + (ty0 - by0) * 1.2;
-      ctx2.beginPath(), ctx2.moveTo(bx0, by0), ctx2.quadraticCurveTo(bx0 + (k ? 3 : -2), ty + 3, tx, ty), _play ? (ctx2.lineWidth = 1.5, ctx2.strokeStyle = _wp ? workerInk(col) : legCol, ctx2.stroke(), _wp ? workerPaintBlob(ctx2, tx, ty, 1.8, 1.8, shade(col, 0.25), 1.1, 0.4) : blob(ctx2, tx, ty, 1.8, 1.8, shade(col, 0.25), 0, 0, { gloss: 0.4 })) : (ctx2.lineWidth = 3.2, ctx2.strokeStyle = _wp ? workerInk(col) : INK, ctx2.stroke(), ctx2.lineWidth = 1.5, ctx2.strokeStyle = legCol, ctx2.stroke(), _wp ? workerPaintBlob(ctx2, tx, ty, 2, 2, shade(col, 0.25), 1.5, 0.6) : blob(ctx2, tx, ty, 2, 2, shade(col, 0.25), 1.5, 0, { gloss: 0.6 }));
+      ctx2.beginPath(), ctx2.moveTo(bx0, by0), ctx2.quadraticCurveTo(bx0 + (k ? 3 : -2), ty + 3, tx, ty), _play ? (ctx2.lineWidth = 1.5, ctx2.strokeStyle = legCol, ctx2.stroke(), _wp ? workerPaintBlob(ctx2, tx, ty, 1.8, 1.8, shade(col, 0.25), 1.1, 0.4) : blob(ctx2, tx, ty, 1.8, 1.8, shade(col, 0.25), 0, 0, { gloss: 0.4 })) : (ctx2.lineWidth = 3.2, ctx2.strokeStyle = _wp ? workerInk(col) : INK, ctx2.stroke(), ctx2.lineWidth = 1.5, ctx2.strokeStyle = legCol, ctx2.stroke(), _wp ? workerPaintBlob(ctx2, tx, ty, 2, 2, shade(col, 0.25), 1.5, 0.6) : blob(ctx2, tx, ty, 2, 2, shade(col, 0.25), 1.5, 0, { gloss: 0.6 }));
     }
   softBlob(ctx2, hx2, hy, hr, hr * 0.92, col, LW), flying && ART81 && (ctx2.beginPath(), ctx2.ellipse(hx2 - 2, hy - 2, hr * 0.72, hr * 0.5, -0.4, Math.PI * 1.05, Math.PI * 1.7), ctx2.lineWidth = 1, ctx2.strokeStyle = "rgba(255,255,255,0.6)", ctx2.stroke()), black && (ctx2.beginPath(), ctx2.ellipse(hx2 - 3.2, hy - 4.4, 3.4, 1.6, -0.5, 0, 7), ctx2.fillStyle = "rgba(255,255,255,0.72)", ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(-12.5, -3.2, 3.6, 1.5, -0.4, 0, 7), ctx2.fillStyle = "rgba(255,255,255,0.55)", ctx2.fill());
   let e1x = hx2 + 0.2, e2x = hx2 + 8.6, ey = hy + 1.6, blink = opt.blink, mood = opt.mood || (cheer ? "cheer" : "");
@@ -16144,15 +16157,15 @@ function drawAnt(ctx2, type, phase = 0, opt = {}) {
   let top = hy - hr;
   if (type === "worker") {
     ctx2.beginPath(), ctx2.ellipse(hx2, hy - 3.6, hr * 0.98, hr * 0.78, 0, Math.PI, 0), ctx2.closePath();
-    let g = ctx2.createLinearGradient(0, top - 1, 0, hy - 3);
-    if (_wp ? (g.addColorStop(0, "#fff6c0"), g.addColorStop(0.45, "#ffe27a"), g.addColorStop(1, "#e8ae32")) : (g.addColorStop(0, "#fff3a3"), g.addColorStop(1, "#f6c33a")), ctx2.fillStyle = g, ctx2.fill(), ctx2.lineWidth = 2.5, ctx2.strokeStyle = _wp ? workerInk("#f6c33a") : INK, ctx2.stroke(), ctx2.beginPath(), ctx2.moveTo(hx2 - 1, top + 0.5), ctx2.quadraticCurveTo(hx2, hy - 7, hx2 - 0.5, hy - 3.8), ctx2.lineWidth = 2.2, ctx2.strokeStyle = "#e2a521", ctx2.stroke(), rr(ctx2, hx2 - hr - 1.5, hy - 5.2, hr * 2 + 5, 3.6, 1.8), _wp) {
+    let g = _wp ? ctx2.createRadialGradient(hx2 - 4.2, top + 2.2, 0.6, hx2, hy - 4.2, hr * 1.15) : ctx2.createLinearGradient(0, top - 1, 0, hy - 3);
+    if (_wp ? (g.addColorStop(0, "#fff8d4"), g.addColorStop(0.38, "#ffe08a"), g.addColorStop(0.72, "#f0b83a"), g.addColorStop(1, "#d49228")) : (g.addColorStop(0, "#fff3a3"), g.addColorStop(1, "#f6c33a")), ctx2.fillStyle = g, ctx2.fill(), _wp && !_play ? (ctx2.save(), ctx2.beginPath(), ctx2.ellipse(hx2, hy - 3.6, hr * 0.98, hr * 0.78, 0, Math.PI, 0), ctx2.closePath(), ctx2.clip(), workerSoftHighlight(ctx2, hx2, hy - 5.2, hr * 0.7, hr * 0.42, 0.7), ctx2.restore()) : _wp && _play && !MOTION.lowGraphics && (ctx2.save(), ctx2.beginPath(), ctx2.ellipse(hx2, hy - 3.6, hr * 0.98, hr * 0.78, 0, Math.PI, 0), ctx2.closePath(), ctx2.clip(), workerSoftHighlight(ctx2, hx2, hy - 5.4, hr * 0.62, hr * 0.36, 0.62), ctx2.restore()), ctx2.lineWidth = 2.5, ctx2.strokeStyle = _wp && !_play ? mixHex(INK, "#7a4030", 0.42) : INK, ctx2.stroke(), ctx2.beginPath(), ctx2.moveTo(hx2 - 1, top + 0.5), ctx2.quadraticCurveTo(hx2, hy - 7, hx2 - 0.5, hy - 3.8), ctx2.lineWidth = 2.2, ctx2.strokeStyle = "#e2a521", ctx2.stroke(), rr(ctx2, hx2 - hr - 1.5, hy - 5.2, hr * 2 + 5, 3.6, 1.8), _wp) {
       let bg = ctx2.createLinearGradient(0, hy - 5.2, 0, hy - 1.6);
-      bg.addColorStop(0, "#ffe58a"), bg.addColorStop(1, "#e0a82c"), ctx2.fillStyle = bg;
+      bg.addColorStop(0, "#ffe9a0"), bg.addColorStop(0.55, "#f0bc42"), bg.addColorStop(1, "#d49828"), ctx2.fillStyle = bg;
     } else ctx2.fillStyle = "#f6c33a";
-    if (ctx2.fill(), ctx2.lineWidth = 2.2, ctx2.strokeStyle = _wp ? workerInk("#f6c33a") : INK, ctx2.stroke(), ctx2.beginPath(), ctx2.ellipse(hx2 - 4, top + 3.5, 2.5, 1.3, -0.5, 0, 7), ctx2.fillStyle = _wp ? "rgba(255,248,230,0.78)" : "rgba(255,255,255,0.7)", ctx2.fill(), _wp && !MOTION.lowGraphics) {
+    if (ctx2.fill(), ctx2.lineWidth = 2.2, ctx2.strokeStyle = _wp && !_play ? mixHex(INK, "#7a4030", 0.42) : INK, ctx2.stroke(), ctx2.beginPath(), ctx2.ellipse(hx2 - 4, top + 3.5, 2.5, 1.3, -0.5, 0, 7), ctx2.fillStyle = _wp ? "rgba(255,248,230,0.78)" : "rgba(255,255,255,0.7)", ctx2.fill(), _wp && !MOTION.lowGraphics) {
       ctx2.save(), ctx2.beginPath(), ctx2.ellipse(hx2, hy - 3.6, hr * 0.98, hr * 0.78, 0, Math.PI, 0), ctx2.closePath(), ctx2.clip();
-      let grain = bakeWorkerGrain();
-      grain && (ctx2.globalAlpha = 0.12, ctx2.globalCompositeOperation = "multiply", ctx2.fillStyle = ctx2.createPattern(grain, "repeat"), ctx2.fillRect(hx2 - hr - 2, top - 2, hr * 2 + 4, hr)), ctx2.restore();
+      let pat = workerGrainPattern(ctx2);
+      pat && (ctx2.globalAlpha = _play ? 0.14 : 0.12, ctx2.globalCompositeOperation = "multiply", ctx2.fillStyle = pat, ctx2.fillRect(hx2 - hr - 2, top - 2, hr * 2 + 4, hr)), ctx2.restore();
     }
   } else if (type === "small") {
     ctx2.beginPath(), ctx2.ellipse(hx2 - 0.5, hy - 4.2, hr * 0.92, hr * 0.7, 0, Math.PI, 0), ctx2.closePath(), ctx2.fillStyle = "#8fd0f7", ctx2.fill(), ctx2.lineWidth = 2.4, ctx2.strokeStyle = INK, ctx2.stroke(), ctx2.save(), ctx2.beginPath(), ctx2.ellipse(hx2 - 0.5, hy - 4.2, hr * 0.92, hr * 0.7, 0, Math.PI, 0), ctx2.clip(), ctx2.fillStyle = "#ff9fb8", ctx2.fillRect(hx2 - 4, top - 4, 3.2, 14), ctx2.fillStyle = "#ffe27a", ctx2.fillRect(hx2 + 3, top - 4, 3.2, 14), ctx2.restore(), ctx2.beginPath(), ctx2.ellipse(hx2 - 0.5, hy - 4.2, hr * 0.92, hr * 0.7, 0, Math.PI, 0), ctx2.lineWidth = 2.4, ctx2.strokeStyle = INK, ctx2.stroke(), ctx2.beginPath(), ctx2.moveTo(hx2 - 0.5, top + 1.5), ctx2.lineTo(hx2 - 0.5, top - 3), ctx2.lineWidth = 2, ctx2.stroke();

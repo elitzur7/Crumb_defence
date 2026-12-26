@@ -99,6 +99,10 @@ test('Plan v3 Phase A: Worker-only painterly finish keeps the frozen rig and ban
   assert.match(a, /_workerGrainTried/);
   assert.match(a, /if \(_wp\) \{ workerPaintBlob/);
   assert.match(a, /MOTION\.lowGraphics/);
+  assert.match(a, /ctx.globalAlpha = 0\.24/);
+  assert.match(a, /workerPlayEdge/);
+  assert.match(a, /workerGrainPattern/);
+  assert.match(a, /ctx.strokeStyle = _wp && !_play \? mixHex\(INK, '#7a4030', 0\.42\) : INK/);
   assert.doesNotMatch(bare, /shadowBlur\s*=/);
   assert.doesNotMatch(bare, /\.filter\s*=/);
   assert.match(a, /abRx = queen \? 13 : big \? 12 : 11/);
