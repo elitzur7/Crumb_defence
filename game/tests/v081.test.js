@@ -4,10 +4,10 @@ import * as C from '../src/config.js'; import * as M from '../src/meta.js';
 const rd = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8'); const src = (n) => rd('src/' + n);
 const mem = () => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, _m: m }; };
 test('J12: newSave and loadSave carry settings { reduceMotion: auto, haptics: true }; bad values fall back', () => {
-  assert.deepEqual(M.newSave().settings, { reduceMotion: 'auto', haptics: true });
+  assert.deepEqual(M.newSave().settings, { reduceMotion: 'auto', haptics: true, lowGraphics: false });
   const st = mem(); const s = M.newSave(); s.settings = { muted: true, reduceMotion: 'sideways', haptics: 'yes' }; M.writeSave(st, s);
   const l = M.loadSave(st); assert.equal(l.settings.reduceMotion, 'auto'); assert.equal(l.settings.haptics, true); assert.equal(l.settings.muted, true);
-  const old = M.newSave(); delete old.settings; M.writeSave(st, old); assert.deepEqual(M.loadSave(st).settings, { reduceMotion: 'auto', haptics: true }, 'a v0.8.0 save (no settings) gets the defaults');
+  const old = M.newSave(); delete old.settings; M.writeSave(st, old); assert.deepEqual(M.loadSave(st).settings, { reduceMotion: 'auto', haptics: true, lowGraphics: false }, 'a v0.8.0 save (no settings) gets the defaults');
   const on = M.newSave(); on.settings.reduceMotion = 'on'; on.settings.haptics = false; M.writeSave(st, on); const l2 = M.loadSave(st); assert.equal(l2.settings.reduceMotion, 'on'); assert.equal(l2.settings.haptics, false);
 });
 test('J12: reducedMotion() reads the setting first; the settings panel has Reduce motion + Haptics rows >= 44 px', () => {

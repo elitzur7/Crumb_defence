@@ -1292,6 +1292,37 @@ var tuning_default = {
       crumbs: 0,
       rarity: "common",
       flying: !1
+    },
+    black_small: {
+      hp: 6,
+      speed: 90,
+      armor: 0,
+      steal: 0.9,
+      weight: 1.2,
+      size: "small",
+      crumbs: 1,
+      rarity: "uncommon"
+    },
+    black_worker: {
+      hp: 30,
+      speed: 60,
+      armor: 0,
+      steal: 0.9,
+      weight: 1,
+      size: "regular",
+      crumbs: 1,
+      rarity: "uncommon"
+    },
+    black_flyer: {
+      hp: 18,
+      speed: 93,
+      armor: 0,
+      steal: 0.9,
+      weight: 1.3,
+      size: "regular",
+      crumbs: 2,
+      rarity: "uncommon",
+      flying: !0
     }
   },
   worlds: [
@@ -2537,6 +2568,12 @@ var tuning_default = {
             count: 8,
             interval: 0.9,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 1,
+            interval: 1,
+            delay: 1.4
           }
         ]
       ]
@@ -2805,6 +2842,12 @@ var tuning_default = {
             count: 12,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 1,
+            interval: 0.4,
+            delay: 1.3
           }
         ],
         [
@@ -2825,6 +2868,12 @@ var tuning_default = {
             count: 8,
             interval: 0.9,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 1,
+            interval: 0.4,
+            delay: 1.3
           }
         ]
       ]
@@ -2937,6 +2986,12 @@ var tuning_default = {
             count: 6,
             interval: 0.9,
             delay: 1
+          },
+          {
+            type: "black_flyer",
+            count: 1,
+            interval: 0.7,
+            delay: 1.2
           }
         ]
       ]
@@ -3793,6 +3848,18 @@ var tuning_default = {
             count: 4,
             interval: 0.8,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 2,
+            interval: 0.4,
+            delay: 1.2
+          },
+          {
+            type: "black_worker",
+            count: 1,
+            interval: 1,
+            delay: 0.8
           }
         ]
       ]
@@ -3937,6 +4004,12 @@ var tuning_default = {
             count: 8,
             interval: 0.9,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 3,
+            interval: 0.9,
+            delay: 1.2
           }
         ]
       ]
@@ -5471,6 +5544,12 @@ var tuning_default = {
             count: 4,
             interval: 0.8,
             delay: 1
+          },
+          {
+            type: "black_flyer",
+            count: 4,
+            interval: 0.7,
+            delay: 1.1
           }
         ]
       ]
@@ -5599,6 +5678,12 @@ var tuning_default = {
             count: 10,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 4,
+            interval: 0.85,
+            delay: 1.1
           }
         ]
       ]
@@ -7017,6 +7102,12 @@ var tuning_default = {
             count: 4,
             interval: 0.8,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 5,
+            interval: 0.38,
+            delay: 1.1
           }
         ]
       ]
@@ -7145,6 +7236,12 @@ var tuning_default = {
             count: 10,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 5,
+            interval: 0.85,
+            delay: 1.1
           }
         ]
       ]
@@ -8559,6 +8656,18 @@ var tuning_default = {
             count: 4,
             interval: 0.8,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 3,
+            interval: 0.38,
+            delay: 1
+          },
+          {
+            type: "black_flyer",
+            count: 3,
+            interval: 0.7,
+            delay: 0.8
           }
         ]
       ]
@@ -8689,6 +8798,12 @@ var tuning_default = {
             count: 10,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 5,
+            interval: 0.85,
+            delay: 1.1
           }
         ]
       ]
@@ -8993,6 +9108,12 @@ var tuning_default = {
             count: 10,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 5,
+            interval: 0.38,
+            delay: 1.1
           }
         ]
       ]
@@ -9161,6 +9282,12 @@ var tuning_default = {
             count: 12,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 5,
+            interval: 0.85,
+            delay: 1.1
           }
         ]
       ]
@@ -10083,6 +10210,12 @@ var tuning_default = {
             count: 4,
             interval: 0.8,
             delay: 1
+          },
+          {
+            type: "black_flyer",
+            count: 6,
+            interval: 0.65,
+            delay: 1
           }
         ]
       ]
@@ -10210,6 +10343,12 @@ var tuning_default = {
             type: "small",
             count: 10,
             interval: 0.45,
+            delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 6,
+            interval: 0.8,
             delay: 1
           }
         ]
@@ -10515,6 +10654,12 @@ var tuning_default = {
             count: 10,
             interval: 0.45,
             delay: 1
+          },
+          {
+            type: "black_small",
+            count: 6,
+            interval: 0.36,
+            delay: 1
           }
         ]
       ]
@@ -10682,6 +10827,12 @@ var tuning_default = {
             type: "small",
             count: 12,
             interval: 0.45,
+            delay: 1
+          },
+          {
+            type: "black_worker",
+            count: 6,
+            interval: 0.8,
             delay: 1
           }
         ]
@@ -13462,7 +13613,7 @@ var AIR_COUNTERS = ["laser", "zapper"], TARGET_MODE_TEXT = {
   lizard: { carrier: "Targets ants carrying food first, then fewest HP left; chews after kills.", healer: "Targets healer ants first, then fewest HP left; chews after kills.", strong: "Targets the toughest ant first; chews after kills. For queen levels." },
   laser: { carrier: "Aims at ants carrying food first, then fewest HP. Heat: +12% per hit on the same ant.", healer: "Aims at healer ants first, then fewest HP. Heat: +12% per hit on the same ant.", strong: "Aims at the toughest ant first. Heat: +12% per hit. For queen levels." },
   zapper: { carrier: "First zap: food carriers first, then fewest HP. Chains to the nearest flyers (60% each jump).", healer: "First zap: healer flyers first, then fewest HP. Chains to the nearest flyers (60% each jump).", strong: "First zap: the toughest flyer first. Chains to the nearest flyers. For queen levels." }
-}, HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }, ART81 = !0, VERSION = "0.8.12", TEST_GRANTS = !0, MARBLE_R = 13, ANT_SIZES = { ...tuning_default.antSizes }, ANT_TEXT = {
+}, HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }, ART81 = !0, VERSION = "0.8.14", TEST_GRANTS = !0, MARBLE_R = 13, ANT_SIZES = { ...tuning_default.antSizes }, ANT_TEXT = {
   small: { name: "Scout Ant", desc: "Tiny, fast, comes in swarms.", intro: "Tiny and fast. They come in swarms." },
   worker: { name: "Worker Ant", desc: "The regular. Hard hat included.", intro: "The regular ant. Easy to stop." },
   big: { name: "Big Ant", desc: "Slow, chunky, a bit of armor.", intro: "Slow and chunky, with a bit of armour." },
@@ -13496,7 +13647,11 @@ var AIR_COUNTERS = ["laser", "zapper"], TARGET_MODE_TEXT = {
   queen8: { name: "Frosting Queen", desc: "BOSS of world 8. Walks and calls a Drone, then a Sugar Cube, every 13 seconds. Takes 50 of the cupcake.", intro: "Frosting Queen: Drone, then Sugar Cube, every 13 seconds." },
   dropcarrier: { name: "Drop Carrier", desc: "Flies over the trail and drops a crate of workers. Laser or Zapper can stop it first.", intro: "Drop Carrier: shoot it down before the crate opens." },
   crate: { name: "Supply Crate", desc: "A dropped crate. Break it before the workers climb out.", intro: "Supply Crate: break it before the workers climb out." },
-  queen4: { name: "Sundae Queen", desc: "BOSS of world 4. Calls a nurse every 9 seconds, and the nurses heal her. Takes 50 of the sundae.", intro: "BOSS. Calls nurses that heal her." }
+  queen4: { name: "Sundae Queen", desc: "BOSS of world 4. Calls a nurse every 9 seconds, and the nurses heal her. Takes 50 of the sundae.", intro: "BOSS. Calls nurses that heal her." },
+  // v0.8.13: black variants of the three basic ants. Same size / steal / fly rules, 1.5x HP and 1.5x speed.
+  black_small: { name: "Black Scout", desc: "A black scout. Faster and tougher than a Scout.", intro: "A black scout. Faster and tougher than a Scout." },
+  black_worker: { name: "Black Worker", desc: "A black worker. Faster and tougher than a Worker.", intro: "A black worker. Faster and tougher than a Worker." },
+  black_flyer: { name: "Black Flyer", desc: "A black flyer. Faster and tougher. Laser or Zapper!", intro: "A black flyer. Faster and tougher. Laser or Zapper!" }
 }, ANT_CARD = {
   glazed: "Glazed Ant \u2014 sweet armor. Its glaze soaks up damage, then grows back. Hit it hard and fast, or use Spray and Bombs.",
   queen5: "Glaze Queen \u2014 shielded, and she keeps sending Glazed Ants. Break her glaze, then finish her.",
@@ -13907,7 +14062,10 @@ var Path = class {
   shieldbearer: 1.2,
   queen7: 1,
   sugarcube: 1.25,
-  queen8: 1
+  queen8: 1,
+  black_small: 0.4,
+  black_worker: 0.85,
+  black_flyer: 0.7
 };
 function generateWaves(levelIndex, levels = LEVELS) {
   let L = levels[levelIndex];
@@ -13922,7 +14080,7 @@ function generateWaves(levelIndex, levels = LEVELS) {
           type = m.type;
           break;
         }
-      let reps = type === "small" || type === "small_gasmask" || type === "small_fly" ? 2 : 1;
+      let reps = type === "small" || type === "small_gasmask" || type === "small_fly" || type === "black_small" ? 2 : 1;
       for (let j = 0; j < reps; j++)
         list.push({ t, type }), t += L.interval * SPACING[type] * (j < reps - 1 ? 0.5 : 1);
     }
@@ -14884,7 +15042,7 @@ function newSave() {
   };
 }
 function defaultSettings() {
-  return { reduceMotion: "auto", haptics: !0 };
+  return { reduceMotion: "auto", haptics: !0, lowGraphics: !1 };
 }
 var SAVE_VERSION = 6;
 function newOnboardState() {
@@ -15252,7 +15410,7 @@ function loadSave(storage2) {
     for (; s.levels.length < LEVELS.length; ) s.levels.push({ stars: 0, cleared: !1 });
     typeof s.diamonds != "number" && (s.diamonds = ECONOMY.diamonds.start), s.calendar || (s.calendar = newCalendarState()), (!s.cardBlink || typeof s.cardBlink != "object") && (s.cardBlink = newCardBlinkState());
     for (let k of Object.keys(base.cardBlink)) typeof s.cardBlink[k] != "boolean" && (s.cardBlink[k] = !1);
-    return s.lastDeck || (s.lastDeck = base.lastDeck.slice()), s.lastBonuses || (s.lastBonuses = base.lastBonuses.slice()), s.version = Math.max(s.version || 1, SAVE_VERSION), delete s.crumbs, s.settings = { ...defaultSettings(), ...s.settings && typeof s.settings == "object" ? s.settings : {} }, ["auto", "on", "off"].includes(s.settings.reduceMotion) || (s.settings.reduceMotion = "auto"), typeof s.settings.haptics != "boolean" && (s.settings.haptics = !0), s.debug = { reach: Array.isArray(s.debug && s.debug.reach) ? s.debug.reach.filter((x) => x && typeof x == "object").slice(-20) : [] }, s;
+    return s.lastDeck || (s.lastDeck = base.lastDeck.slice()), s.lastBonuses || (s.lastBonuses = base.lastBonuses.slice()), s.version = Math.max(s.version || 1, SAVE_VERSION), delete s.crumbs, s.settings = { ...defaultSettings(), ...s.settings && typeof s.settings == "object" ? s.settings : {} }, ["auto", "on", "off"].includes(s.settings.reduceMotion) || (s.settings.reduceMotion = "auto"), typeof s.settings.haptics != "boolean" && (s.settings.haptics = !0), typeof s.settings.lowGraphics != "boolean" && (s.settings.lowGraphics = !1), s.debug = { reach: Array.isArray(s.debug && s.debug.reach) ? s.debug.reach.filter((x) => x && typeof x == "object").slice(-20) : [] }, s;
   } catch {
     return newSave();
   }
@@ -15608,6 +15766,21 @@ function pressScale(pressed, heldMs, sinceRelMs) {
   return 1;
 }
 
+// src/gfx.js
+var MAPVIEW = { top: 194, bottom: 654 }, DPR_CAP = 3, DPR_CAP_LOW = 2, SPRITE_CACHE_BUDGET = 20 * 1024 * 1024, MAP_NODE_PAD = 56;
+function canvasDpr(devicePixelRatio, lowGraphics2) {
+  return Math.min(devicePixelRatio || 1, lowGraphics2 ? DPR_CAP_LOW : DPR_CAP);
+}
+function antPlayHue(type, id, lowGraphics2) {
+  return lowGraphics2 ? 0 : (type === "worker" || type === "small" || type === "flyer" || type === "black_worker" || type === "black_small" || type === "black_flyer") && !String(type).startsWith("black_") ? id * 17 % 11 - 5 : 0;
+}
+function mapNodeInView(sy, view = MAPVIEW, pad2 = MAP_NODE_PAD) {
+  return sy >= view.top - pad2 && sy <= view.bottom + pad2;
+}
+function battleFxCap(speed, lowGraphics2) {
+  return lowGraphics2 ? speed >= 4 ? 100 : 140 : speed >= 4 ? 220 : 300;
+}
+
 // src/art.js
 var CRUMB_OUTLINE = "#2e1a12", FONT = FONT_BODY;
 function rr(ctx2, x, y, w, h, r) {
@@ -15788,10 +15961,10 @@ function mapNode(ctx2, x, y, i, st, t = 0) {
 function starShape(ctx2, x, y, r, fill, lw = 2) {
   candyStar(ctx2, x, y, r, fill, lw);
 }
-var ANT_COL = { small: "#f8b05b", worker: "#f58f36", big: "#de6f2a", gasmask: "#f58f36", armored: "#e98031", flyer: "#f9a655", queen: "#fa7171", queen2: "#b17cfa", sprinter: "#f58f36", heavy: "#be5022", greasy: "#f3972e", mama: "#de6b36", queen3: "#eeaa46", nurse: "#f79872", queen4: "#f990ab", glazed: "#f6c271", queen5: "#ed5a89", drone: "#ed9f2b", queen6: "#ce7625", shieldbearer: "#7b52dc", queen7: "#d046df", sugarcube: "#efe6ff", queen8: "#7ec8e8", dropcarrier: "#f0c36a", crate: "#e0a060" }, ALW = 2.4, PLAY_ANT_SCALE = 0.72, _play = null;
+var ANT_COL = { small: "#f8b05b", worker: "#f58f36", big: "#de6f2a", gasmask: "#f58f36", armored: "#e98031", flyer: "#f9a655", queen: "#fa7171", queen2: "#b17cfa", sprinter: "#f58f36", heavy: "#be5022", greasy: "#f3972e", mama: "#de6b36", queen3: "#eeaa46", nurse: "#f79872", queen4: "#f990ab", glazed: "#f6c271", queen5: "#ed5a89", drone: "#ed9f2b", queen6: "#ce7625", shieldbearer: "#7b52dc", queen7: "#d046df", sugarcube: "#efe6ff", queen8: "#7ec8e8", dropcarrier: "#f0c36a", crate: "#e0a060", black_small: "#3a3544", black_worker: "#2a2632", black_flyer: "#322e3c" }, BLACK_RIM = "#f4efe4", ALW = 2.4, PLAY_ANT_SCALE = 0.72, _play = null;
 function playSegment(ctx2, x, y, rx, ry, col) {
   let g = ctx2.createRadialGradient(x - rx * 0.35, y - ry * 0.45, Math.max(0.4, Math.min(rx, ry) * 0.05), x, y, Math.max(rx, ry));
-  g.addColorStop(0, shade(col, 0.22)), g.addColorStop(0.45, col), g.addColorStop(0.78, shade(col, -0.14)), g.addColorStop(1, shade(col, -0.28)), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.fillStyle = g, ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.save(), ctx2.globalAlpha *= 0.22, ctx2.lineWidth = 1, ctx2.strokeStyle = shade(col, -0.22), ctx2.stroke(), ctx2.restore(), ctx2.save(), ctx2.translate(x, y), ctx2.beginPath(), ctx2.ellipse(-rx * 0.32, -ry * 0.4, Math.max(1.1, rx * 0.38), Math.max(0.7, ry * 0.22), -0.45, 0, Math.PI * 2), ctx2.fillStyle = "#ffffff", ctx2.globalAlpha = 0.55, ctx2.fill(), ctx2.restore(), ctx2.beginPath(), ctx2.ellipse(x, y, rx * 0.92, ry * 0.92, 0, Math.PI * 0.02, Math.PI * 0.52), ctx2.save(), ctx2.lineWidth = 1.2, ctx2.strokeStyle = shade(col, -0.32), ctx2.globalAlpha = 0.35, ctx2.stroke(), ctx2.restore();
+  g.addColorStop(0, shade(col, 0.22)), g.addColorStop(0.45, col), g.addColorStop(0.78, shade(col, -0.14)), g.addColorStop(1, shade(col, -0.28)), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.fillStyle = g, ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.save(), ctx2.globalAlpha *= 0.22, ctx2.lineWidth = 1, ctx2.strokeStyle = shade(col, -0.22), ctx2.stroke(), ctx2.restore(), ctx2.save(), ctx2.translate(x, y), ctx2.beginPath(), ctx2.ellipse(-rx * 0.32, -ry * 0.4, Math.max(1.1, rx * 0.38), Math.max(0.7, ry * 0.22), -0.45, 0, Math.PI * 2), ctx2.fillStyle = "#ffffff", ctx2.globalAlpha = 0.55, ctx2.fill(), ctx2.restore(), ctx2.beginPath(), ctx2.ellipse(x, y, rx * 0.92, ry * 0.92, 0, Math.PI * 0.02, Math.PI * 0.52), ctx2.save(), ctx2.lineWidth = 1.2, ctx2.strokeStyle = shade(col, -0.32), ctx2.globalAlpha = 0.35, ctx2.stroke(), ctx2.restore(), _play && _play.rim && (ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), ctx2.lineWidth = 1.7, ctx2.strokeStyle = _play.rim, ctx2.stroke());
 }
 function playEye(ctx2, x, y, rx, ry) {
   ctx2.beginPath(), ctx2.ellipse(x, y, rx, ry, 0, 0, 7), ctx2.fillStyle = "#fffdf8", ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(x + rx * 0.12, y + ry * 0.08, rx * 0.55, ry * 0.55, 0, 0, 7), ctx2.fillStyle = "#1a1218", ctx2.fill(), ctx2.beginPath(), ctx2.arc(x - rx * 0.22, y - ry * 0.28, Math.max(0.55, rx * 0.18), 0, 7), ctx2.fillStyle = "#ffffff", ctx2.fill();
@@ -15801,7 +15974,7 @@ function softBlob(ctx2, x, y, rx, ry, col, lw = ALW, gloss = 1) {
     playSegment(ctx2, x, y, rx, ry, col);
     return;
   }
-  drawGlossyBlob(ctx2, x, y, rx, ry, col, { lw, gloss });
+  drawGlossyBlob(ctx2, x, y, rx, ry, col, { lw, gloss, line: _rim || void 0 });
 }
 function glossyEye(ctx2, x, y, rx, ry, blink, mood = "", side = 1) {
   if (mood === "hurt") {
@@ -15843,16 +16016,18 @@ function leg(ctx2, x0, y0, x1, y1, col, knee) {
 function sneaker(ctx2, x, y, far) {
   ctx2.beginPath(), ctx2.ellipse(x + 1, y + 0.6, 2.8, 1.7, 0, 0, 7), ctx2.fillStyle = far ? "#e6e6ee" : "#ffffff", ctx2.fill(), ctx2.lineWidth = 1.3, ctx2.strokeStyle = INK, ctx2.stroke(), ctx2.beginPath(), ctx2.moveTo(x - 0.8, y + 0.4), ctx2.lineTo(x + 2.4, y + 0.1), ctx2.lineWidth = 1.1, ctx2.strokeStyle = "#ff5a6e", ctx2.stroke();
 }
-var ANT_LOOK = { small_gasmask: "gasmask", small_armed: "armored", small_fly: "flyer" };
+var ANT_LOOK = { small_gasmask: "gasmask", small_armed: "armored", small_fly: "flyer", black_small: "small", black_worker: "worker", black_flyer: "flyer" }, _rim = null;
 function plusShape(ctx2, x, y, s, fill, lw = 1.5) {
   let a = s * 0.31, t = s;
   ctx2.beginPath(), ctx2.moveTo(x - a, y - t), ctx2.lineTo(x + a, y - t), ctx2.lineTo(x + a, y - a), ctx2.lineTo(x + t, y - a), ctx2.lineTo(x + t, y + a), ctx2.lineTo(x + a, y + a), ctx2.lineTo(x + a, y + t), ctx2.lineTo(x - a, y + t), ctx2.lineTo(x - a, y + a), ctx2.lineTo(x - t, y + a), ctx2.lineTo(x - t, y - a), ctx2.lineTo(x - a, y - a), ctx2.closePath(), ctx2.fillStyle = fill, ctx2.fill(), lw > 0 && (ctx2.lineWidth = lw, ctx2.strokeStyle = INK, ctx2.stroke());
 }
 function drawAnt(ctx2, type, phase = 0, opt = {}) {
-  let S2 = ANTS[type].size, LW = Math.min(3, Math.max(1.8, 2.2 * S2)) / S2;
+  let S2 = ANTS[type].size, LW = Math.min(3, Math.max(1.8, 2.2 * S2)) / S2, orig = type, black = orig === "black_small" || orig === "black_worker" || orig === "black_flyer";
   type = ANT_LOOK[type] || type;
-  let hue = opt.hue || 0, col0 = ANT_COL[type], col = hue ? mixHex(col0, hue > 0 ? "#ffe0b0" : "#ffc0cc", Math.min(0.22, Math.abs(hue) / 28)) : col0, legCol = shade(col, -0.18), farCol = shade(col, -0.32), P = phase * Math.PI * 2, step = Math.sin(P) * (opt.play ? 0.85 * 0.9 : 1), hop = Math.abs(Math.sin(P)) * (opt.play ? 0.75 : 1), drone = type === "drone", syrupQueen = type === "queen6", jamQueen = type === "queen7", frostQueen = type === "queen8", flying = type === "flyer" || drone || type === "dropcarrier", queen = type === "queen" || type === "queen2" || type === "queen3" || type === "queen4" || type === "queen5" || syrupQueen || jamQueen || frostQueen, swiftQueen = type === "queen2", mama = type === "mama", greasy = type === "greasy", pieQueen = type === "queen3", nurse = type === "nurse", sundaeQueen = type === "queen4", glazed = type === "glazed", glazeQueen = type === "queen5", big = type === "big" || type === "heavy" || mama, shell = type === "armored" || type === "heavy" || type === "sprinter", sprinter = type === "sprinter", heavy = type === "heavy", cheer = opt.pose === "cheer";
-  ctx2.save(), ctx2.scale(S2, S2), ctx2.lineJoin = "round", ctx2.lineCap = "round", opt.play && ctx2.scale(PLAY_ANT_SCALE, PLAY_ANT_SCALE), type === "dropcarrier" && ctx2.scale(1.6, 1.6), drone && ctx2.scale(1.15, 1.15), _play = opt.play ? { col } : null;
+  let hue = black ? 0 : opt.hue || 0, col0 = ANT_COL[orig] || ANT_COL[type], col = hue ? mixHex(col0, hue > 0 ? "#ffe0b0" : "#ffc0cc", Math.min(0.22, Math.abs(hue) / 28)) : col0, legCol = black ? "#6d6878" : shade(col, -0.18), farCol = black ? "#524e5c" : shade(col, -0.32);
+  _rim = black ? BLACK_RIM : null;
+  let P = phase * Math.PI * 2, step = Math.sin(P) * (opt.play ? 0.85 * 0.9 : 1), hop = Math.abs(Math.sin(P)) * (opt.play ? 0.75 : 1), drone = type === "drone", syrupQueen = type === "queen6", jamQueen = type === "queen7", frostQueen = type === "queen8", flying = type === "flyer" || drone || type === "dropcarrier", queen = type === "queen" || type === "queen2" || type === "queen3" || type === "queen4" || type === "queen5" || syrupQueen || jamQueen || frostQueen, swiftQueen = type === "queen2", mama = type === "mama", greasy = type === "greasy", pieQueen = type === "queen3", nurse = type === "nurse", sundaeQueen = type === "queen4", glazed = type === "glazed", glazeQueen = type === "queen5", big = type === "big" || type === "heavy" || mama, shell = type === "armored" || type === "heavy" || type === "sprinter", sprinter = type === "sprinter", heavy = type === "heavy", cheer = opt.pose === "cheer";
+  ctx2.save(), ctx2.scale(S2, S2), ctx2.lineJoin = "round", ctx2.lineCap = "round", opt.play && ctx2.scale(PLAY_ANT_SCALE, PLAY_ANT_SCALE), type === "dropcarrier" && ctx2.scale(1.6, 1.6), drone && ctx2.scale(1.15, 1.15), _play = opt.play ? { col, rim: black ? BLACK_RIM : null } : null;
   let _stroke = ctx2.stroke;
   opt.play && (ctx2.stroke = function() {
     let ss = ctx2.strokeStyle;
@@ -15861,10 +16036,10 @@ function drawAnt(ctx2, type, phase = 0, opt = {}) {
       return;
     }
     let lw = ctx2.lineWidth, al = ctx2.globalAlpha;
-    ctx2.strokeStyle = shade(col, -0.22), ctx2.globalAlpha = al * 0.5, ctx2.lineWidth = 1, _stroke.call(ctx2), ctx2.strokeStyle = ss, ctx2.globalAlpha = al, ctx2.lineWidth = lw;
+    ctx2.strokeStyle = black ? BLACK_RIM : shade(col, -0.22), ctx2.globalAlpha = black ? al * 0.9 : al * 0.5, ctx2.lineWidth = black ? 1.4 : 1, _stroke.call(ctx2), ctx2.strokeStyle = ss, ctx2.globalAlpha = al, ctx2.lineWidth = lw;
   });
   let endAnt = () => {
-    ctx2.stroke = _stroke, _play = null, ctx2.restore();
+    ctx2.stroke = _stroke, _play = null, _rim = null, ctx2.restore();
   };
   if (opt.play) {
     let bodyLen = queen ? 46 : big ? 42 : 36;
@@ -15945,7 +16120,7 @@ function drawAnt(ctx2, type, phase = 0, opt = {}) {
       let bx0 = hx2 - 3 + k * 6, by0 = hy - hr + 3, tx0 = hx2 - 4.5 + k * 10 + bob * (k ? 1 : -0.6), ty0 = hy - hr - 4.5 + k * 0.5 - Math.abs(bob) * 0.5, tx = bx0 + (tx0 - bx0) * 1.2, ty = by0 + (ty0 - by0) * 1.2;
       ctx2.beginPath(), ctx2.moveTo(bx0, by0), ctx2.quadraticCurveTo(bx0 + (k ? 3 : -2), ty + 3, tx, ty), _play ? (ctx2.lineWidth = 1.5, ctx2.strokeStyle = legCol, ctx2.stroke(), blob(ctx2, tx, ty, 1.8, 1.8, shade(col, 0.25), 0, 0, { gloss: 0.4 })) : (ctx2.lineWidth = 3.2, ctx2.strokeStyle = INK, ctx2.stroke(), ctx2.lineWidth = 1.5, ctx2.strokeStyle = legCol, ctx2.stroke(), blob(ctx2, tx, ty, 2, 2, shade(col, 0.25), 1.5, 0, { gloss: 0.6 }));
     }
-  softBlob(ctx2, hx2, hy, hr, hr * 0.92, col, LW), flying && ART81 && (ctx2.beginPath(), ctx2.ellipse(hx2 - 2, hy - 2, hr * 0.72, hr * 0.5, -0.4, Math.PI * 1.05, Math.PI * 1.7), ctx2.lineWidth = 1, ctx2.strokeStyle = "rgba(255,255,255,0.6)", ctx2.stroke());
+  softBlob(ctx2, hx2, hy, hr, hr * 0.92, col, LW), flying && ART81 && (ctx2.beginPath(), ctx2.ellipse(hx2 - 2, hy - 2, hr * 0.72, hr * 0.5, -0.4, Math.PI * 1.05, Math.PI * 1.7), ctx2.lineWidth = 1, ctx2.strokeStyle = "rgba(255,255,255,0.6)", ctx2.stroke()), black && (ctx2.beginPath(), ctx2.ellipse(hx2 - 3.2, hy - 4.4, 3.4, 1.6, -0.5, 0, 7), ctx2.fillStyle = "rgba(255,255,255,0.72)", ctx2.fill(), ctx2.beginPath(), ctx2.ellipse(-12.5, -3.2, 3.6, 1.5, -0.4, 0, 7), ctx2.fillStyle = "rgba(255,255,255,0.55)", ctx2.fill());
   let e1x = hx2 + 0.2, e2x = hx2 + 8.6, ey = hy + 1.6, blink = opt.blink, mood = opt.mood || (cheer ? "cheer" : "");
   if (type === "gasmask") {
     ctx2.beginPath(), ctx2.moveTo(hx2 - hr + 1, hy - 3), ctx2.quadraticCurveTo(hx2 - 2, hy - 6, e1x, ey - 1), ctx2.lineWidth = 3, ctx2.strokeStyle = "#6f6a7c", ctx2.stroke();
@@ -16086,17 +16261,60 @@ function drawAnt(ctx2, type, phase = 0, opt = {}) {
   }
   endAnt();
 }
-var spriteCache = /* @__PURE__ */ new Map(), ANT_FRAMES = 12;
+var spriteCache = /* @__PURE__ */ new Map(), spriteBytes = 0, ANT_FRAMES = 12;
+function spriteEntryBytes(s) {
+  let cv = s && s.cv;
+  return cv && cv.width && cv.height ? cv.width * cv.height * 4 : Math.max(4, Math.ceil(s && s.w || 1) * Math.ceil(s && s.h || 1) * 4);
+}
+function trimSpriteCache() {
+  for (; spriteBytes > SPRITE_CACHE_BUDGET && spriteCache.size > 1; ) {
+    let k = spriteCache.keys().next().value, e = spriteCache.get(k);
+    spriteBytes -= spriteEntryBytes(e), spriteCache.delete(k);
+  }
+  spriteBytes < 0 && (spriteBytes = 0);
+}
+function clearSpriteCache() {
+  spriteCache.clear(), spriteBytes = 0;
+}
+function spriteCachePut(key, s) {
+  return spriteCache.has(key) && (spriteBytes -= spriteEntryBytes(spriteCache.get(key)), spriteCache.delete(key)), spriteCache.set(key, s), spriteBytes += spriteEntryBytes(s), trimSpriteCache(), s;
+}
 function antSprite(type, frame2, carrying, dpr2, variant = "", opt = {}) {
   let play = !!(opt && opt.play), hue = opt && opt.hue || 0, key = type + frame2 + (carrying ? "c" : "") + dpr2 + variant + (play ? "P" : "") + (hue ? "h" + hue : ""), s = spriteCache.get(key);
-  if (s) return s;
+  if (s)
+    return spriteCache.delete(key), spriteCache.set(key, s), s;
   let S2 = ANTS[type].size, w = Math.ceil(80 * S2), h = Math.ceil(84 * S2), cv = makeCanvas(Math.ceil(w * dpr2), Math.ceil(h * dpr2)), g = cv.getContext("2d");
-  return g.scale(dpr2, dpr2), g.translate(w / 2, h * 0.66), drawAnt(g, type, frame2 / ANT_FRAMES, { carrying, blink: frame2 === 7 && !isQueen(type), grey: variant === "g", mood: variant === "h" ? "hurt" : variant === "d" ? "dizzy" : "", pose: variant === "cheer" ? "cheer" : "", play, hue }), s = { cv, w, h, ox: w / 2, oy: h * 0.66 }, spriteCache.set(key, s), s;
+  return g.scale(dpr2, dpr2), g.translate(w / 2, h * 0.66), drawAnt(g, type, frame2 / ANT_FRAMES, { carrying, blink: frame2 === 7 && !isQueen(type), grey: variant === "g", mood: variant === "h" ? "hurt" : variant === "d" ? "dizzy" : "", pose: variant === "cheer" ? "cheer" : "", play, hue }), s = { cv, w, h, ox: w / 2, oy: h * 0.66 }, spriteCachePut(key, s);
 }
 function makeCanvas(w, h) {
   if (typeof OffscreenCanvas < "u") return new OffscreenCanvas(w, h);
   let c = document.createElement("canvas");
   return c.width = w, c.height = h, c;
+}
+var bakeCache = /* @__PURE__ */ new Map(), bakeDpr = 1, bakeLow = !1;
+function setBakeEnv(dpr2, low) {
+  let d = dpr2 || 1, lg = !!low;
+  (d !== bakeDpr || lg !== bakeLow) && (bakeCache.clear(), bakeDpr = d, bakeLow = lg);
+}
+function clearBakeCache() {
+  bakeCache.clear();
+}
+function bakeSprite(key, w, h, ox, oy, dpr2, draw) {
+  let k = key + "@" + dpr2 + (bakeLow ? "L" : ""), s = bakeCache.get(k);
+  if (s)
+    return bakeCache.delete(k), bakeCache.set(k, s), s;
+  let cv = makeCanvas(Math.max(1, Math.ceil(w * dpr2)), Math.max(1, Math.ceil(h * dpr2))), g = cv.getContext("2d");
+  return g.scale(dpr2, dpr2), g.translate(ox, oy), draw(g), s = { cv, w, h, ox, oy }, bakeCache.set(k, s), s;
+}
+function drawMapNodeCached(ctx2, x, y, i, st, t = 0, dpr2 = bakeDpr) {
+  let R = st.boss ? 29 : 27;
+  st.next && (ctx2.save(), ctx2.beginPath(), ctx2.ellipse(x, y + 3, R + 7 + Math.sin(t * 4) * 2, R * 0.92 + 6, 0, 0, 7), ctx2.fillStyle = "rgba(255,212,94,0.35)", ctx2.fill(), ctx2.restore());
+  let key = "mn:" + i + ":" + (st.open ? 1 : 0) + (st.cleared ? 1 : 0) + (st.boss ? 1 : 0) + ((st.stars || 0) >= 3 ? 1 : 0), spr = bakeSprite(key, 96, 100, 48, 52, dpr2, (g) => mapNode(g, 0, 0, i, { ...st, next: !1 }, 0));
+  ctx2.drawImage(spr.cv, x - spr.ox, y - spr.oy, spr.w, spr.h);
+}
+function drawTowerIcon(ctx2, type, dpr2 = bakeDpr) {
+  let spr = bakeSprite("ti:" + type, 112, 120, 56, 80, dpr2, (g) => drawTower(g, type, 0, null));
+  ctx2.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h);
 }
 var CARD_COLORS = Object.fromEntries(Object.entries(TOWERS).map(([k, v]) => [k, v.color])), HERO_GLOSS = { spray: [-5.5, -16, 2.6, 6.2], sound: [-9, -19, 5.5, 2.2], heart: [-4, -16, 2, 5], zapper: [-5.4, -29, 2.2, 6], tractor: [-8, -21.5, 5, 2], slingshot: [-5.6, -14, 1.5, 4.5], ball: [-5, -34, 2.2, 3.6], gate: [-2, -20, 1.2, 5], fan: [-7, -19, 3, 5], laser: [-4, -22, 3.6, 2.2], lizard: null, glue: null, lava: null, moosie: null };
 function heroGloss(ctx2, type, lvl) {
@@ -16123,12 +16341,14 @@ var partCache = /* @__PURE__ */ new Map(), partHits = 0, partMisses = 0, partByt
 function setSkinPads(m) {
   SKIN_PAD = m || {};
 }
-var tpad = (type, old) => ART81 ? SKIN_PAD[type] || TOWER_PAD[type] : old, MOTION = { reduced: !1, bobTowers: !1, hop: 0 }, BOBV = null;
+var tpad = (type, old) => ART81 ? SKIN_PAD[type] || TOWER_PAD[type] : old, MOTION = { reduced: !1, bobTowers: !1, hop: 0 };
+MOTION.lowGraphics = !1;
+var BOBV = null;
 function bodyScale(ctx2) {
   ART81 && (MOTION.hop && ctx2.translate(0, -MOTION.hop), BOBV !== null && (ctx2.translate(0, 8), ctx2.translate(0, -1.2 * (0.5 + 0.5 * BOBV)), ctx2.scale(1, 1 + 0.012 * BOBV), ctx2.translate(0, -8)), ctx2.translate(0, 8), ctx2.scale(TOWER_K, TOWER_K), ctx2.translate(0, -8), BODYK = TOWER_K);
 }
 function clearTowerCache() {
-  partCache.clear(), partBytes = 0;
+  partCache.clear(), partBytes = 0, clearSpriteCache(), clearBakeCache();
 }
 function devScale2(ctx2) {
   let sc = 1;
@@ -16314,7 +16534,9 @@ function drawMoosie(ctx2, t, tw) {
   }
 }
 function drawTower(ctx2, type, t = 0, tw = null) {
-  let T = TOWERS[type], aim = tw ? tw.aim : -0.6, fx = tw ? tw.fireFx : 0, lvl = tw && tw.lvl || 1, lk = lvKey(lvl);
+  let T = TOWERS[type], aim = tw ? tw.aim : -0.6, fx = tw ? tw.fireFx : 0;
+  MOTION.lowGraphics && !(fx > 0) && (t = 0);
+  let lvl = tw && tw.lvl || 1, lk = lvKey(lvl);
   switch (ctx2.save(), ctx2.lineJoin = "round", ctx2.lineCap = "round", BODYK = 1, BOBV = ART81 && MOTION.bobTowers && tw && !MOTION.reduced && !(tw.fireFx > 0) ? Math.sin(Math.PI * 2 * t / 2.4 + (tw.id || 0) * 0.83) : null, T.place === "side" && baked(ctx2, "ring76", (g) => {
     g.beginPath(), g.ellipse(0, 10.2, 19.2, 9.6, 0, 0, 7), g.fillStyle = "#7d5a40", g.fill(), g.lineWidth = 3, g.strokeStyle = INK, g.stroke(), drawGlossyBlob(g, 0, 9, 19.5, 10.5, "#a67c5c", { lw: 2.6, gloss: 0.5 });
   }), lvl >= 4 && T.place === "side" && baked(ctx2, "plinth", plinthPaths), lvl >= 2 && T.place === "side" && (baked(ctx2, "trim", (g) => {
@@ -16402,16 +16624,20 @@ function drawTower(ctx2, type, t = 0, tw = null) {
       let nb = lvl >= 2 ? 4 : 3;
       for (let k = 0; k < nb; k++) {
         let a = spin + k * Math.PI * 2 / nb;
-        ctx2.beginPath(), ctx2.ellipse(Math.cos(a) * 6, Math.sin(a) * 6, 6, 3.2, a, 0, 7);
-        let g = ctx2.createLinearGradient(-6, -6, 6, 6);
-        g.addColorStop(0, "#a6ece2"), g.addColorStop(1, "#5fc4b6"), ctx2.fillStyle = g, ctx2.fill(), ctx2.lineWidth = 1.3 / wf * 0.8, ctx2.strokeStyle = INK, ctx2.stroke();
+        if (ctx2.beginPath(), ctx2.ellipse(Math.cos(a) * 6, Math.sin(a) * 6, 6, 3.2, a, 0, 7), MOTION.lowGraphics)
+          ctx2.fillStyle = "#7fd4c8";
+        else {
+          let g = ctx2.createLinearGradient(-6, -6, 6, 6);
+          g.addColorStop(0, "#a6ece2"), g.addColorStop(1, "#5fc4b6"), ctx2.fillStyle = g;
+        }
+        ctx2.fill(), ctx2.lineWidth = 1.3 / wf * 0.8, ctx2.strokeStyle = INK, ctx2.stroke();
       }
       if (ctx2.globalAlpha = 1, ctx2.restore(), ctx2.restore(), baked(ctx2, "fan:above:" + v + ":" + (lvl >= 3 ? 3 : 1), (g) => {
         g.save(), cage(g);
         for (let k = 0; k < 6; k++)
           g.beginPath(), g.moveTo(0, 0), g.lineTo(Math.cos(k * 1.047 + 0.5) * 13, Math.sin(k * 1.047 + 0.5) * 13), g.lineWidth = 0.8 / wf, g.strokeStyle = "rgba(82,60,75,0.45)", g.stroke();
         g.beginPath(), g.arc(0, 0, 14, 0, 7), g.lineWidth = 2.6 / Math.max(wf, 0.6), g.strokeStyle = INK, g.stroke(), lvl >= 3 && (g.beginPath(), g.arc(0, 0, 16, 0, 7), g.lineWidth = 2.4 / Math.max(wf, 0.6), g.strokeStyle = "#c4ccd8", g.stroke(), g.lineWidth = 1, g.strokeStyle = INK, g.stroke()), g.beginPath(), g.arc(0, 0, 11.5, Math.PI * 1.1, Math.PI * 1.5), g.lineWidth = 1.5, g.strokeStyle = "rgba(255,255,255,0.8)", g.stroke(), g.restore(), g.save(), g.translate(0, -16), back ? blob(g, mx, my, 6, 6, "#bfe9e2", 1.8) : blob(g, ax * 3, ay * 1.5, 2.6, 2.6, "#ff9ab0", 1.3), g.restore();
-      }), tw) {
+      }), tw && !MOTION.lowGraphics) {
         ctx2.save(), ctx2.translate(0, -16), ctx2.globalAlpha = 0.5;
         for (let k = 0; k < 2; k++) {
           let d = 16 + (t * 1.6 + k * 0.5) % 1 * 10;
@@ -18049,21 +18275,21 @@ function applyLayout() {
   let L = screenLayout({ cw, ch, insetB, insetT, meta: isMeta(), W, H, metaH: META_H, barH: BAR_H });
   scale = L.scale, offX = L.offX, offY = L.offY;
   let px = Math.max(1, Math.round(dpr * scale * 2) / 2);
-  px !== pxRatio && (pxRatio = px, S.bgCache = {}, clearTowerCache());
+  px !== pxRatio && (pxRatio = px, S.bgCache = {}, clearTowerCache(), setBakeEnv(pxRatio, lowGraphics()));
 }
 function viewSize() {
   let vv = window.visualViewport;
   return { w: vv ? vv.width : window.innerWidth, h: vv ? vv.height : window.innerHeight, x: vv ? vv.offsetLeft : 0, y: vv ? vv.offsetTop : 0 };
 }
 function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  dpr = canvasDpr(window.devicePixelRatio, lowGraphics());
   let v = viewSize();
   cw = v.w, ch = v.h, insetB = readInset(), insetT = readInsetTop(), canvas.width = Math.round(cw * dpr), canvas.height = Math.round(ch * dpr), canvas.style.position = "fixed", canvas.style.left = v.x + "px", canvas.style.top = v.y + "px", canvas.style.width = cw + "px", canvas.style.height = ch + "px";
   try {
     window.scrollTo(0, 0);
   } catch {
   }
-  applyLayout(), S.bgCache = {}, S.bdCache = {}, clearTowerCache();
+  applyLayout(), S.bgCache = {}, S.bdCache = {}, clearTowerCache(), setBakeEnv(pxRatio, lowGraphics());
 }
 window.addEventListener("resize", resize);
 function refreshInset() {
@@ -18404,7 +18630,7 @@ function addFx(f) {
       }
   }
   S.fx.push(f);
-  let cap = S.speed >= 4 ? 220 : 300;
+  let cap = battleFxCap(S.speed, lowGraphics());
   if (S.fx.length > cap) {
     let n = 0, j = 0;
     for (let i = 0; i < S.fx.length; i++) {
@@ -18480,6 +18706,10 @@ function towerImpact(tp, x, y, shape, opt = {}) {
 var SHARD_COL = { armored: "#b8c3d4", gasmask: "#a9c9a0", glazed: "#ffa6dc", small_gasmask: "#a9c9a0", small_armed: "#b8c3d4", sprinter: "#b8c3d4", queen5: "#ffa6dc", drone: "#f3c98b", queen6: "#e8a33d" };
 function deathExtras(e) {
   if (!ART81 || reducedMotion()) return;
+  if (lowGraphics()) {
+    addFx({ k: "spark", x: e.x, y: e.y - 8, life: 0.25, max: 0.25, col: "#fff7a8" });
+    return;
+  }
   let D0 = ANTS[e.ant];
   if (e.ant === "queen5") {
     let fast2 = S.speed >= 4, n = fast2 ? 12 : 24, cols = ["#ffe27a", "#8fd0f7", "#ffffff", "#a8e6a1", "#ff6f91", "#f7b6c8"];
@@ -18523,9 +18753,11 @@ function killFx(e) {
     return;
   }
   let fast = S.speed >= 4;
-  for (let i = 0; i < (fast ? 1 : 4); i++) addFx({ k: "crumbBit", x: e.x, y: e.y - 6, vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 60, life: 0.6, max: 0.6 });
+  for (let i = 0; i < (fast ? 1 : 4) && !(lowGraphics() && i >= 1); i++)
+    addFx({ k: "crumbBit", x: e.x, y: e.y - 6, vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 60, life: 0.6, max: 0.6 });
   addFx({ k: "ko", x: e.x, y: e.y, ant: e.ant, fall: !!(ART81 && ANTS[e.ant] && ANTS[e.ant].flying), life: 0.32, max: 0.32, face: Math.random() < 0.5 ? 1 : -1 });
-  for (let i = 0; i < (fast ? 2 : 5); i++) addFx({ k: "puff", x: e.x + (Math.random() - 0.5) * 10, y: e.y + (Math.random() - 0.5) * 6, vx: (Math.random() - 0.5) * 40, vy: -Math.random() * 30, r: 4 + Math.random() * 4, life: 0.5, max: 0.5 });
+  for (let i = 0; i < (fast ? 2 : 5) && !(lowGraphics() && i >= 2); i++)
+    addFx({ k: "puff", x: e.x + (Math.random() - 0.5) * 10, y: e.y + (Math.random() - 0.5) * 6, vx: (Math.random() - 0.5) * 40, vy: -Math.random() * 30, r: 4 + Math.random() * 4, life: 0.5, max: 0.5 });
   e.crumbs > 0 && addFloatText(S.fx, { k: "crumbTxt", key: "crumb", x: e.x, y: e.y - 14, n: e.crumbs, fmt: (n) => n, life: 0.9 }), sfx("pop");
 }
 function swatHitFx(e) {
@@ -18860,7 +19092,7 @@ function drawCapsOverlay() {
 }
 function render(dt) {
   let rt0 = performance.now();
-  if (MOTION.reduced = reducedMotion(), setMoosieClock(S.battle ? S.battle.time : null), prevButtons = buttons, buttons = [], ctx.setTransform(1, 0, 0, 1, 0, 0), ctx.fillStyle = BG, ctx.fillRect(0, 0, canvas.width, canvas.height), applyLayout(), ctx.setTransform(dpr * scale, 0, 0, dpr * scale, offX * dpr, offY * dpr), S.skinSrc !== S.save.skins && (S.skinSrc = S.save.skins, setSkinPads(skinPads(S.save))), drawBackdrop(), renderTabBar(dt), S.screen === "map" ? renderMapScreen() : S.screen === "prep" ? renderPrep() : S.screen === "battle" ? renderBattle(dt) : S.screen === "cards" ? renderCards() : S.screen === "card" ? renderCardView() : S.screen === "shop" ? renderShop() : S.screen === "cabinet" ? renderCabinet() : S.screen === "antbook" && renderAntBook(), renderFireworks(dt), S.reveal.length && S.reveal[0].at <= S.t && renderReveal(dt), S.pack && renderPack(dt), S.toast) {
+  if (MOTION.reduced = reducedMotion(), MOTION.lowGraphics = lowGraphics(), setBakeEnv(pxRatio, lowGraphics()), setMoosieClock(S.battle ? S.battle.time : null), prevButtons = buttons, buttons = [], ctx.setTransform(1, 0, 0, 1, 0, 0), ctx.fillStyle = BG, ctx.fillRect(0, 0, canvas.width, canvas.height), applyLayout(), ctx.setTransform(dpr * scale, 0, 0, dpr * scale, offX * dpr, offY * dpr), S.skinSrc !== S.save.skins && (S.skinSrc = S.save.skins, setSkinPads(skinPads(S.save))), drawBackdrop(), renderTabBar(dt), S.screen === "map" ? renderMapScreen() : S.screen === "prep" ? renderPrep() : S.screen === "battle" ? renderBattle(dt) : S.screen === "cards" ? renderCards() : S.screen === "card" ? renderCardView() : S.screen === "shop" ? renderShop() : S.screen === "cabinet" ? renderCabinet() : S.screen === "antbook" && renderAntBook(), renderFireworks(dt), S.reveal.length && S.reveal[0].at <= S.t && renderReveal(dt), S.pack && renderPack(dt), S.toast) {
     if (S.toast.t -= dt, ctx.save(), ctx.globalAlpha = Math.min(1, S.toast.t * 5), S.toast.small) {
       ctx.font = `bold 12px ${FONT}`;
       let w = Math.min(360, Math.max(80, ctx.measureText(S.toast.msg).width + 26)), y = TRAY_Y - 30;
@@ -18977,14 +19209,16 @@ function renderSettings() {
   let x = 70, y = 90, w = 260, h = 560;
   panel(x, y, w, h, "#fff6ee", 20), button("setPanel", x, y, w, h, () => {
   }), text(ctx, "Settings", 200, y + 28, 22, "#ffb3c1");
-  let st = S.save.settings || {}, muted2 = st.muted, rmv = st.reduceMotion || "auto", hap = st.haptics !== !1, setS = (k, v) => {
+  let st = S.save.settings || {}, muted2 = st.muted, rmv = st.reduceMotion || "auto", hap = st.haptics !== !1, lg = !!st.lowGraphics, setS = (k, v) => {
     S.save.settings = { ...S.save.settings || {}, [k]: v }, persist(), sfx("tap");
   };
-  drawButton(x + 24, y + 54, w - 48, 52, muted2 ? "Sound: Off" : "Sound: On", muted2 ? "#fff3e6" : "#9fe0b5", { size: 17 }), button("setSound", x + 24, y + 50, w - 48, 60, () => {
+  drawButton(x + 24, y + 50, w - 48, 46, muted2 ? "Sound: Off" : "Sound: On", muted2 ? "#fff3e6" : "#9fe0b5", { size: 16 }), button("setSound", x + 24, y + 48, w - 48, 50, () => {
     S.save.settings = { ...S.save.settings || {}, muted: !muted2 }, setMuted(!muted2), persist(), sfx("tap");
-  }), drawButton(x + 24, y + 122, w - 48, 52, "Reduce motion: " + (rmv === "on" ? "On" : rmv === "off" ? "Off" : "Auto"), rmv === "on" ? "#9fe0b5" : "#fff3e6", { size: 16 }), button("setReduce", x + 24, y + 118, w - 48, 60, () => setS("reduceMotion", rmv === "auto" ? "on" : rmv === "on" ? "off" : "auto")), drawButton(x + 24, y + 190, w - 48, 52, hap ? "Haptics: On" : "Haptics: Off", hap ? "#9fe0b5" : "#fff3e6", { size: 17 }), button("setHaptics", x + 24, y + 186, w - 48, 60, () => setS("haptics", !hap));
+  }), drawButton(x + 24, y + 102, w - 48, 46, "Reduce motion: " + (rmv === "on" ? "On" : rmv === "off" ? "Off" : "Auto"), rmv === "on" ? "#9fe0b5" : "#fff3e6", { size: 15 }), button("setReduce", x + 24, y + 100, w - 48, 50, () => setS("reduceMotion", rmv === "auto" ? "on" : rmv === "on" ? "off" : "auto")), drawButton(x + 24, y + 154, w - 48, 46, hap ? "Haptics: On" : "Haptics: Off", hap ? "#9fe0b5" : "#fff3e6", { size: 16 }), button("setHaptics", x + 24, y + 152, w - 48, 50, () => setS("haptics", !hap)), drawButton(x + 24, y + 206, w - 48, 46, lg ? "Low Graphics: On" : "Low Graphics: Off", lg ? "#9fe0b5" : "#fff3e6", { size: 15 }), button("setLowGfx", x + 24, y + 204, w - 48, 50, () => {
+    setS("lowGraphics", !lg), MOTION.lowGraphics = !lg, resize();
+  });
   let sure = S.confirmReset > S.t;
-  drawButton(x + 24, y + 258, w - 48, 52, sure ? "Sure? Tap again" : "Reset progress", "#ffb3b3", { size: sure ? 16 : 17 }), button("setReset", x + 24, y + 254, w - 48, 60, () => {
+  drawButton(x + 24, y + 258, w - 48, 46, sure ? "Sure? Tap again" : "Reset progress", "#ffb3b3", { size: sure ? 15 : 16 }), button("setReset", x + 24, y + 256, w - 48, 50, () => {
     if (S.confirmReset > S.t) {
       let keepSet = S.save.settings;
       S.save = newSave(), keepSet && (S.save.settings = keepSet), touch(S.save, now()), persist(), S.confirmReset = 0, S.cardsBlinkUntil = 0, closeSettings(), toast("Progress reset");
@@ -18992,9 +19226,9 @@ function renderSettings() {
       S.confirmReset = S.t + 3;
   });
   let bigText = st.textSize === "large";
-  drawButton(x + 24, y + 326, w - 48, 52, bigText ? "Text: Large" : "Text: Normal", bigText ? "#9fe0b5" : "#fff3e6", { size: 16 }), button("setText", x + 24, y + 322, w - 48, 60, () => setS("textSize", bigText ? "normal" : "large"));
+  drawButton(x + 24, y + 310, w - 48, 46, bigText ? "Text: Large" : "Text: Normal", bigText ? "#9fe0b5" : "#fff3e6", { size: 16 }), button("setText", x + 24, y + 308, w - 48, 50, () => setS("textSize", bigText ? "normal" : "large"));
   let sfxV = st.sfxVol == null ? 1 : st.sfxVol, musV = st.musicVol == null ? 0.35 : st.musicVol;
-  drawButton(x + 24, y + 394, w - 48, 44, `SFX ${Math.round(sfxV * 100)}%`, "#fff3e6", { size: 15 }), button("setSfx", x + 24, y + 390, w - 48, 52, () => setS("sfxVol", sfxV <= 0 ? 1 : Math.round((sfxV - 0.25) * 100) / 100)), drawButton(x + 24, y + 446, w - 48, 44, `Music ${Math.round(musV * 100)}%`, "#fff3e6", { size: 15 }), button("setMusic", x + 24, y + 442, w - 48, 52, () => setS("musicVol", musV <= 0 ? 0.35 : Math.round((musV - 0.25) * 100) / 100)), drawButton(x + 24, y + 498, w - 48, 44, "Close", "#fff3e6", { size: 17 }), button("setClose", x + 24, y + 494, w - 48, 52, () => closeSettings());
+  drawButton(x + 24, y + 362, w - 48, 44, `SFX ${Math.round(sfxV * 100)}%`, "#fff3e6", { size: 15 }), button("setSfx", x + 24, y + 360, w - 48, 48, () => setS("sfxVol", sfxV <= 0 ? 1 : Math.round((sfxV - 0.25) * 100) / 100)), drawButton(x + 24, y + 410, w - 48, 44, `Music ${Math.round(musV * 100)}%`, "#fff3e6", { size: 15 }), button("setMusic", x + 24, y + 408, w - 48, 48, () => setS("musicVol", musV <= 0 ? 0.35 : Math.round((musV - 0.25) * 100) / 100)), drawButton(x + 24, y + 458, w - 48, 44, "Close", "#fff3e6", { size: 17 }), button("setClose", x + 24, y + 456, w - 48, 48, () => closeSettings());
 }
 function bakeBackdrop() {
   let k = Math.min(1, 2 / dpr), cv = document.createElement("canvas");
@@ -19047,14 +19281,16 @@ function drawBackdrop() {
     };
     tx1 > tx0 && ty1 > ty0 && m > 0 ? (strip(0, 0, canvas.width, ty0), strip(0, ty1, canvas.width, canvas.height), strip(0, ty0, tx0, ty1), strip(tx1, ty0, canvas.width, ty1)) : strip(0, 0, canvas.width, canvas.height);
   } else ctx.drawImage(bd, 0, 0, bd.width, bd.height, 0, 0, canvas.width, canvas.height);
-  ctx.restore(), ctx.save(), ctx.globalAlpha = 0.35, ctx.fillStyle = "#ffffff";
-  for (let i = 0; i < 14; i++) {
-    let x = i * 97 % W, y = (i * 173 + S.t * 6) % (H + 40) - 20;
-    ctx.beginPath(), ctx.arc(x, y, 6 + i % 3 * 3, 0, 7), ctx.fill();
+  if (ctx.restore(), !lowGraphics()) {
+    ctx.save(), ctx.globalAlpha = 0.35, ctx.fillStyle = "#ffffff";
+    for (let i = 0; i < 14; i++) {
+      let x = i * 97 % W, y = (i * 173 + S.t * 6) % (H + 40) - 20;
+      ctx.beginPath(), ctx.arc(x, y, 6 + i % 3 * 3, 0, 7), ctx.fill();
+    }
+    ctx.restore();
   }
-  ctx.restore();
 }
-var MAPVIEW = { top: 194, bottom: 654 }, WORLD_GAP = 96;
+var WORLD_GAP = 96;
 function nodePos(i) {
   let w = worldOf(i), j = i - WORLD_START[w], row = (w - 1) * 5 + Math.floor(j / 2), col = j % 2;
   return { x: 110 + (row % 2 ? 1 - col : col) * 180 + Math.sin(i * 1.7) * 18, y: 600 - row * 88 - (w - 1) * WORLD_GAP };
@@ -19149,7 +19385,7 @@ function cardsBlinkOn() {
 function renderMapScreen() {
   ctx.save(), ctx.translate(200, 60);
   let wob = Math.sin(S.t * 2) * 2;
-  text(ctx, "Crumb", -22, -8 + wob, 40, "#ffd27a"), text(ctx, "Defense", 26, 28 - wob, 36, "#ffb3c1"), ctx.restore(), drawCookie(ctx, 64, 66, 0.9, S.t, {}), ctx.save(), ctx.translate(336, 86), ctx.scale(1.6, 1.6), drawAnt(ctx, "worker", S.t * 1.2 % 1), ctx.restore(), panel(158, 112, 110, 36, "#fff6ee", 18), diamondIcon(ctx, 178, 130, 1.1), text(ctx, String(S.save.diamonds || 0), 224, 131, 18, "#7fd3ff"), panel(276, 112, 116, 36, "#fff6ee", 18), coinIcon(ctx, 296, 130, 1.2), text(ctx, String(S.save.coins), 344, 131, 18, "#ffd45e");
+  text(ctx, "Crumb", -22, -8 + wob, 40, "#ffd27a"), text(ctx, "Defense", 26, 28 - wob, 36, "#ffb3c1"), ctx.restore(), drawCookie(ctx, 64, 66, 0.9, S.t, {}), ctx.save(), ctx.translate(336, 86), ctx.scale(1.6, 1.6), blitAntSprite("worker", Math.floor(S.t * 1.2 % 1 * ANT_FRAMES) % ANT_FRAMES), ctx.restore(), panel(158, 112, 110, 36, "#fff6ee", 18), diamondIcon(ctx, 178, 130, 1.1), text(ctx, String(S.save.diamonds || 0), 224, 131, 18, "#7fd3ff"), panel(276, 112, 116, 36, "#fff6ee", 18), coinIcon(ctx, 296, 130, 1.2), text(ctx, String(S.save.coins), 344, 131, 18, "#ffd45e");
   let claim2 = canClaim(S.save, now());
   claim2 && (rr(ctx, 10, 106, 74, 74, 20), ctx.fillStyle = `rgba(255,212,94,${0.3 + 0.25 * Math.sin(S.t * 5)})`, ctx.fill()), rr(ctx, 14, 110, 66, 66, 16), ctx.fillStyle = claim2 ? "#ffe7a8" : "#fbe3ee", ctx.fill(), ctx.lineWidth = 2.5, ctx.strokeStyle = INK, ctx.stroke(), giftIcon(ctx, 14 + 66 / 2, 136 + (claim2 ? Math.sin(S.t * 5) * 1.5 : 0), 1.05), plainText("Calendar", 14 + 66 / 2, 162, 12, "#5a4652", "center", "700"), claim2 && (blob(ctx, 78, 112, 8, 8, "#ff6f91", 1.6), text(ctx, "!", 78, 110 + 2.5, 12)), button("calendar", 10, 106, 74, 74, () => openCalendar()), S.mapScroll = clampScroll(S.mapScroll || 0);
   let sc = S.mapScroll;
@@ -19159,8 +19395,10 @@ function renderMapScreen() {
   let lifeOn = ART81 && !reducedMotion(), shines = 0, lastCleared = -1;
   if (lifeOn) for (let i = 0; i < LEVELS.length; i++) S.save.levels[i].cleared && (lastCleared = i);
   for (let i = 0; i < LEVELS.length; i++) {
-    let p = nodePos(i), L = S.save.levels[i], open = levelUnlocked(S.save, i), w = worldOf(i), boss = i === WORLD_START[w] + WORLDS.find((x) => x.id === w).levels - 1, isNext = open && !L.cleared, bounce = isNext ? Math.abs(Math.sin(S.t * 3)) * 4 : 0;
-    if (mapNode(ctx, p.x, p.y - bounce, i, { open, cleared: L.cleared, next: isNext, stars: L.stars, boss }, S.t), boss && (ctx.save(), ctx.translate(p.x + 24, p.y - 30 - bounce), ctx.scale(0.55, 0.55), drawAnt(ctx, QUEENS[w].type, 0.2), ctx.restore()), lifeOn && L.stars >= 3 && shines < 4 && p.y + sc > MAPVIEW.top && p.y + sc < MAPVIEW.bottom) {
+    let p = nodePos(i), L = S.save.levels[i], open = levelUnlocked(S.save, i), sy = p.y + sc;
+    if (S.layoutNodes.push({ i, x: p.x, y: sy }), !mapNodeInView(sy)) continue;
+    let w = worldOf(i), boss = i === WORLD_START[w] + WORLDS.find((x) => x.id === w).levels - 1, isNext = open && !L.cleared, bounce = isNext ? Math.abs(Math.sin(S.t * 3)) * 4 : 0;
+    if (drawMapNodeCached(ctx, p.x, p.y - bounce, i, { open, cleared: L.cleared, next: isNext, stars: L.stars, boss }, S.t, pxRatio), boss && (ctx.save(), ctx.translate(p.x + 24, p.y - 30 - bounce), ctx.scale(0.55, 0.55), blitAntSprite(QUEENS[w].type, Math.floor(0.2 * ANT_FRAMES) % ANT_FRAMES), ctx.restore()), lifeOn && L.stars >= 3 && shines < 4 && p.y + sc > MAPVIEW.top && p.y + sc < MAPVIEW.bottom) {
       let ph = (S.t + i * 1.3) % 4 / 0.6;
       ph < 1 && (shines++, fxSparkle(ctx, p.x + 15, p.y - 15, 7, "#fff7a8", ph));
     }
@@ -19177,9 +19415,7 @@ function renderMapScreen() {
       }
     }
     for (let s2 = 0; s2 < 3; s2++) starShape(ctx, p.x - 18 + s2 * 18, p.y + 32, 7, s2 < L.stars ? "#ffd45e" : "#e8dde4", 1.6);
-    fitText(LEVELS[i].name, p.x, p.y + 48, Math.max(48, Math.min(132, 2 * Math.min(p.x - 8, W - 8 - p.x))), 12, "#7a5a6a");
-    let sy = p.y + sc;
-    S.layoutNodes.push({ i, x: p.x, y: sy }), open && sy > MAPVIEW.top + 10 && sy < MAPVIEW.bottom - 10 && button("lvl" + i, p.x - 30, sy - 30, 60, 60, () => openPrep(i));
+    fitText(LEVELS[i].name, p.x, p.y + 48, Math.max(48, Math.min(132, 2 * Math.min(p.x - 8, W - 8 - p.x))), 12, "#7a5a6a"), open && sy > MAPVIEW.top + 10 && sy < MAPVIEW.bottom - 10 && button("lvl" + i, p.x - 30, sy - 30, 60, 60, () => openPrep(i));
   }
   drawNextHint(sc), ctx.restore();
   let hintW = WORLDS.map((x) => x.id).filter((id) => id >= 2).find((id) => gateY(id) + sc < MAPVIEW.top - 10);
@@ -19335,7 +19571,7 @@ function drawCard(x, y, w, h, type, opt = {}) {
   let nameY = y + h - (opt.cost != null ? ART81 ? 35 : 31 : 13), iconY = y + (nameY - y) * 0.62 + 4;
   ctx.beginPath(), ctx.arc(x + w / 2, iconY - 8, w * 0.32, 0, 7), ctx.fillStyle = "rgba(255,255,255,0.45)", ctx.fill();
   let iconS = Math.min(w / 58, (nameY - y) / 58);
-  ctx.translate(x + w / 2, iconY), ctx.scale(iconS, iconS), drawTower(ctx, type, S.t, null), ctx.restore();
+  ctx.translate(x + w / 2, iconY), ctx.scale(iconS, iconS), drawTowerIcon(ctx, type, pxRatio), ctx.restore();
   let tag = T.place === "path" ? "on trail" : T.targets === "air" ? "air only" : type === "laser" ? "gnd+air" : "";
   if (tag && h > 70 && !opt.badge && text(ctx, tag, x + w - 7, y + 11, 12, "#fff", "right"), fitText(T.short || T.name, x + w / 2, nameY, w - 10, w < 85 ? 13 : 14, "#fff"), opt.level && (blob(ctx, x + 12, y + 12, 12, 11, "#ffe36e", 2), text(ctx, "L" + opt.level, x + 12, y + 12.5, 12, "#7a4a2a", "center", null)), opt.cost != null && ART81) {
     let px = x + 8, pw = w - 16, py = y + h - 25, ph = 21;
@@ -19347,8 +19583,15 @@ function drawCard(x, y, w, h, type, opt = {}) {
   }
   opt.fresh && (rr(ctx, x + w / 2 - 19, y - 9, 38, 17, 8), ctx.fillStyle = "#ffd45e", ctx.fill(), ctx.lineWidth = 2, ctx.strokeStyle = INK, ctx.stroke(), text(ctx, "NEW", x + w / 2, y - 0.5, 12, "#fff")), ctx.restore();
 }
+function blitAntSprite(type, frame2, opt) {
+  let spr = antSprite(type, frame2, !1, pxRatio, "", opt || {});
+  ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h);
+}
+function antWalkFrame() {
+  return Math.floor(S.t * 1.3 % 1 * ANT_FRAMES) % ANT_FRAMES;
+}
 function antIcon(type, x, y, s = 1, idx = 0) {
-  ctx.save(), ctx.translate(x, y), ctx.scale(s, s), heroBob(ctx, S.t, idx), drawAnt(ctx, type, S.t * 1.3 % 1), ctx.restore();
+  ctx.save(), ctx.translate(x, y), ctx.scale(s, s), heroBob(ctx, S.t, idx), blitAntSprite(type, antWalkFrame()), ctx.restore();
 }
 function renderPrep() {
   let i = S.levelIndex, L = LEVELS[i];
@@ -19452,7 +19695,7 @@ function renderAntCard() {
   let x0 = 36, w = 328, y0 = 150, h = 400;
   panel(x0, y0, w, h, "#fff6ee"), drawChunkyText(ctx, "New ant!", 200, y0 + 36, 28, { mode: "title" }), ctx.save(), ctx.translate(200, y0 + 150);
   let sz = Math.min(1, 1.3 / D.size);
-  ctx.scale(2.2 * sz, 2.2 * sz), contactShadow(ctx, 0, 16, 22, 5, 0.22), heroBob(ctx, S.t, 0), drawAnt(ctx, t, S.t * 1.3 % 1), ctx.restore(), text(ctx, D.name, 200, y0 + 214, 20, "#7a4a5e");
+  ctx.scale(2.2 * sz, 2.2 * sz), contactShadow(ctx, 0, 16, 22, 5, 0.22), heroBob(ctx, S.t, 0), blitAntSprite(t, antWalkFrame()), ctx.restore(), text(ctx, D.name, 200, y0 + 214, 20, "#7a4a5e");
   let rk = rarityRank(t) + 1, cols = ["#b9a8b0", "#5fbf7a", "#4a90e2", "#a05ad8"];
   if (rk <= 4) for (let q = 0; q < rk; q++)
     ctx.beginPath(), ctx.arc(200 + (q - (rk - 1) / 2) * 12, y0 + 234, 4, 0, Math.PI * 2), ctx.fillStyle = cols[rk - 1], ctx.fill(), ctx.lineWidth = 1, ctx.strokeStyle = "rgba(70,40,55,.55)", ctx.stroke();
@@ -19509,7 +19752,7 @@ function renderGuide(b) {
 }
 var MOTE_COL = ["#c9a074", "#ffffff", "#b9d99a", "#ffffff", "#eef7f7", "#fff4e0"], MOTE_N = 12;
 function drawMotes(b, t) {
-  if (reducedMotion() || (S.renderMs || 0) >= 10 || S.speed >= 4) return;
+  if (lowGraphics() || reducedMotion() || (S.renderMs || 0) >= 10 || S.speed >= 4) return;
   let w = Math.min(5, worldOf(b.levelIndex) - 1), up = w === 3 ? -1 : 1;
   ctx.save(), ctx.fillStyle = MOTE_COL[w], ctx.globalAlpha = 0.3;
   for (let i = 0; i < MOTE_N; i++) {
@@ -19613,7 +19856,7 @@ function renderBattle(dt) {
       let by = 112 + (1 - Math.min(1, k / 0.25)) * -14;
       panel(30, by, 340, 58, "#5a4058", 16);
       let pulse2 = reducedMotion() ? 0.8 : 0.65 + 0.25 * Math.sin(k * 8);
-      ctx.beginPath(), ctx.arc(64, by + 29, 22, 0, 7), ctx.fillStyle = `rgba(255,210,74,${pulse2})`, ctx.fill(), ctx.save(), ctx.translate(64, by + 33), ctx.scale(0.5, 0.5), drawTower(ctx, sb.ids[0], S.t, null), ctx.restore();
+      ctx.beginPath(), ctx.arc(64, by + 29, 22, 0, 7), ctx.fillStyle = `rgba(255,210,74,${pulse2})`, ctx.fill(), ctx.save(), ctx.translate(64, by + 33), ctx.scale(0.5, 0.5), drawTowerIcon(ctx, sb.ids[0], pxRatio), ctx.restore();
       let T0 = TOWERS[sb.ids[0]];
       plainText("Picnic power!", 96, by + 19, 14, "#ffe39a", "left", "800"), plainFit(sb.ids.length === 1 ? `Your ${T0.name} learned ${T0.special.name}` : `${sb.ids.length} of your towers learned specials`, 96, by + 40, 266, 12, "#ffffff", "left", "600"), ctx.restore();
     }
@@ -19901,7 +20144,7 @@ function drawAntObj(a, ghost = !1) {
   }
   let frozen = b.time < b.freezeUntil, p = b.route(a).at(a.d);
   Math.abs(p.dx) > 0.3 && (a._face = p.dx * (a.dir || 1) >= 0 ? 1 : -1);
-  let face = a._face ?? 1, speedK2 = a.type === "small" ? 2.2 : a.type === "sprinter" ? 2.4 : a.type === "queen" ? 0.6 : a.type === "big" ? 1 : a.type === "heavy" ? 0.9 : 1.5, still = frozen || a.stunT > 0, fr = still ? 0 : Math.floor((b.time + a.id * 0.37) * speedK2 * ANT_FRAMES) % ANT_FRAMES, H2 = ANTS[a.type].heal, mood = !!H2 && (frozen || a.healCd > 0) ? "g" : a.hitFlash > 0.02 && !reducedMotion() ? "h" : a.stunT > 0 ? "d" : "", droneFx = ART81 && a.type === "drone" && !reducedMotion() && !still, vary = a.type === "worker" || a.type === "small" || a.type === "flyer", hue = vary ? a.id * 17 % 11 - 5 : 0, jit = vary ? 0.97 + a.id * 13 % 5 * 0.02 : 1, spr = antSprite(a.type, droneFx ? Math.floor((b.time + a.id * 0.037) * 14) % 2 ? 3 : 9 : fr, a.carrying > 0, pxRatio, mood, { play: !0, hue }), breathe = still ? 1 + Math.sin(S.t * 5 + a.id) * 0.035 : 1, lat = (a.id * 37 % 9 - 4) * 1.2;
+  let face = a._face ?? 1, speedK2 = a.type === "small" || a.type === "black_small" ? 2.2 : a.type === "sprinter" ? 2.4 : a.type === "queen" ? 0.6 : a.type === "big" ? 1 : a.type === "heavy" ? 0.9 : 1.5, still = frozen || a.stunT > 0, fr = still ? 0 : Math.floor((b.time + a.id * 0.37) * speedK2 * ANT_FRAMES) % ANT_FRAMES, H2 = ANTS[a.type].heal, mood = !!H2 && (frozen || a.healCd > 0) ? "g" : a.hitFlash > 0.02 && !reducedMotion() ? "h" : a.stunT > 0 ? "d" : "", droneFx = ART81 && a.type === "drone" && !reducedMotion() && !still, vary = a.type === "worker" || a.type === "small" || a.type === "flyer" || a.type === "black_worker" || a.type === "black_small" || a.type === "black_flyer", hue = antPlayHue(a.type, a.id, lowGraphics()), jit = vary ? 0.97 + a.id * 13 % 5 * 0.02 : 1, spr = antSprite(a.type, droneFx ? Math.floor((b.time + a.id * 0.037) * 14) % 2 ? 3 : 9 : fr, a.carrying > 0, pxRatio, mood, { play: !0, hue }), breathe = still ? 1 + Math.sin(S.t * 5 + a.id) * 0.035 : 1, lat = (a.id * 37 % 9 - 4) * 1.2;
   a.state === "back" && (lat = UI.carrierLane + lat * 0.4), a.dropper && (lat = 0);
   let x = a.x + p.dy * lat, y = a.y - p.dx * lat, hopY = 0, hopS = 1;
   if (a._hopT && !reducedMotion()) {
@@ -19927,7 +20170,7 @@ function drawAntObj(a, ghost = !1) {
     let q = Math.min(1, a.hitFlash / 0.12), sq = 0.12 * q * q;
     ctx.scale(1 + sq, 1 - sq);
   }
-  if (ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h), a.hitFlash > 0.04 && (ctx.globalCompositeOperation = "lighter", ctx.globalAlpha = 0.6, ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h)), a._healFlash > S.t && !ghost && (ctx.globalCompositeOperation = "lighter", ctx.globalAlpha = reducedMotion() ? 0.35 : 0.55 * Math.min(1, (a._healFlash - S.t) / 0.2), ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h)), ctx.restore(), ART81 && (a.type === "queen6" || a.type === "queen7" || a.type === "queen8") && !ghost && !frozen && a.spawnT > 0 && a.spawnT <= 0.4) {
+  if (ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h), lowGraphics() || a.hitFlash > 0.04 && (ctx.globalCompositeOperation = "lighter", ctx.globalAlpha = 0.6, ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h)), a._healFlash > S.t && !ghost && (ctx.globalCompositeOperation = "lighter", ctx.globalAlpha = reducedMotion() ? 0.35 : 0.55 * Math.min(1, (a._healFlash - S.t) / 0.2), ctx.drawImage(spr.cv, -spr.ox, -spr.oy, spr.w, spr.h)), ctx.restore(), ART81 && (a.type === "queen6" || a.type === "queen7" || a.type === "queen8") && !ghost && !frozen && a.spawnT > 0 && a.spawnT <= 0.4) {
     let jam = a.type === "queen7", frost = a.type === "queen8", q = 1 - a.spawnT / 0.4, q4 = reducedMotion() ? 1 : (Math.min(3, Math.floor(q * 4)) + 1) / 4, dx0 = x - 20 * a.size * face, dy0 = y + 10 + (reducedMotion() ? 6 : q4 * q4 * 26), rx = reducedMotion() ? 8 : Math.max(8, 4.2 * (1 + q4 * 0.7) * 1.7), ry = reducedMotion() ? 8 : Math.max(8, 5.6 * (1 + q4 * 0.7) * 1.7);
     ctx.save(), ctx.beginPath(), ctx.ellipse(dx0, dy0, rx, ry, 0, 0, 7), ctx.fillStyle = frost ? "#7ec8e8" : jam ? "#d046df" : "#e8a33d", ctx.fill(), ctx.lineWidth = 2, ctx.strokeStyle = frost ? "#3a8fb8" : jam ? "#8a3a96" : "#b56a18", ctx.stroke(), ctx.restore();
   }
@@ -20516,7 +20759,7 @@ function renderResult(dt) {
   let strip = (cy, pz, head, k) => {
     if (!(k > 0)) return;
     let x = 52, w = 296, top = cy;
-    ctx.save(), ctx.translate(200, top + blockH / 2), ctx.scale(0.5 + k * 0.5, 0.5 + k * 0.5), ctx.translate(-200, -(top + blockH / 2)), rr(ctx, x, top, w, blockH, 16), ctx.fillStyle = "#fff2b8", ctx.fill(), ctx.lineWidth = 3, ctx.strokeStyle = "#e0a830", ctx.stroke(), pz.kind === "bonus" ? (ctx.save(), ctx.translate(x + 34, top + blockH / 2), ctx.scale(1.35, 1.35), drawBonusIcon(ctx, pz.id, S.t), ctx.restore()) : (ctx.save(), ctx.translate(x + 34, top + blockH / 2 + 9), ctx.scale(0.62, 0.62), drawTower(ctx, pz.id, S.t, null), ctx.restore());
+    ctx.save(), ctx.translate(200, top + blockH / 2), ctx.scale(0.5 + k * 0.5, 0.5 + k * 0.5), ctx.translate(-200, -(top + blockH / 2)), rr(ctx, x, top, w, blockH, 16), ctx.fillStyle = "#fff2b8", ctx.fill(), ctx.lineWidth = 3, ctx.strokeStyle = "#e0a830", ctx.stroke(), pz.kind === "bonus" ? (ctx.save(), ctx.translate(x + 34, top + blockH / 2), ctx.scale(1.35, 1.35), drawBonusIcon(ctx, pz.id, S.t), ctx.restore()) : (ctx.save(), ctx.translate(x + 34, top + blockH / 2 + 9), ctx.scale(0.62, 0.62), drawTowerIcon(ctx, pz.id, pxRatio), ctx.restore());
     let label = pz.kind === "bonus" ? `+${pz.count} ${BONUSES[pz.id].name}` : pz.newCard ? `New tower: ${TOWERS[pz.id].short}!` : `${TOWERS[pz.id].short} L${pz.level}`;
     plainText(head + (pz.kind !== "bonus" && !pz.newCard ? " (card)" : ""), x + 66, top + 15, 13, "#c47a12", "left", "800"), plainFit(label, x + 66, top + blockH - 22, w - 66 - 10, 26, "#8a4a06", "left", "800"), ctx.restore();
   };
@@ -20624,7 +20867,7 @@ function drawCardPic(x, y, w, h, type, opt = {}) {
     ctx.beginPath(), ctx.arc(ax + i * 37 % aw, ay + i * 23 % ah, aw * 0.12, 0, 7), ctx.fillStyle = "#ffffff", ctx.fill();
   ctx.globalAlpha = opt.dim ? 0.42 : 1, ctx.beginPath(), ctx.ellipse(ax + aw / 2, ay + ah * 0.86, aw * 0.36, ah * 0.08, 0, 0, 7), ctx.fillStyle = "rgba(74,52,66,0.18)", ctx.fill();
   let s = (compact ? Math.min(aw / 50, ah / 46) : Math.min(aw / 54, ah / 56)) * (T.place === "path" ? 1.15 : 1);
-  ctx.translate(ax + aw / 2, ay + ah * (compact ? 0.72 : 0.62)), ctx.scale(s, s), drawTower(ctx, type, opt.still ? 0 : S.t, null), ctx.restore(), rr(ctx, ax, ay, aw, ah, r * 0.6), ctx.lineWidth = 1.6, ctx.strokeStyle = "rgba(74,52,66,0.55)", ctx.stroke();
+  ctx.translate(ax + aw / 2, ay + ah * (compact ? 0.72 : 0.62)), ctx.scale(s, s), drawTowerIcon(ctx, type, pxRatio), ctx.restore(), rr(ctx, ax, ay, aw, ah, r * 0.6), ctx.lineWidth = 1.6, ctx.strokeStyle = "rgba(74,52,66,0.55)", ctx.stroke();
   let by = ay + ah + (compact ? 2 : 3), bh = compact ? 16 : Math.max(16, h * 0.16);
   rr(ctx, x + m * 0.6, by, w - m * 1.2, bh, bh * 0.4), ctx.fillStyle = shade(T.color, -0.15), ctx.fill(), ctx.lineWidth = 1.6, ctx.strokeStyle = INK, ctx.stroke(), fitText(T.short || T.name, x + w / 2, by + bh / 2 + 0.5, w - m * 1.2 - 3.4, Math.min(14, Math.max(12, bh * 0.78)), "#fff");
   let py = by + bh + (y + h - by - bh) / 2, n = MAX_CARD_LEVEL, gap = Math.min(7, (w - 2 * m - 6) / n);
@@ -20834,22 +21077,11 @@ function renderAntBook() {
     sfx("tap"), S.antBookSel ? S.antBookSel = null : S.screen = "cards";
   });
   let sel = S.antBookSel && met.has(S.antBookSel) ? S.antBookSel : null;
-  if (!sel)
-    plainText(`Met ${keys.filter((k) => met.has(k)).length}/${keys.length}. Tap an ant for details.`, 200, 70, 12, "#7a5a6a", "center", "700"), keys.forEach((t, k) => {
-      let col = k % 4, row = Math.floor(k / 4), x = 24 + col * 88, y = 86 + row * 92, w = 80, h = 84, D = ANTS[t], m = met.has(t);
-      rr(ctx, x, y, w, h, 12), ctx.fillStyle = m ? "#fff" : "#efe3de", ctx.fill(), ctx.lineWidth = 2.2, ctx.strokeStyle = INK, ctx.stroke();
-      let nm = m ? antLabelLines(D.name.replace(" Ant", ""), w) : null, two = !!nm && nm.length > 1;
-      ctx.save(), rr(ctx, x + 2, y + 2, w - 4, h - 26 - (two ? 12 : 0), 10), ctx.clip(), ctx.translate(x + w / 2, y + 40 - (two ? 6 : 0));
-      let sz = Math.min(1, 1.3 / D.size);
-      ctx.scale(0.82 * sz, 0.82 * sz), m ? drawAnt(ctx, t, S.t * 1.3 % 1) : (ctx.globalAlpha = 0.35, drawAnt(ctx, t, 0), ctx.globalAlpha = 0.78, ctx.fillStyle = "#efe3de", ctx.fillRect(-26, -26, 52, 52)), ctx.restore(), m ? nm.forEach((ln, i) => fitText(ln, x + w / 2, y + 70 - (two ? 12 : 0) + (two ? i * 12 : 0), w - 8, 12, "#7a4a5e")) : plainText("???", x + w / 2, y + 70, 13, "#b9a6b2", "center", "800"), m && button("ab" + t, x, y, w, h, () => {
-        S.antBookSel = t, sfx("tap");
-      });
-    });
-  else {
+  if (sel) {
     let D = ANTS[sel], lv = antLevels(sel);
     ctx.save(), ctx.translate(200, 168);
     let sz = Math.min(1, 1.3 / D.size);
-    ctx.scale(1.9 * sz, 1.9 * sz), D.flying || contactShadow(ctx, 0, 16, 22, 5, 0.22), drawAnt(ctx, sel, S.t * 1.3 % 1), ctx.restore(), text(ctx, D.name, 200, 226, 22, "#7a4a5e");
+    ctx.scale(1.9 * sz, 1.9 * sz), D.flying || contactShadow(ctx, 0, 16, 22, 5, 0.22), blitAntSprite(sel, antWalkFrame()), ctx.restore(), text(ctx, D.name, 200, 226, 22, "#7a4a5e");
     let mx = { hp: Math.max(...Object.values(ANTS).map((a) => a.hp)), speed: Math.max(...Object.values(ANTS).map((a) => a.speed)) };
     [["HP", Math.log(1 + D.hp) / Math.log(1 + mx.hp), `${D.hp}`, "#ff8aa0"], ["Armor", Math.min(1, (D.armor || 0) / 6), `${D.armor || 0}`, "#8fb8f0"], ["Speed", D.speed / mx.speed, `${D.speed}`, "#9fe0b5"]].forEach(([l, f, v, c], i) => {
       let y = 258 + i * 28;
@@ -20859,6 +21091,19 @@ function renderAntBook() {
     lines.forEach((l, k) => text(ctx, l, 200, 376 + k * 19, 14, "#5a4652", "center", null));
     let shown = lv.slice(0, 12).map((n) => `L${n}`).join(" "), ly = 376 + lines.length * 19 + 16;
     text(ctx, "Seen on", 200, ly, 13, "#7a5a6a", "center", null), wrapLines(shown + (lv.length > 12 ? " ..." : ""), 320, 13).forEach((l, k) => text(ctx, l, 200, ly + 20 + k * 16, 13, "#a08090", "center", null));
+  } else {
+    plainText(`Met ${keys.filter((k) => met.has(k)).length}/${keys.length}. Tap an ant for details.`, 200, 70, 12, "#7a5a6a", "center", "700");
+    let colsN = 4, rowsN = Math.ceil(keys.length / colsN), rowH = Math.min(92, Math.floor(566 / rowsN)), cardH = rowH - 6;
+    keys.forEach((t, k) => {
+      let col = k % colsN, row = Math.floor(k / colsN), x = 24 + col * 88, y = 82 + row * rowH, w = 80, h = cardH, D = ANTS[t], m = met.has(t);
+      rr(ctx, x, y, w, h, 12), ctx.fillStyle = m ? "#fff" : "#efe3de", ctx.fill(), ctx.lineWidth = 2.2, ctx.strokeStyle = INK, ctx.stroke();
+      let nm = m ? antLabelLines(D.name.replace(" Ant", ""), w) : null, two = !!nm && nm.length > 1;
+      ctx.save(), rr(ctx, x + 2, y + 2, w - 4, h - 26 - (two ? 12 : 0), 10), ctx.clip(), ctx.translate(x + w / 2, y + Math.min(40, h * 0.48) - (two ? 6 : 0));
+      let sz = Math.min(1, 1.3 / D.size);
+      ctx.scale(0.82 * sz, 0.82 * sz), m ? blitAntSprite(t, antWalkFrame()) : (ctx.globalAlpha = 0.35, blitAntSprite(t, 0), ctx.globalAlpha = 0.78, ctx.fillStyle = "#efe3de", ctx.fillRect(-26, -26, 52, 52)), ctx.restore(), m ? nm.forEach((ln, i) => fitText(ln, x + w / 2, y + h - 14 - (two ? 12 : 0) + (two ? i * 12 : 0), w - 8, 12, "#7a4a5e")) : plainText("???", x + w / 2, y + h - 14, 13, "#b9a6b2", "center", "800"), m && button("ab" + t, x, y, w, h, () => {
+        S.antBookSel = t, sfx("tap");
+      });
+    });
   }
 }
 function renderCabinet() {
@@ -20963,6 +21208,9 @@ function reducedMotion() {
   } catch {
     return !1;
   }
+}
+function lowGraphics() {
+  return !!(S.save && S.save.settings && S.save.settings.lowGraphics);
 }
 function packSlotX(i) {
   return 24 + i * (PACK.cardW + PACK.gap);

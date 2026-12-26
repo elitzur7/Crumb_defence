@@ -39,7 +39,7 @@ test('F7: chevrons default to alpha 0.08 on every map (no per-map override left,
   assert.match(src('art.js'), /art\.chev \?\? 0\.08/); for (const [id, m] of Object.entries(tuning.maps)) assert.ok(!(m.art && m.art.chev !== undefined), id + ' has a chev override');
 });
 test('F8: Ant Book labels wrap at the space (no ellipsis), 12 px floor', () => {
-  const g = src('game.js'); assert.match(g, /function antLabelLines/); assert.ok(!/antLabelLines[\s\S]{0,400}\u2026/.test(g)); assert.match(g, /nm\.forEach\(\(ln, i\) => fitText\(ln, x \+ w \/ 2, y \+ 70 - \(two \? 12 : 0\) \+ \(two \? i \* 12 : 0\), w - 8, 12/);
+  const g = src('game.js'); assert.match(g, /function antLabelLines/); assert.ok(!/antLabelLines[\s\S]{0,400}\u2026/.test(g)); assert.match(g, /nm\.forEach\(\(ln, i\) => fitText\(ln, x \+ w \/ 2, y \+ h - 14 - \(two \? 12 : 0\) \+ \(two \? i \* 12 : 0\), w - 8, 12/);
 });
 test('F10: the only art.plate override is an explicit hide; the plate lint passes and fails its negative control', async () => {
   const { spawnSync } = await import('node:child_process'); const run = (a) => spawnSync('node', [new URL('../tools/qa-v083/plate-lint.mjs', import.meta.url).pathname, ...a], { encoding: 'utf8' });

@@ -181,7 +181,7 @@ export const TARGET_MODE_TEXT = { // v0.8.1: Front retired (M3); Healer (M1, lev
 // v0.8.2 R4: levels (1-based) where a bot sim measured a >= +5 point gain from the mode named by the hint (M12 regenerates this list). flyer = any level (rule is deck based); drone = the Syrup Queen level.
 export const HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }; // M12 (qa/v0.8.3/mode-evidence.json: v0.8.2 28 levels + L59 and drone L60 re-measured, 540 battles each): gain >= +5 points vs weak mode
 export const ART81 = !(typeof __TEST_HOOKS__ !== 'undefined' && __TEST_HOOKS__ && typeof location !== 'undefined' && /[?&]art81=0/.test(location.search)); // v0.8.1 RG1 kill-switch: every v0.8.1 art/UI/motion item is gated on it (the A13 identity batch runs with it on and off; test builds accept ?art81=0)
-export const VERSION = '0.8.12'; // keep in step with package.json and android versionName
+export const VERSION = '0.8.14'; // keep in step with package.json and android versionName
 export const TEST_GRANTS = true; // v0.8.6 TG1: the battle diamond chip can grant test diamonds. Set this false for a public build.
 export const MARBLE_R = 13; // v0.8.6 MB1: collision radius is fixed. It is not a player-facing stat.
 export const ANT_SIZES = { ...TUNING.antSizes };
@@ -218,6 +218,10 @@ const ANT_TEXT = {
   dropcarrier: { name: 'Drop Carrier', desc: 'Flies over the trail and drops a crate of workers. Laser or Zapper can stop it first.', intro: 'Drop Carrier: shoot it down before the crate opens.' },
   crate: { name: 'Supply Crate', desc: 'A dropped crate. Break it before the workers climb out.', intro: 'Supply Crate: break it before the workers climb out.' },
   queen4: { name: 'Sundae Queen', desc: 'BOSS of world 4. Calls a nurse every 9 seconds, and the nurses heal her. Takes 50 of the sundae.', intro: 'BOSS. Calls nurses that heal her.' },
+  // v0.8.13: black variants of the three basic ants. Same size / steal / fly rules, 1.5x HP and 1.5x speed.
+  black_small: { name: 'Black Scout', desc: 'A black scout. Faster and tougher than a Scout.', intro: 'A black scout. Faster and tougher than a Scout.' },
+  black_worker: { name: 'Black Worker', desc: 'A black worker. Faster and tougher than a Worker.', intro: 'A black worker. Faster and tougher than a Worker.' },
+  black_flyer: { name: 'Black Flyer', desc: 'A black flyer. Faster and tougher. Laser or Zapper!', intro: 'A black flyer. Faster and tougher. Laser or Zapper!' },
 };
 // ---------------- Queens (v0.4 item 19) ----------------
 // One queen per world, each a bit different. What a queen takes from the treat when she reaches it (`steal`) follows ONE formula:

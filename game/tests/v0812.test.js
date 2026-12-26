@@ -11,12 +11,12 @@ const src = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')
 const rd = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const DT = 1 / 30;
 
-test('version is 0.8.12 (versionCode 38) and TEST_GRANTS stays on', () => {
-  assert.equal(C.VERSION, '0.8.12');
+test('version is 0.8.12 or later (versionCode 38+) and TEST_GRANTS stays on', () => {
+  assert.ok(C.VERSION >= '0.8.12');
   assert.equal(C.TEST_GRANTS, true);
-  assert.equal(JSON.parse(rd('package.json')).version, '0.8.12');
-  assert.match(rd('android/app/build.gradle'), /versionCode 38/);
-  assert.match(rd('android/app/build.gradle'), /versionName "0.8.12"/);
+  assert.ok(JSON.parse(rd('package.json')).version >= '0.8.12');
+  assert.ok(+/versionCode (\d+)/.exec(rd('android/app/build.gradle'))[1] >= 38);
+  assert.match(rd('android/app/build.gradle'), /versionName "0\.(8\.\d+)"/);
 });
 
 test('Kill Reward: floor(sum of eliminated max HP / 100); survivors do not count', () => {

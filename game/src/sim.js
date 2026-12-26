@@ -232,7 +232,8 @@ export class Path {
 export const SPLIT_BACK = 3, SPLIT_STEP = 7, MAX_SPLIT_DEPTH = 1;
 // ---------- waves ----------
 const SPACING = { small: 0.45, worker: 1, big: 1.6, gasmask: 1, armored: 1.5, flyer: 0.8, sprinter: 0.9, heavy: 1.7, queen: 1, queen2: 1,
-  small_gasmask: 0.45, small_armed: 0.6, small_fly: 0.5, greasy: 1.1, mama: 1.6, queen3: 1, nurse: 1.5, queen4: 1, drone: 0.8, queen6: 1, shieldbearer: 1.2, queen7: 1, sugarcube: 1.25, queen8: 1 }; // v0.8.5 W8 spacing (explicit waves; this table is only the random-mix generator)
+  small_gasmask: 0.45, small_armed: 0.6, small_fly: 0.5, greasy: 1.1, mama: 1.6, queen3: 1, nurse: 1.5, queen4: 1, drone: 0.8, queen6: 1, shieldbearer: 1.2, queen7: 1, sugarcube: 1.25, queen8: 1,
+  black_small: 0.4, black_worker: 0.85, black_flyer: 0.7 }; // v0.8.13 black variants; explicit waves carry their own interval
 export function generateWaves(levelIndex, levels = C.LEVELS) {
   const L = levels[levelIndex];
   if (L.waves) return L.waves.map((groups) => expandGroups(groups, L.interval || 1));
@@ -248,7 +249,7 @@ export function generateWaves(levelIndex, levels = C.LEVELS) {
     for (let k = 0; k < count; k++) {
       let r = rng() * total, type = pool[0].type;
       for (const m of pool) { r -= m.w; if (r <= 0) { type = m.type; break; } }
-      const reps = type === 'small' || type === 'small_gasmask' || type === 'small_fly' ? 2 : 1;
+      const reps = type === 'small' || type === 'small_gasmask' || type === 'small_fly' || type === 'black_small' ? 2 : 1;
       for (let j = 0; j < reps; j++) { list.push({ t, type }); t += L.interval * SPACING[type] * (j < reps - 1 ? 0.5 : 1); }
     }
     if (L.special && L.special[n]) {
