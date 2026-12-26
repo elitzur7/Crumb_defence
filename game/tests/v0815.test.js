@@ -87,6 +87,24 @@ test('Worlds 1-6 redesigned trails stay valid, >=16 tiles, LY1-placeable, and di
   assert.ok(later.includes(1) && later.includes(2) && later.includes(3), `Worlds 2-6 nest variety ${later}`);
 });
 
+test('Plan v3 Phase A: Worker-only painterly finish keeps the frozen rig and bans shadowBlur', () => {
+  const a = rd('src/art.js');
+  const bare = a.replace(/\/\/.*$/gm, '');
+  assert.equal(C.VERSION, '0.8.15');
+  assert.equal(JSON.parse(rd('package.json')).version, '0.8.15');
+  assert.match(a, /_wp = orig === 'worker'/);
+  assert.match(a, /const sq = 1 \+ \(0\.5 - hop\) \* 0\.09/);
+  assert.match(a, /PLAY_ANT_SCALE = 0\.72/);
+  assert.match(a, /function bakeWorkerGrain/);
+  assert.match(a, /_workerGrainTried/);
+  assert.match(a, /if \(_wp\) \{ workerPaintBlob/);
+  assert.match(a, /MOTION\.lowGraphics/);
+  assert.doesNotMatch(bare, /shadowBlur\s*=/);
+  assert.doesNotMatch(bare, /\.filter\s*=/);
+  assert.match(a, /abRx = queen \? 13 : big \? 12 : 11/);
+  assert.match(a, /const hr = 12\.5/);
+});
+
 test('Worlds 7-8 keep the v0.8.6 redesigned map ids', () => {
   assert.equal(C.LEVELS[64].map, 'w7_jelly_shelf');
   assert.equal(C.LEVELS[73].map, 'w8_whisk_rail');
