@@ -76,9 +76,21 @@ function applyLayout() {
   if (px !== pxRatio) { pxRatio = px; S.bgCache = {}; A.clearTowerCache(); A.setBakeEnv(pxRatio, lowGraphics()); } // sprites are baked at the device scale
 }
 // The visible viewport, not the layout viewport. A browser chrome or a rotation can make innerHeight taller than what is on screen, which used to park the tab bar below the fold and slide the canvas sideways.
+function desktopWide(vw, vh) {
+  // Wide landscape windows (desktop browsers). Phone portrait and typical phone landscape stay full-viewport.
+  // 1000 px clears the largest current phone landscape widths, so mobile-browser layout is unchanged.
+  return vw >= 1000 && vw > vh;
+}
 function viewSize() {
   const vv = window.visualViewport;
-  return { w: vv ? vv.width : window.innerWidth, h: vv ? vv.height : window.innerHeight, x: vv ? vv.offsetLeft : 0, y: vv ? vv.offsetTop : 0 };
+  const vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight;
+  const vx = vv ? vv.offsetLeft : 0, vy = vv ? vv.offsetTop : 0;
+  if (desktopWide(vw, vh)) {
+    // Centered portrait stage scaled to the window height (design 400x800).
+    const stageH = vh, stageW = Math.min(vw, Math.round(stageH * (W / H)));
+    return { w: stageW, h: stageH, x: vx + (vw - stageW) / 2, y: vy, desktop: true };
+  }
+  return { w: vw, h: vh, x: vx, y: vy, desktop: false };
 }
 function resize() {
   dpr = canvasDpr(window.devicePixelRatio, lowGraphics()); // v0.8.14: Low Graphics caps DPR at 2; otherwise the existing cap of 3
@@ -86,6 +98,7 @@ function resize() {
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
   canvas.style.position = 'fixed'; canvas.style.left = v.x + 'px'; canvas.style.top = v.y + 'px';
   canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+  try { document.documentElement.classList.toggle('desktop-stage', !!v.desktop); } catch (e) { /* no documentElement */ }
   try { window.scrollTo(0, 0); } catch (e) { /* no window scroll */ }
   applyLayout();
   S.bgCache = {}; S.bdCache = {};
@@ -137,9 +150,11 @@ function needCrumbs(n) { toast(`Need ${n} crumbs`, '#ffd0d0'); S.crumbShake = 0.
 
 // ---------------- pointer input ----------------
 let down = null;
-function toLogical(e) { return { x: (e.clientX - offX) / scale, y: (e.clientY - offY) / scale }; }
+function canvasOrigin() { const r = canvas.getBoundingClientRect(); return { left: r.left, top: r.top }; }
+function toLogical(e) { const o = canvasOrigin(); return { x: (e.clientX - o.left - offX) / scale, y: (e.clientY - o.top - offY) / scale }; }
 canvas.addEventListener('pointerdown', (e) => {
   initAudio(); e.preventDefault();
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
   if (S.result && S.result.t < 4) S.result.coinSkip = true; // v0.8.1 G4(b): a tap skips the coin fly
   const p = toLogical(e);
   const b = hit(prevButtons, p.x, p.y);
@@ -3228,8 +3243,8 @@ if (__TEST_HOOKS__) window.__caps = () => ({ ...CAPS, frameAvg: CAPW.avg, frameW
 if (__TEST_HOOKS__) window.__game = {
   S, C, M, A, Cal, Treat,
   setClockOffset(ms) { S.clockOffset = ms; }, now, heartbeat, openCalendar, maybeShowCalendar,
-  hitAt: (cx, cy) => { const p = { x: (cx - offX) / scale, y: (cy - offY) / scale }; const b = hit(prevButtons, p.x, p.y); return b ? b.id : null; },
-  buttons: () => prevButtons.map(({ id, x, y, w, h }) => ({ id, x, y, w, h, sx: offX + (x + w / 2) * scale, sy: offY + (y + h / 2) * scale, cssW: w * scale, cssH: h * scale })),
+  hitAt: (cx, cy) => { const o = canvasOrigin(); const p = { x: (cx - o.left - offX) / scale, y: (cy - o.top - offY) / scale }; const b = hit(prevButtons, p.x, p.y); return b ? b.id : null; },
+  buttons: () => { const o = canvasOrigin(); return prevButtons.map(({ id, x, y, w, h }) => ({ id, x, y, w, h, sx: o.left + offX + (x + w / 2) * scale, sy: o.top + offY + (y + h / 2) * scale, cssW: w * scale, cssH: h * scale })); },
   go, openPrep, startBattle, finishBattle, consumeEvents, openCardView, queueReveal, launchFireworks, startMode, nodePos, gateY, maxMapScroll,
   claimGift, doMergeAll, openPackReveal, skipPack, closePack, upgradeGain, reducedMotion, spriteCache: (k) => A.spriteCacheStats(k), bakedStats: () => A.bakedStats(), clearBaked: () => A.clearBaked(),
   renderOnce: (dt = 1 / 60) => { S.t += dt; render(dt); }, // benchmark hook (test build only)

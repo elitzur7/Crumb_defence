@@ -11,6 +11,9 @@
   @font-face { font-family: 'Lilita One'; src: url('./fonts/LilitaOne-Regular.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: block; } /* v0.8.0: bundled (OFL), font-src 'self' */
   html, body { margin: 0; padding: 0; height: 100%; background: #fbe9dc; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; position: fixed; left: 0; top: 0; touch-action: none; }
+  /* Wide desktop: the canvas is a centered portrait stage; the page around it is a dark kitchen backdrop. Phone layout is unchanged. */
+  html.desktop-stage, html.desktop-stage body { background: #2c211c; }
+  html.desktop-stage canvas { box-shadow: 0 10px 36px rgba(0,0,0,.38); cursor: pointer; }
 </style>
 </head>
 <body>

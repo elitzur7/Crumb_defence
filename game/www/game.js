@@ -13549,7 +13549,7 @@ var AIR_COUNTERS = ["laser", "zapper"], TARGET_MODE_TEXT = {
   lizard: { carrier: "Targets ants carrying food first, then fewest HP left; chews after kills.", healer: "Targets healer ants first, then fewest HP left; chews after kills.", strong: "Targets the toughest ant first; chews after kills. For queen levels." },
   laser: { carrier: "Aims at ants carrying food first, then fewest HP. Heat: +12% per hit on the same ant.", healer: "Aims at healer ants first, then fewest HP. Heat: +12% per hit on the same ant.", strong: "Aims at the toughest ant first. Heat: +12% per hit. For queen levels." },
   zapper: { carrier: "First zap: food carriers first, then fewest HP. Chains to the nearest flyers (60% each jump).", healer: "First zap: healer flyers first, then fewest HP. Chains to the nearest flyers (60% each jump).", strong: "First zap: the toughest flyer first. Chains to the nearest flyers. For queen levels." }
-}, HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }, ART81 = !0, VERSION = "0.8.15", TEST_GRANTS = !0, MARBLE_R = 13, ANT_SIZES = { ...tuning_default.antSizes }, ANT_TEXT = {
+}, HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }, ART81 = !0, VERSION = "0.8.15", TEST_GRANTS = !1, MARBLE_R = 13, ANT_SIZES = { ...tuning_default.antSizes }, ANT_TEXT = {
   small: { name: "Scout Ant", desc: "Tiny, fast, comes in swarms.", intro: "Tiny and fast. They come in swarms." },
   worker: { name: "Worker Ant", desc: "The regular. Hard hat included.", intro: "The regular ant. Easy to stop." },
   big: { name: "Big Ant", desc: "Slow, chunky, a bit of armor.", intro: "Slow and chunky, with a bit of armour." },
@@ -18213,14 +18213,25 @@ function applyLayout() {
   let px = Math.max(1, Math.round(dpr * scale * 2) / 2);
   px !== pxRatio && (pxRatio = px, S.bgCache = {}, clearTowerCache(), setBakeEnv(pxRatio, lowGraphics()));
 }
+function desktopWide(vw, vh) {
+  return vw >= 1e3 && vw > vh;
+}
 function viewSize() {
-  let vv = window.visualViewport;
-  return { w: vv ? vv.width : window.innerWidth, h: vv ? vv.height : window.innerHeight, x: vv ? vv.offsetLeft : 0, y: vv ? vv.offsetTop : 0 };
+  let vv = window.visualViewport, vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight, vx = vv ? vv.offsetLeft : 0, vy = vv ? vv.offsetTop : 0;
+  if (desktopWide(vw, vh)) {
+    let stageH = vh, stageW = Math.min(vw, Math.round(stageH * (W / H)));
+    return { w: stageW, h: stageH, x: vx + (vw - stageW) / 2, y: vy, desktop: !0 };
+  }
+  return { w: vw, h: vh, x: vx, y: vy, desktop: !1 };
 }
 function resize() {
   dpr = canvasDpr(window.devicePixelRatio, lowGraphics());
   let v = viewSize();
   cw = v.w, ch = v.h, insetB = readInset(), insetT = readInsetTop(), canvas.width = Math.round(cw * dpr), canvas.height = Math.round(ch * dpr), canvas.style.position = "fixed", canvas.style.left = v.x + "px", canvas.style.top = v.y + "px", canvas.style.width = cw + "px", canvas.style.height = ch + "px";
+  try {
+    document.documentElement.classList.toggle("desktop-stage", !!v.desktop);
+  } catch {
+  }
   try {
     window.scrollTo(0, 0);
   } catch {
@@ -18274,11 +18285,21 @@ function needCrumbs(n) {
   toast(`Need ${n} crumbs`, "#ffd0d0"), S.crumbShake = 0.45, sfx("tap");
 }
 var down = null;
+function canvasOrigin() {
+  let r = canvas.getBoundingClientRect();
+  return { left: r.left, top: r.top };
+}
 function toLogical(e) {
-  return { x: (e.clientX - offX) / scale, y: (e.clientY - offY) / scale };
+  let o = canvasOrigin();
+  return { x: (e.clientX - o.left - offX) / scale, y: (e.clientY - o.top - offY) / scale };
 }
 canvas.addEventListener("pointerdown", (e) => {
-  initAudio(), e.preventDefault(), S.result && S.result.t < 4 && (S.result.coinSkip = !0);
+  initAudio(), e.preventDefault();
+  try {
+    canvas.setPointerCapture(e.pointerId);
+  } catch {
+  }
+  S.result && S.result.t < 4 && (S.result.coinSkip = !0);
   let p = toLogical(e), b = hit(prevButtons, p.x, p.y);
   down = { x: p.x, y: p.y, b, moved: !1, t0: performance.now() }, S.screen === "map" && !S.cal && !S.reveal.length && !S.pack && p.y >= MAPVIEW.top && p.y <= MAPVIEW.bottom && (down.scroll0 = S.mapScroll), b && b.onDown && b.onDown(p);
 });

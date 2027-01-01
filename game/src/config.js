@@ -182,7 +182,9 @@ export const TARGET_MODE_TEXT = { // v0.8.1: Front retired (M3); Healer (M1, lev
 export const HINT_OK = { healer: [35, 39, 49, 59], carrier: [40, 50, 59, 60], drone: [60] }; // M12 (qa/v0.8.3/mode-evidence.json: v0.8.2 28 levels + L59 and drone L60 re-measured, 540 battles each): gain >= +5 points vs weak mode
 export const ART81 = !(typeof __TEST_HOOKS__ !== 'undefined' && __TEST_HOOKS__ && typeof location !== 'undefined' && /[?&]art81=0/.test(location.search)); // v0.8.1 RG1 kill-switch: every v0.8.1 art/UI/motion item is gated on it (the A13 identity batch runs with it on and off; test builds accept ?art81=0)
 export const VERSION = '0.8.15'; // keep in step with package.json and android versionName
-export const TEST_GRANTS = true; // v0.8.6 TG1: the battle diamond chip can grant test diamonds. Set this false for a public build.
+// v0.8.6 TG1: the battle diamond chip can grant test diamonds. Source stays true so Android/dev tests keep the grant UI.
+// tools/build.mjs defines TEST_GRANTS_FLAG=false for the production www bundle (the web publish and any APK built from www).
+export const TEST_GRANTS = typeof TEST_GRANTS_FLAG === 'undefined' ? true : TEST_GRANTS_FLAG;
 export const MARBLE_R = 13; // v0.8.6 MB1: collision radius is fixed. It is not a player-facing stat.
 export const ANT_SIZES = { ...TUNING.antSizes };
 const ANT_TEXT = {
