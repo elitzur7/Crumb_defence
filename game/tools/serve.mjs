@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 const base = new URL('../', import.meta.url).pathname;
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.ttf': 'font/ttf', '.txt': 'text/plain' };
 export function serve(port = 8765, dir = 'www-test') {
   const root = join(base, dir, '/');
   const srv = createServer(async (req, res) => {
